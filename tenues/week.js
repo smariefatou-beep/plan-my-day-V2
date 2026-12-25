@@ -1,12 +1,12 @@
 // Tenues — l'écran « Ma semaine » : météo, idées de tenues, choix du jour, changement d'une pièce.
 (function () {
   'use strict';
-  var C = window.DressCatalogue, S = window.DressStore, P = window.DressPhotos, E = window.DressEngine, L = window.DressPlan, W = window.DressWeather, ST = window.DressStyle;
+  var C = window.DressCatalogue, S = window.DressStore, P = window.DressPhotos, E = window.DressEngine, L = window.DressPlan, W = window.DressWeather, ST = window.DressStyle, B = window.DressBoard;
   var $ = function (id) { return document.getElementById(id); };
   var weather = null, werr = false, ready = false, offset = null, cityOpen = false, found = null, cityMsg = '';
   var view = null; // feuille ouverte : {kind:'day'|'swap'|'idea', date, slot, i}
   var sig = '', timer = 0;
-  var SLOT = { robe: 'Robe', haut: 'Haut', pull: 'Pull', bas: 'Bas', veste: 'Veste', chaussures: 'Chaussures', sac: 'Sac', accessoire: 'Accessoire' };
+  var SLOT = { robe: 'Robe', haut: 'Haut', pull: 'Pull', bas: 'Bas', veste: 'Veste', chaussures: 'Chaussures', sac: 'Sac', accessoire: 'Accessoire', accessoire2: 'Accessoire' };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function today() { return L.day(new Date()); }
@@ -16,14 +16,7 @@
   function wtext(d) { var x = w(d); return x ? x.max + '° / ' + x.min + '°, ' + x.text.toLowerCase() : ''; }
   function ok(fit, items) { var f = E.resolve(fit, items), n = Object.keys(fit).length; return Object.keys(f).length === n && !Object.keys(f).some(function (s) { return f[s].out; }); }
 
-  function thumbs(fit, items, cls) {
-    var f = E.resolve(fit, items);
-    // « big » : les pièces détourées sont posées comme sur une planche ; la place dépend de ce qu'il y a dans la tenue.
-    var lay = [f.veste && 'v', f.haut && 'h', f.pull && 'p', f.robe && 'r'].filter(Boolean).join('');
-    return '<span class="fit ' + (cls || '') + ' l-' + lay + '">' + E.SLOTS.filter(function (s) { return f[s]; }).map(function (s) {
-      return '<span class="ph s-' + s + '" data-photo="' + esc(f[s].photo || '') + '"' + (f[s].whole ? ' data-whole="1"' : '') + ' title="' + esc(C.title(f[s])) + '"></span>';
-    }).join('') + '</span>';
-  }
+  function thumbs(fit, items, cls) { return B.html(E.resolve(fit, items), cls); }
   function label(fit, items) { var f = E.resolve(fit, items); return E.SLOTS.filter(function (s) { return f[s]; }).map(function (s) { return C.title(f[s]); }).join(', '); }
   function why(fit, items, d) { var y = E.score(E.resolve(fit, items), w(d), ST).why; return y.length ? y.join(', ') : ''; }
 
@@ -44,7 +37,7 @@
       if (d < t && !day.fit) continue;
       var f = day.fit && E.resolve(day.fit, items), warn = f && d >= t ? E.warnings(f, w(d)) : [];
       h += '<li><button class="day' + (d === t ? ' now' : '') + '" data-w="day" data-v="' + d + '"><span class="when"><b>' + (d === t ? 'Aujourd’hui' : dname(d)) + '</b><small>' + esc([dname(d, { day: 'numeric', month: 'short' }), wtext(d)].filter(Boolean).join(', ')) + '</small></span>' +
-        (day.fit ? thumbs(day.fit, items) : '<span class="pick">Choisir</span>') +
+        (day.fit ? thumbs(day.fit, items, 'mini') : '<span class="pick">Choisir</span>') +
         (warn.length ? '<span class="warnline">' + esc(warn[0].text) + '</span>' : '') + '</button></li>';
     }
     h += '</ul>';
@@ -53,7 +46,7 @@
     if (miss.length) h += '<p class="none">Pour composer des tenues, il manque ' + miss.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' dans ton dressing, avec une fiche complète.</p>';
     else if (!opts.length) h += '<p class="none">' + (ready ? 'Aucune idée pour l’instant. <button class="link" data-w="again">Proposer des tenues</button>' : 'Préparation des tenues…') + '</p>';
     else h += '<div class="ideas">' + opts.map(function (o, n) { return idea(o, items, 'idea', wk.options.indexOf(o), null); }).join('') + '</div>';
-    el.innerHTML = h; sig = signature(); window.DressUI.loadPhotos(el);
+    el.innerHTML = h; sig = signature(); window.DressUI.loadPhotos(el); B.load(el);
   }
   function idea(o, items, act, n, d) {
     var y = why(o, items, d);
@@ -119,11 +112,11 @@
           warn.map(function (x) { return '<div class="notice warn">' + esc(x.text) + (x.slot === 'veste' || f[x.slot] || !f.robe ? ' <button class="link" data-w="swap" data-v="' + x.slot + '">' + (f[x.slot] ? 'Changer' : 'Ajouter') + '</button>' : '') + '</div>'; }).join('') + thumbs(day.fit, items, 'big wide') + '<ul class="rows">';
         E.SLOTS.forEach(function (s) {
           if (f[s]) h += '<li><span class="ph" data-photo="' + esc(f[s].photo || '') + '"' + (f[s].whole ? ' data-whole="1"' : '') + '></span><span class="t"><small>' + SLOT[s] + '</small><b>' + esc(C.title(f[s])) + '</b></span><button class="btn ghost" data-w="swap" data-v="' + s + '">Changer</button>' +
-            (['pull', 'veste', 'sac', 'accessoire'].indexOf(s) !== -1 && !(s === 'pull' && !f.haut && !f.robe) ? '<button class="x" data-w="drop" data-v="' + s + '" aria-label="Retirer : ' + SLOT[s] + '"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '') + '</li>';
+            (['pull', 'veste', 'sac', 'accessoire', 'accessoire2'].indexOf(s) !== -1 && !(s === 'pull' && !f.haut && !f.robe) ? '<button class="x" data-w="drop" data-v="' + s + '" aria-label="Retirer : ' + SLOT[s] + '"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '') + '</li>';
         });
         h += '</ul>';
         // Une pièce supprimée du dressing laisse son emplacement vide : on le propose aussi.
-        var free = (f.robe ? ['pull'] : ['haut', 'pull', 'bas']).concat(['veste', 'chaussures', 'sac', 'accessoire']).filter(function (s) { return !f[s] && items.some(function (i) { return i.cat === s && C.isComplete(i) && !i.out; }); });
+        var free = (f.robe ? ['pull'] : ['haut', 'pull', 'bas']).concat(['veste', 'chaussures', 'sac', f.accessoire ? 'accessoire2' : 'accessoire']).filter(function (s) { return !f[s] && items.some(function (i) { return i.cat === s.replace('2', '') && i.id !== day.fit.accessoire && C.isComplete(i) && !i.out; }); });
         if (free.length) h += '<p class="lab">Ajouter</p><div class="opts">' + free.map(function (s) { return '<button class="chip" data-w="swap" data-v="' + s + '">' + SLOT[s] + '</button>'; }).join('') + '</div>';
         h += '</div></div><div class="sheet-foot two"><button class="btn ghost" data-w="other">Autre tenue</button><button class="btn" data-w="close">Terminé</button></div>';
       } else {
@@ -136,7 +129,7 @@
     }
     el.innerHTML = h; el.hidden = false; document.body.classList.add('locked');
     var list2 = view.list; delete view.list; el.dataset.k = JSON.stringify(view); if (list2) view.list = list2;
-    el.querySelector('.sheet-body').scrollTop = y; window.DressUI.loadPhotos(el);
+    el.querySelector('.sheet-body').scrollTop = y; window.DressUI.loadPhotos(el); B.load(el);
   }
   function show(v) { view = v; sheet(); var b = $('wsheet').querySelector('[data-w="close"]'); if (b) b.focus({ preventScroll: true }); }
   function close() {

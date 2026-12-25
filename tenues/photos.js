@@ -77,24 +77,30 @@
     });
   }
 
-  // Redresse et réduit la photo (1000 px max), la fait analyser, puis l'enregistre.
-  // → { id, color, tag } ; color vient du vêtement seul quand le fond a pu être effacé.
-  function add(file) {
-    return image(file).then(function (img) {
-      var k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
-      var c = canvas(Math.max(1, Math.round(img.naturalWidth * k)), Math.max(1, Math.round(img.naturalHeight * k))), g = c.getContext('2d');
-      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-      g.drawImage(img, 0, 0, c.width, c.height);
-      var px = g.getImageData(0, 0, c.width, c.height).data;
-      return root.DressVision.analyse({ px: px, w: c.width, h: c.height }).then(function (r) {
-        var id = root.DressStore.uid() + (r.mask ? '_c' : ''), n = 48, t = canvas(n, n), h = t.getContext('2d'), colors;
-        if (r.mask) colors = root.DressCatalogue.colorsOf(px, r.mask);
-        else { h.drawImage(c, 0, 0, n, n); colors = [root.DressCatalogue.guessColor(h.getImageData(0, 0, n, n).data, n)].filter(Boolean); }
-        return toBlob(r.mask ? pack(c, r.mask) : c, 'image/jpeg', r.mask ? 0.88 : 0.82)
-          .then(function (b) { return putRec({ id: id, blob: b, up: 0 }); })
-          .then(function () { return { id: id, colors: colors, tag: r.tag || null }; });
+  function draw(img) {
+    var k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    var c = canvas(Math.max(1, Math.round(img.naturalWidth * k)), Math.max(1, Math.round(img.naturalHeight * k))), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  }
+  function pixels(c) { return { px: c.getContext('2d').getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height }; }
+  function save(id, blob) { return putRec({ id: id, blob: blob, up: 0 }).then(function () { return id; }); }
+  // Enregistre tout de suite la photo telle quelle ; le traitement vient après (voir app.js).
+  function add(file) { return image(file).then(function (img) { return toBlob(draw(img), 'image/jpeg', 0.85); }).then(function (b) { return save(root.DressStore.uid(), b); }); }
+  // → { id: nouvelle photo détourée ou '', colors }
+  function cut(id) {
+    return blob(id).then(image).then(function (img) {
+      var c = draw(img), p = pixels(c);
+      return root.DressVision.ask('cut', p).then(function (r) {
+        if (r.mask) return toBlob(pack(c, r.mask), 'image/jpeg', 0.88).then(function (b) { return save(root.DressStore.uid() + '_c', b); }).then(function (n) { return { id: n, colors: root.DressCatalogue.colorsOf(p.px, r.mask) }; });
+        var t = canvas(48, 48), h = t.getContext('2d'); h.drawImage(c, 0, 0, 48, 48);
+        return { id: '', colors: [root.DressCatalogue.guessColor(h.getImageData(0, 0, 48, 48).data, 48)].filter(Boolean) };
       });
     });
+  }
+  function tag(id) {
+    return blob(id).then(function (b) { return isCut(id) ? unpack(b) : b; }).then(image)
+      .then(function (img) { return root.DressVision.ask('tag', pixels(draw(img))); }).then(function (r) { return r.tag; });
   }
 
   // Une photo supprimée hors ligne garde une marque « del » jusqu'à son effacement en ligne.
@@ -148,5 +154,5 @@
       });
   }
 
-  root.DressPhotos = { add: add, remove: remove, url: url, blob: blob, isCut: isCut, sync: sync, state: state, onStatus: function (f) { onStatus = f; } };
+  root.DressPhotos = { add: add, cut: cut, tag: tag, remove: remove, url: url, isCut: isCut, sync: sync, state: state, onStatus: function (f) { onStatus = f; } };
 })(window);

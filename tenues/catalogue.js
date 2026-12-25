@@ -19,7 +19,7 @@
     { id: 'sac', label: 'Sacs', one: 'Sac', noWarm: true, subs: [
       ['a_main', 'À main', 0], ['bandouliere', 'Bandoulière', 0], ['tote', 'Tote bag', 0], ['a_dos', 'À dos', 0], ['pochette', 'Pochette', 0]] },
     { id: 'accessoire', label: 'Accessoires', one: 'Accessoire', noWarm: true, subs: [
-      ['echarpe', 'Écharpe', 0], ['bonnet', 'Bonnet', 0], ['casquette', 'Casquette', 0], ['ceinture', 'Ceinture', 0], ['bijou', 'Bijou', 0], ['foulard', 'Foulard', 0], ['collants', 'Collants', 0]] }
+      ['echarpe', 'Écharpe', 0], ['bonnet', 'Bonnet', 0], ['casquette', 'Casquette', 0], ['ceinture', 'Ceinture', 0], ['bijou', 'Bijou', 0], ['foulard', 'Foulard', 0], ['collants', 'Collants', 0], ['lunettes', 'Lunettes', 0], ['montre', 'Montre', 0]] }
   ];
   var COLORS = [
     ['noir', 'Noir', '#1C1C1E'], ['gris', 'Gris', '#8E9096'], ['blanc', 'Blanc', '#FAFAFA'], ['creme', 'Crème', '#EFE6D2'],

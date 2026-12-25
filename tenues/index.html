@@ -8,12 +8,13 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
 <div id="sync-gate" style="position:fixed;inset:0;background:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;"></div>
-<script src="../sync.js?v=10"></script>
+<script>window.__coNoReload = true; // cette page se met à jour seule ; un rechargement couperait l’analyse des photos</script>
+<script src="../sync.js?v=11"></script>
 
 <div class="app">
   <header class="top">
@@ -23,7 +24,7 @@
   </header>
   <section id="week" hidden></section>
   <section id="dressing" hidden>
-    <div class="bar"><p id="count"></p><button class="btn" data-act="pick"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>
+    <div class="bar"><p id="count"></p><span class="adds"><button class="btn ghost" data-act="pick">Importer</button><button class="btn" data-act="camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button></span></div>
     <div id="notice" role="status"></div>
     <nav class="filters" id="filters" aria-label="Filtrer par type"></nav>
     <main id="grid"></main>
@@ -34,17 +35,20 @@
 <div id="wsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Tenue" hidden></div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Fiche du vêtement" hidden></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="file-cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="file-one" accept="image/*" hidden>
 
-<script src="catalogue.js?v=2"></script>
+<script src="catalogue.js?v=3"></script>
 <script src="store.js?v=1"></script>
-<script src="vision.js?v=1"></script>
-<script src="photos.js?v=2"></script>
+<script src="vision.js?v=2"></script>
+<script src="photos.js?v=3"></script>
 <script src="style.js?v=1"></script>
 <script src="weather.js?v=1"></script>
-<script src="engine.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="board.js?v=1"></script>
+<script src="camera.js?v=1"></script>
 <script src="planning.js?v=1"></script>
-<script src="app.js?v=3"></script>
-<script src="week.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script src="week.js?v=2"></script>
 </body>
 </html>

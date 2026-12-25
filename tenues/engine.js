@@ -2,7 +2,8 @@
 // Une tenue = { emplacement: idVêtement } avec haut/pull/bas ou robe/pull, puis veste, chaussures, sac, accessoire.
 (function (root) {
   'use strict';
-  var SLOTS = ['robe', 'haut', 'pull', 'bas', 'veste', 'chaussures', 'sac', 'accessoire'];
+  var SLOTS = ['robe', 'haut', 'pull', 'bas', 'veste', 'chaussures', 'sac', 'accessoire', 'accessoire2'];
+  function catOf(s) { return s === 'accessoire2' ? 'accessoire' : s; }
   var BARE = ['short', 'jupe', 'robe_courte'], OPEN = ['sandales', 'ballerines'];
 
   function rng(seed) { return function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -61,7 +62,7 @@
   function key(f) { return ['robe', 'haut', 'pull', 'bas'].map(function (s) { return f[s] ? f[s].id : ''; }).join('|'); }
 
   function usable(items, occ, complete) { return items.filter(function (i) { return !i.out && complete(i) && suits(i, occ); }); }
-  function bySlot(items) { var g = {}; SLOTS.forEach(function (s) { g[s] = items.filter(function (i) { return i.cat === s; }); }); return g; }
+  function bySlot(items) { var g = {}; SLOTS.forEach(function (s) { g[s] = items.filter(function (i) { return i.cat === catOf(s); }); }); return g; }
   function missing(items) {
     var g = bySlot(items), m = [];
     if (!g.robe.length) { if (!g.haut.length && !g.pull.length) m.push('un haut'); if (!g.bas.length) m.push('un bas'); }
@@ -74,7 +75,7 @@
     var top = optional ? f : null, ts = optional ? score(f, w, st).total : -Infinity;
     list.forEach(function (it) {
       var g = Object.assign({}, f); g[slot] = it;
-      var s = score(g, w, st).total + (slot === 'sac' ? 2 : 0) - (use[it.id] || 0) * 2.5 + rand() * 3;
+      var s = score(g, w, st).total + (slot === 'sac' || catOf(slot) === 'accessoire' ? 2.5 : 0) - (use[it.id] || 0) * 2.5 + rand() * 3;
       if (s > ts) { ts = s; top = g; }
     });
     return top || f;
@@ -103,6 +104,8 @@
       f = best(f, 'chaussures', g.chaussures, w, st, use, rand, false);
       f = best(f, 'sac', g.sac, w, st, use, rand, true);
       f = best(f, 'accessoire', g.accessoire, w, st, use, rand, true);
+      var worn = f.accessoire && f.accessoire.sub, hat = ['bonnet', 'casquette'];
+      if (f.accessoire) f = best(f, 'accessoire2', g.accessoire.filter(function (i) { return i.sub !== worn && !(hat.indexOf(i.sub) !== -1 && hat.indexOf(worn) !== -1); }), w, st, use, rand, true);
       var s = score(f, w, st).total - pieces(f).reduce(function (n, p) { return n + (use[p.id] || 0) * (p.cat === 'veste' || p.cat === 'sac' ? 0.5 : 4); }, 0);
       if (!win || s > win.s) win = { f: f, s: s };
     });
@@ -123,11 +126,11 @@
     return out;
   }
   function ids(f) { var o = {}; SLOTS.forEach(function (s) { if (f[s]) o[s] = f[s].id; }); return o; }
-  function resolve(o, items) { var f = {}; SLOTS.forEach(function (s) { var it = o[s] && items.filter(function (i) { return i.id === o[s]; })[0]; if (it && it.cat === s) f[s] = it; }); return f; }
+  function resolve(o, items) { var f = {}; SLOTS.forEach(function (s) { var it = o[s] && items.filter(function (i) { return i.id === o[s]; })[0]; if (it && it.cat === catOf(s)) f[s] = it; }); return f; }
   // Autres pièces possibles pour un emplacement, les mieux adaptées d'abord.
   function alternatives(o, slot, items, w, st, complete) {
     var f = resolve(o, items);
-    return items.filter(function (i) { return i.cat === slot && complete(i) && !i.out && i.id !== o[slot]; }).map(function (i) {
+    return items.filter(function (i) { return i.cat === catOf(slot) && complete(i) && !i.out && i.id !== o[slot] && i.id !== o.accessoire && i.id !== o.accessoire2; }).map(function (i) {
       var g = Object.assign({}, f); g[slot] = i; return { it: i, s: score(g, w, st).total };
     }).sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.it; });
   }

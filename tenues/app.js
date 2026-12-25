@@ -3,7 +3,7 @@
   'use strict';
   var C = window.DressCatalogue, S = window.DressStore, P = window.DressPhotos;
   var $ = function (id) { return document.getElementById(id); };
-  var filter = 'all', openId = null, confirmDel = false, message = '', sig = '', lastFocus = null, working = false, reviewIds = null;
+  var filter = 'all', openId = null, confirmDel = false, message = '', sig = '', lastFocus = null, working = false, reviewIds = null, started = false, skip = {}, stuck = '', progress = '';
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
@@ -29,13 +29,13 @@
     }).join('');
 
     if (!items.length) {
-      $('grid').innerHTML = '<div class="empty"><h2>Ajoute tes premiers vêtements</h2><p>Une photo par pièce, plusieurs d’un coup si tu veux. Le type, la couleur et le fond sont gérés pour toi.</p><button class="btn" data-act="pick">Choisir des photos</button></div>';
+      $('grid').innerHTML = '<div class="empty"><h2>Ajoute tes premiers vêtements</h2><p>Une photo par pièce, plusieurs d’un coup si tu veux. Le type, la couleur et le fond sont gérés pour toi.</p><button class="btn" data-act="camera">Prendre en photo</button> <button class="btn ghost" data-act="pick">Choisir des photos</button></div>';
       return;
     }
     var list = items.filter(function (i) { return filter === 'all' || (filter === 'todo' ? !C.isComplete(i) : i.cat === filter); });
     $('grid').innerHTML = '<div class="grid">' + list.map(function (i) {
       var warm = C.WARM.filter(function (w) { return w[0] === i.warm; })[0];
-      var sub = !C.isComplete(i) ? '<span class="todo">À compléter</span>'
+      var sub = !C.isComplete(i) ? '<span class="todo">' + (progress && !i.tried && !i.cat ? 'En cours' : 'À compléter') + '</span>'
         : '<span class="sub">' + (i.out ? 'Pas dispo' : [warm && warm[1], i.rain && 'pluie'].filter(Boolean).join(', ')) + '</span>';
       return '<button class="item' + (i.out ? ' out' : '') + '" data-act="open" data-v="' + i.id + '">' + photoBox(i) + '<b>' + esc(C.title(i)) + '</b>' + sub + '</button>';
     }).join('') + '</div>';
@@ -59,53 +59,71 @@
       h += '<div class="notice warn">' + (st.pending > 1 ? st.pending + ' photos sont gardées' : '1 photo est gardée') + ' sur cet appareil seulement. ' +
         (/bucket/i.test(st.error) ? 'L’espace photo en ligne n’est pas encore créé dans Supabase.' : st.error === 'hors ligne' ? 'L’envoi reprendra dès que tu seras connectée.' : 'L’envoi va être retenté (' + esc(st.error) + ').') + '</div>';
     }
-    var old = working ? 0 : raw().length;
-    if (old) h += '<div class="notice">' + (old > 1 ? old + ' photos n’ont' : '1 photo n’a') + ' pas encore été analysée' + (old > 1 ? 's' : '') + '. <button class="link" data-act="rescan">Analyser maintenant</button></div>';
+    if (progress) h += '<div class="notice busy">' + (progress.pct ? 'Téléchargement de l’outil (une seule fois) : ' + progress.pct + ' %' : (progress.step.id === 'cut' ? 'J’efface le fond' : 'Je reconnais les pièces') + (progress.left > 1 ? ', encore ' + progress.left + ' photos' : '')) + '</div>';
+    if (stuck) h += '<div class="notice warn">L’analyse des photos s’est arrêtée (' + esc(stuck) + '). Elles sont bien enregistrées. <button class="link" data-act="retry">Réessayer</button></div>';
+    var ck = progress ? 0 : toCheck().length;
+    if (ck) h += '<div class="notice row"><span>' + (ck > 1 ? ck + ' pièces rangées' : '1 pièce rangée') + '</span><button class="btn" data-act="review">Vérifier</button></div>';
     $('notice').innerHTML = h;
   }
 
   // ------------------------------------------------------------ Ajout
-  // L'analyse remplit la fiche ; ce que tu as déjà choisi toi-même n'est jamais remplacé.
-  function facts(ph, i) {
-    var t = ph.tag, out = { tried: !!t || P.isCut(ph.id) };
-    if (!i || i.guess || !i.colors.length) { out.colors = ph.colors; out.guess = !!ph.colors.length; }
-    if (t && (!i || !i.cat)) {
-      var s = C.sub(t.cat, t.sub) || {};
-      out.cat = t.cat; out.sub = t.sub; out.warm = s.warm || 0; out.rain = !!s.rain; out.pattern = t.motif > 0.2; out.unsure = t.sure < 0.6;
-    }
-    return out;
-  }
-  function run(list, one) {
-    if (working) return; working = true;
-    var ids = [], failed = 0, done = 0, first = true;
-    list.reduce(function (p, x) {
-      return p.then(function () {
-        message = (list.length > 1 ? 'Analyse des photos : ' + (++done) + ' sur ' + list.length : 'Analyse de la photo') + (first ? '. La toute première fois, l’outil se télécharge, garde cette page ouverte.' : ''); renderNotice();
-        return one(x).then(function (id) { ids.push(id); }, function () { failed++; }).then(function () { first = false; if (!openId) render(); });
+  // Chaque photo est enregistrée d'abord, puis passe dans deux étapes : effacer le fond, reconnaître la pièce.
+  // L'état est sur la fiche (cut, tried) : si la page se ferme, le travail reprend à la prochaine ouverture,
+  // sur cet appareil ou un autre. « sb- » : clé non synchronisée, le blocage ne concerne que cet appareil.
+  var STEPS = [
+    { id: 'cut', text: 'Fond effacé', todo: function (i) { return !i.cut && !P.isCut(i.photo); }, run: function (i) {
+      return P.cut(i.photo).then(function (r) {
+        var now = S.get(i.id);
+        if (!now || now.photo !== i.photo) return r.id && P.remove(r.id); // changée ou supprimée entre-temps
+        var up = { cut: true, whole: false };
+        if (r.id) up.photo = r.id;
+        if (now.guess || !now.colors.length) { up.colors = r.colors; up.guess = !!r.colors.length; }
+        S.update(i.id, up);
+        if (r.id) return P.remove(i.photo);
       });
+    } },
+    { id: 'tag', text: 'Pièces reconnues', todo: function (i) { return !i.tried && !i.cat; }, run: function (i) {
+      return P.tag(i.photo).then(function (t) {
+        var now = S.get(i.id); if (!now) return;
+        var up = { tried: true, check: true };
+        if (!now.cat) { var s = C.sub(t.cat, t.sub) || {}; up.cat = t.cat; up.sub = t.sub; up.warm = s.warm || 0; up.rain = !!s.rain; up.pattern = t.motif > 0.2; up.unsure = t.sure < 0.6; }
+        S.update(i.id, up);
+      });
+    } }
+  ];
+  function tries(k, v) { var key = 'sb-dress-' + k; try { if (v == null) return +localStorage.getItem(key) || 0; v ? localStorage.setItem(key, v) : localStorage.removeItem(key); } catch (e) { return 0; } }
+  function left(s) { return S.all().filter(function (i) { return i.photo && !skip[i.id + s.id] && s.todo(i); }); }
+  function work(force) {
+    if (working || !started) return;
+    if (force) { skip = {}; stuck = ''; STEPS.forEach(function (s) { tries(s.id, 0); }); }
+    if (stuck) return;
+    var s = STEPS.filter(function (x) { return left(x).length && tries(x.id) < 3; })[0];
+    if (!s) { var b = STEPS.filter(function (x) { return left(x).length; })[0]; progress = ''; if (b) stuck = 'cet appareil n’y arrive pas'; else window.DressVision.rest(); renderNotice(); return; }
+    // Compté avant, remis à zéro après : si l'analyse fait planter la page, on n'insiste pas sans fin.
+    working = true; tries(s.id, tries(s.id) + 1);
+    var i = left(s)[0], total = left(s).length;
+    progress = { step: s, left: total, pct: progress && progress.step === s ? progress.pct : 0 }; renderNotice();
+    s.run(i).then(function () { tries(s.id, 0); working = false; refresh(); P.sync(); work(); }, function (e) {
+      working = false; progress = '';
+      if (/photo|format|hors ligne|supprim/.test(e.message) || e.statusCode) { tries(s.id, 0); skip[i.id + s.id] = 1; return work(); } // cette photo n'est pas lisible ici
+      stuck = e.message || 'erreur'; renderNotice();
+    });
+  }
+  window.DressVision.onProgress = function (n) { if (progress) { progress.pct = n >= 99 ? 0 : n; renderNotice(); } };
+  // Redessine sans déranger : ni pendant une fiche ouverte, ni si rien n'a changé.
+  function refresh() { if (!openId && JSON.stringify(S.all()) !== sig) render(); if (openId === 'review') renderReview(); }
+
+  function addFiles(files) {
+    files = [].slice.call(files); var failed = 0;
+    files.reduce(function (p, f) {
+      return p.then(function () { return P.add(f); }).then(function (id) { S.add({ photo: id }); refresh(); work(); }, function () { failed++; });
     }, Promise.resolve()).then(function () {
-      working = false; window.DressVision.rest();
       message = failed ? plural(failed, 'photo') + ' impossible' + (failed > 1 ? 's' : '') + ' à lire. Essaie en JPEG ou PNG, ou hors navigation privée.' : '';
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-      P.sync(); render();
-      if (ids.length && !openId) review(ids);
+      renderNotice(); P.sync(); work();
     });
   }
-  function addFiles(files) {
-    files = [].slice.call(files); if (!files.length) return;
-    if (working) { message = 'Attends la fin de l’analyse en cours avant d’ajouter d’autres photos.'; return renderNotice(); }
-    run(files, function (f) { return P.add(f).then(function (ph) { return S.add(Object.assign({ photo: ph.id }, facts(ph))).id; }); });
-  }
-  function raw() { return S.all().filter(function (i) { return i.photo && !P.isCut(i.photo) && !i.tried; }); }
-  // Remplace la photo d'une pièce : la nouvelle d'abord, l'ancienne n'est effacée qu'ensuite.
-  function replace(id, file) {
-    return P.add(file).then(function (ph) {
-      var i = S.get(id); if (!i) return P.remove(ph.id).then(function () { throw new Error('supprimée'); });
-      var old = i.photo; S.update(id, Object.assign({ photo: ph.id, whole: false }, facts(ph, i)));
-      if (old) P.remove(old).catch(function () {});
-      return id;
-    });
-  }
+  function toCheck() { return S.all().filter(function (i) { return i.check; }); }
 
   // ------------------------------------------------------------ Vérification après ajout
   function review(ids) { reviewIds = ids; if (!openId) lastFocus = null; openId = 'review'; document.body.classList.add('locked'); $('sheet').hidden = false; $('sheet').innerHTML = ''; renderReview(); $('sheet').querySelector('[data-act="close"]').focus(); }
@@ -134,6 +152,7 @@
   }
   function close() {
     if (reviewIds && openId !== 'review') { openId = 'review'; confirmDel = false; $('sheet').innerHTML = ''; return renderReview(); }
+    if (reviewIds) reviewIds.forEach(function (id) { if (S.get(id)) S.update(id, { check: false }); });
     reviewIds = null; openId = null; $('sheet').hidden = true; $('sheet').innerHTML = '';
     document.body.classList.remove('locked');
     render();
@@ -188,9 +207,9 @@
     filter: function (v) { filter = v; render(); },
     open: open, close: close, fix: open,
     rwarm: function (v) { v = v.split(':'); S.update(v[0], { warm: +v[1] }); renderReview(); },
-    rescan: function () { run(raw(), function (i) {
-      return P.blob(i.photo).then(function (b) { return replace(i.id, b); });
-    }); },
+    retry: function () { work(true); },
+    review: function () { review(toCheck().map(function (i) { return i.id; })); },
+    camera: function () { window.DressCamera.open(function (b) { addFiles([b]); }, function () { $('file-cam').click(); }); },
     whole: function () { var i = S.get(openId); S.update(openId, { whole: !i.whole }); $('sheet').innerHTML = ''; renderSheet(); },
     next: function () { var n = incomplete().filter(function (x) { return x.id !== openId; })[0]; n ? open(n.id) : close(); },
     photo: function () { $('file-one').click(); },
@@ -221,13 +240,15 @@
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
-  $('file').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
+  ['file', 'file-cam'].forEach(function (id) { $(id).addEventListener('change', function () { addFiles(this.files); this.value = ''; }); });
   $('file-one').addEventListener('change', function () {
     var f = this.files[0], id = openId; this.value = ''; if (!f || !id) return;
-    var bt = document.querySelector('[data-act="photo"]'); if (bt) { bt.disabled = true; bt.textContent = 'Analyse de la photo'; }
-    replace(id, f).then(function () {
-      window.DressVision.rest(); P.sync();
-      if (openId === id) { $('sheet').innerHTML = ''; renderSheet(); } else if (openId !== 'review') render();
+    P.add(f).then(function (n) {
+      var i = S.get(id); if (!i) return P.remove(n);
+      var old = i.photo; S.update(id, { photo: n, cut: false, whole: false });
+      if (openId === id) { $('sheet').innerHTML = ''; renderSheet(); }
+      if (old) P.remove(old); else P.sync();
+      work();
     }).catch(function () { message = 'Cette photo n’a pas pu être lue. Essaie en JPEG ou PNG.'; if (openId === id) close(); renderNotice(); });
   });
 
@@ -236,10 +257,10 @@
   // ------------------------------------------------------------ Démarrage et synchro
   P.onStatus(renderNotice);
   render();
-  function ready() { render(); P.sync(); }
+  function ready() { started = true; render(); P.sync(); work(); }
   if (window.__coUser) ready(); else document.addEventListener('co-ready', ready);
-  window.addEventListener('online', function () { P.sync(); });
+  window.addEventListener('online', function () { P.sync(); skip = {}; stuck = ''; work(); });
   setInterval(function () { if (P.state.pending) P.sync(); }, 60000);
   // sync.js écrit dans localStorage sans prévenir : on regarde si une autre version est arrivée.
-  setInterval(function () { if (!openId && JSON.stringify(S.all()) !== sig) render(); }, 5000);
+  setInterval(function () { if (!openId && JSON.stringify(S.all()) !== sig) { render(); work(); } }, 5000);
 })();

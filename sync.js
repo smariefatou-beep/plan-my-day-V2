@@ -298,7 +298,7 @@
         // The app's UI reads localStorage only at startup, so reload to show
         // the fresh data — but only on the return-to-tab transition, never
         // under the user's feet while they're working.
-        if (reloadIfChanged) location.reload();
+        if (reloadIfChanged && !window.__coNoReload) location.reload();
       });
     }
 
