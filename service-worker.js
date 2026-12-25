@@ -1,7 +1,7 @@
 // Bump this version string whenever index.html changes meaningfully — it's
 // what forces installed devices to fetch the new version instead of
 // serving a stale cached copy forever.
-const CACHE_NAME = 'plan-the-day-v22';
+const CACHE_NAME = 'plan-the-day-v23';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== 'transformers-cache').map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -34,6 +34,8 @@ self.addEventListener('activate', (event) => {
 // how many times the app itself was updated and redeployed.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Tenues keeps its photo-analysis models in its own cache ('transformers-cache'): don't store them twice.
+  if (/(^|\.)(huggingface\.co|hf\.co)$/.test(new URL(event.request.url).hostname)) return;
   // Same-origin files are revalidated with the server on every load ('no-cache'), so the
   // browser's HTTP cache (GitHub Pages: max-age=600) can't serve a 10-minute-old page
   // right after a deploy.

@@ -559,6 +559,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div id="myday-today-tasks-list"></div>
       </div>
       <!-- École OS : tâches et routines d'étude du jour (même fiches que le module École) -->
+      <div style="padding:8px 20px 4px;display:none;" id="myday-outfit-wrap"></div>
       <div style="padding:8px 20px 4px;" id="myday-school-wrap"></div>
 
       <!-- Hour grid -->
@@ -684,7 +685,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="window.location.href='tenues/index.html'">
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 8a2 2 0 10-2-2M12 8v2.5L3.6 16A1.5 1.5 0 004.5 19h15a1.5 1.5 0 00.9-3L12 10.5" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><div style="font-weight:700;">Tenues</div><div style="font-size:12px;color:var(--gray);">Mon dressing</div></div>
+          <div><div style="font-weight:700;">Tenues</div><div style="font-size:12px;color:var(--gray);">Ma semaine et mon dressing</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
       </div>
@@ -2791,6 +2792,7 @@ function renderTodaysTasksList() {
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>`).join('') : `<div style="font-size:12px;color:var(--gray-light);padding:6px 0;">Rien en attente — bien joué.</div>`;
+  if (window.renderOutfitToday) window.renderOutfitToday(plannerCurrentDate);
   if (window.renderSchoolToday) window.renderSchoolToday(plannerCurrentDate);
 }
 
@@ -11496,5 +11498,13 @@ document.addEventListener('keydown', function(e) {
 <script src="ecole/engine.js?v=11"></script>
 <script src="ecole/store.js?v=3"></script>
 <script src="ecole/daily-widget.js?v=3"></script>
+<script src="tenues/catalogue.js?v=2"></script>
+<script src="tenues/store.js?v=1"></script>
+<script src="tenues/photos.js?v=2"></script>
+<script src="tenues/style.js?v=1"></script>
+<script src="tenues/weather.js?v=1"></script>
+<script src="tenues/engine.js?v=1"></script>
+<script src="tenues/planning.js?v=1"></script>
+<script src="tenues/daily-widget.js?v=1"></script>
 </body>
 </html>

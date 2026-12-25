@@ -81,5 +81,18 @@
     return best;
   }
 
-  root.DressCatalogue = { CATS: CATS, COLORS: COLORS, WARM: WARM, STYLES: STYLES, cat: cat, sub: sub, color: function (id) { return find(COLORS, id); }, isComplete: isComplete, title: title, guessColor: guessColor };
+  // Couleurs d'un vêtement détouré : la dominante, plus une seconde si elle couvre au moins 30 %.
+  function colorsOf(px, mask) {
+    var votes = {}, all = 0, st = Math.max(1, Math.floor(Math.sqrt(mask.length / 6000)));
+    for (var i = 0; i < mask.length; i += st * st) {
+      if (mask[i] < 230) continue;
+      var l = lab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]), m = null, d = Infinity;
+      LABS.forEach(function (c) { var e = dist(l, c.lab); if (e < d) { d = e; m = c.id; } });
+      votes[m] = (votes[m] || 0) + 1; all++;
+    }
+    var r = Object.keys(votes).sort(function (a, b) { return votes[b] - votes[a]; });
+    return r.filter(function (c, k) { return k === 0 || (k === 1 && votes[c] >= all * 0.3); });
+  }
+
+  root.DressCatalogue = { CATS: CATS, COLORS: COLORS, WARM: WARM, STYLES: STYLES, cat: cat, sub: sub, color: function (id) { return find(COLORS, id); }, isComplete: isComplete, title: title, guessColor: guessColor, colorsOf: colorsOf };
 })(window);

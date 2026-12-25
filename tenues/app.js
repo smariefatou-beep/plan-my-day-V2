@@ -3,7 +3,7 @@
   'use strict';
   var C = window.DressCatalogue, S = window.DressStore, P = window.DressPhotos;
   var $ = function (id) { return document.getElementById(id); };
-  var filter = 'all', openId = null, confirmDel = false, message = '', sig = '', lastFocus = null;
+  var filter = 'all', openId = null, confirmDel = false, message = '', sig = '', lastFocus = null, working = false, reviewIds = null;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
@@ -29,7 +29,7 @@
     }).join('');
 
     if (!items.length) {
-      $('grid').innerHTML = '<div class="empty"><h2>Ajoute tes premiers vêtements</h2><p>Une photo par pièce, à plat sur un fond uni. Tu peux en choisir plusieurs d’un coup.</p><button class="btn" data-act="pick">Choisir des photos</button></div>';
+      $('grid').innerHTML = '<div class="empty"><h2>Ajoute tes premiers vêtements</h2><p>Une photo par pièce, plusieurs d’un coup si tu veux. Le type, la couleur et le fond sont gérés pour toi.</p><button class="btn" data-act="pick">Choisir des photos</button></div>';
       return;
     }
     var list = items.filter(function (i) { return filter === 'all' || (filter === 'todo' ? !C.isComplete(i) : i.cat === filter); });
@@ -42,13 +42,13 @@
     loadPhotos($('grid'));
   }
 
-  function photoBox(i) { return '<span class="ph" data-photo="' + esc(i.photo || '') + '"></span>'; }
+  function photoBox(i) { return '<span class="ph" data-photo="' + esc(i.photo || '') + '"' + (i.whole ? ' data-whole="1"' : '') + '></span>'; }
   function loadPhotos(root) {
     var boxes = [].slice.call(root.querySelectorAll('[data-photo]')), n = 0;
     function next() {
       var b = boxes[n++]; if (!b) return;
       if (!b.dataset.photo) { b.textContent = 'Pas de photo'; return next(); }
-      P.url(b.dataset.photo).then(function (u) { b.innerHTML = '<img alt="" src="' + u + '">'; }, function () { b.textContent = 'Photo pas encore disponible ici'; }).then(next);
+      P.url(b.dataset.photo, b.dataset.whole).then(function (u) { b.classList.toggle('cut', P.isCut(b.dataset.photo) && !b.dataset.whole); b.innerHTML = '<img alt="" src="' + u + '">'; }, function () { b.textContent = 'Photo pas encore disponible ici'; }).then(next);
     }
     for (var k = 0; k < 4; k++) next();
   }
@@ -59,28 +59,68 @@
       h += '<div class="notice warn">' + (st.pending > 1 ? st.pending + ' photos sont gardées' : '1 photo est gardée') + ' sur cet appareil seulement. ' +
         (/bucket/i.test(st.error) ? 'L’espace photo en ligne n’est pas encore créé dans Supabase.' : st.error === 'hors ligne' ? 'L’envoi reprendra dès que tu seras connectée.' : 'L’envoi va être retenté (' + esc(st.error) + ').') + '</div>';
     }
+    var old = working ? 0 : raw().length;
+    if (old) h += '<div class="notice">' + (old > 1 ? old + ' photos n’ont' : '1 photo n’a') + ' pas encore été analysée' + (old > 1 ? 's' : '') + '. <button class="link" data-act="rescan">Analyser maintenant</button></div>';
     $('notice').innerHTML = h;
   }
 
   // ------------------------------------------------------------ Ajout
-  function addFiles(files) {
-    files = [].slice.call(files); if (!files.length) return;
-    var first = null, failed = 0, done = 0;
-    files.reduce(function (p, f) {
+  // L'analyse remplit la fiche ; ce que tu as déjà choisi toi-même n'est jamais remplacé.
+  function facts(ph, i) {
+    var t = ph.tag, out = { tried: !!t || P.isCut(ph.id) };
+    if (!i || i.guess || !i.colors.length) { out.colors = ph.colors; out.guess = !!ph.colors.length; }
+    if (t && (!i || !i.cat)) {
+      var s = C.sub(t.cat, t.sub) || {};
+      out.cat = t.cat; out.sub = t.sub; out.warm = s.warm || 0; out.rain = !!s.rain; out.pattern = t.motif > 0.2; out.unsure = t.sure < 0.6;
+    }
+    return out;
+  }
+  function run(list, one) {
+    if (working) return; working = true;
+    var ids = [], failed = 0, done = 0, first = true;
+    list.reduce(function (p, x) {
       return p.then(function () {
-        message = 'Préparation des photos : ' + (++done) + ' sur ' + files.length; renderNotice();
-        return P.add(f).then(function (ph) {
-          var it = S.add({ photo: ph.id, colors: ph.color ? [ph.color] : [], guess: !!ph.color });
-          first = first || it.id;
-        }).catch(function () { failed++; });
+        message = (list.length > 1 ? 'Analyse des photos : ' + (++done) + ' sur ' + list.length : 'Analyse de la photo') + (first ? '. La toute première fois, l’outil se télécharge, garde cette page ouverte.' : ''); renderNotice();
+        return one(x).then(function (id) { ids.push(id); }, function () { failed++; }).then(function () { first = false; if (!openId) render(); });
       });
     }, Promise.resolve()).then(function () {
-      message = failed ? plural(failed, 'photo') + ' impossible' + (failed > 1 ? 's' : '') + ' à enregistrer. Essaie en JPEG ou PNG, ou hors navigation privée.' : '';
-      render();
+      working = false; window.DressVision.rest();
+      message = failed ? plural(failed, 'photo') + ' impossible' + (failed > 1 ? 's' : '') + ' à lire. Essaie en JPEG ou PNG, ou hors navigation privée.' : '';
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-      P.sync();
-      if (first) open(first);
+      P.sync(); render();
+      if (ids.length && !openId) review(ids);
     });
+  }
+  function addFiles(files) {
+    files = [].slice.call(files); if (!files.length) return;
+    if (working) { message = 'Attends la fin de l’analyse en cours avant d’ajouter d’autres photos.'; return renderNotice(); }
+    run(files, function (f) { return P.add(f).then(function (ph) { return S.add(Object.assign({ photo: ph.id }, facts(ph))).id; }); });
+  }
+  function raw() { return S.all().filter(function (i) { return i.photo && !P.isCut(i.photo) && !i.tried; }); }
+  // Remplace la photo d'une pièce : la nouvelle d'abord, l'ancienne n'est effacée qu'ensuite.
+  function replace(id, file) {
+    return P.add(file).then(function (ph) {
+      var i = S.get(id); if (!i) return P.remove(ph.id).then(function () { throw new Error('supprimée'); });
+      var old = i.photo; S.update(id, Object.assign({ photo: ph.id, whole: false }, facts(ph, i)));
+      if (old) P.remove(old).catch(function () {});
+      return id;
+    });
+  }
+
+  // ------------------------------------------------------------ Vérification après ajout
+  function review(ids) { reviewIds = ids; if (!openId) lastFocus = null; openId = 'review'; document.body.classList.add('locked'); $('sheet').hidden = false; $('sheet').innerHTML = ''; renderReview(); $('sheet').querySelector('[data-act="close"]').focus(); }
+  function renderReview() {
+    var el = $('sheet'), body = el.querySelector('.sheet-body'), y = body ? body.scrollTop : 0;
+    var a = document.activeElement, back = a && a.dataset && a.dataset.act === 'rwarm' ? '[data-act="rwarm"][data-v="' + a.dataset.v + '"]' : '';
+    var list = reviewIds.map(S.get).filter(Boolean);
+    el.innerHTML = '<div class="sheet-top"><span>' + (list.length > 1 ? list.length + ' pièces rangées' : 'Pièce rangée') + '</span><button data-act="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="sheet-body"><div class="col"><p class="hint">Dis juste si c’est léger ou chaud. Touche une pièce pour corriger le reste.</p><ul class="rows">' + list.map(function (i) {
+        var c = C.cat(i.cat);
+        return '<li class="rev"><button class="revp" data-act="fix" data-v="' + i.id + '">' + photoBox(i) + '<span class="t"><b>' + esc(C.title(i)) + '</b><small' + (!i.cat || i.unsure ? ' class="doubt"' : '') + '>' + (!i.cat ? 'Type à choisir' : i.unsure ? 'Pas sûr, vérifie le type' : c.one) + '</small></span></button>' +
+          (c && !c.noWarm ? '<span class="opts">' + C.WARM.map(function (w) { return chip('rwarm', i.id + ':' + w[0], w[1], i.warm === w[0]); }).join('') + '</span>' : '') + '</li>';
+      }).join('') + '</ul></div></div><div class="sheet-foot"><button class="btn" data-act="close">C’est bon</button></div>';
+    loadPhotos(el); el.querySelector('.sheet-body').scrollTop = y;
+    var f = back && el.querySelector(back); if (f) f.focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------ Fiche
@@ -93,7 +133,8 @@
     $('sheet').querySelector('[data-act="close"]').focus();
   }
   function close() {
-    openId = null; $('sheet').hidden = true; $('sheet').innerHTML = '';
+    if (reviewIds && openId !== 'review') { openId = 'review'; confirmDel = false; $('sheet').innerHTML = ''; return renderReview(); }
+    reviewIds = null; openId = null; $('sheet').hidden = true; $('sheet').innerHTML = '';
     document.body.classList.remove('locked');
     render();
     var b = lastFocus && $('grid').querySelector('[data-v="' + lastFocus + '"]'); if (b) b.focus({ preventScroll: true });
@@ -121,7 +162,7 @@
     var el = $('sheet');
     if (!el.firstChild) {
       el.innerHTML = '<div class="sheet-top"><span>Fiche</span><button data-act="close" aria-label="Fermer la fiche"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-        '<div class="sheet-body"><div class="sheet-in"><div class="photo">' + photoBox(i) + '<button class="btn ghost" data-act="photo">Changer la photo</button></div>' +
+        '<div class="sheet-body"><div class="sheet-in"><div class="photo">' + photoBox(i) + '<button class="btn ghost" data-act="photo">Changer la photo</button>' + (P.isCut(i.photo) ? '<button class="btn ghost" data-act="whole">' + (i.whole ? 'Effacer le fond' : 'Remettre le fond') + '</button>' : '') + '</div>' +
         '<div><div id="form"></div><div class="f"><label class="l" for="name">Petit nom (facultatif)</label><input class="text" id="name" maxlength="60" autocomplete="off" placeholder="Mon jean préféré" value="' + esc(i.name) + '"></div><div id="del"></div></div>' +
         '</div></div><div class="sheet-foot" id="foot"></div>';
       loadPhotos(el);
@@ -133,7 +174,7 @@
     $('del').innerHTML = confirmDel
       ? '<p>Supprimer cette pièce et sa photo ? C’est définitif.</p><button class="btn danger" data-act="del-yes">Oui, supprimer</button><button class="btn ghost" data-act="del-no">Garder</button>'
       : '<button class="btn danger" data-act="del">Supprimer cette pièce</button>';
-    var next = incomplete().filter(function (x) { return x.id !== i.id; });
+    var next = reviewIds ? [] : incomplete().filter(function (x) { return x.id !== i.id; });
     $('foot').innerHTML = next.length ? '<button class="btn" data-act="next">Pièce suivante (' + next.length + ' à compléter)</button>' : '<button class="btn" data-act="close">Terminé</button>';
     body.scrollTop = y;
     var f = back && $('form').querySelector(back); if (f) f.focus({ preventScroll: true });
@@ -145,12 +186,17 @@
   var acts = {
     pick: function () { $('file').click(); },
     filter: function (v) { filter = v; render(); },
-    open: open, close: close,
+    open: open, close: close, fix: open,
+    rwarm: function (v) { v = v.split(':'); S.update(v[0], { warm: +v[1] }); renderReview(); },
+    rescan: function () { run(raw(), function (i) {
+      return P.blob(i.photo).then(function (b) { return replace(i.id, b); });
+    }); },
+    whole: function () { var i = S.get(openId); S.update(openId, { whole: !i.whole }); $('sheet').innerHTML = ''; renderSheet(); },
     next: function () { var n = incomplete().filter(function (x) { return x.id !== openId; })[0]; n ? open(n.id) : close(); },
     photo: function () { $('file-one').click(); },
-    cat: function (v) { var c = C.cat(v), i = S.get(openId); if (i.cat !== v) set({ cat: v, sub: '', warm: c.noWarm ? 0 : c.warm, rain: false }); },
+    cat: function (v) { var c = C.cat(v), i = S.get(openId); if (i.cat !== v) set({ cat: v, sub: '', warm: c.noWarm ? 0 : c.warm, rain: false, unsure: false }); },
     // Le type précis règle la chaleur et la pluie ; tu peux ensuite les corriger.
-    sub: function (v) { var i = S.get(openId), s = C.sub(i.cat, v); if (i.sub !== v) set({ sub: v, warm: s.warm, rain: s.rain }); },
+    sub: function (v) { var i = S.get(openId), s = C.sub(i.cat, v); if (i.sub !== v) set({ sub: v, warm: s.warm, rain: s.rain, unsure: false }); },
     color: function (v) { var i = S.get(openId); set({ colors: i.guess && i.colors[0] !== v ? [v] : toggled(i.colors, v), guess: false }); },
     pattern: function (v) { set({ pattern: v === '1' }); },
     warm: function (v) { set({ warm: +v }); },
@@ -163,7 +209,7 @@
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
-    if (openId && !S.get(openId) && b.closest('#sheet')) return close(); // supprimée depuis un autre appareil
+    if (openId && openId !== 'review' && !S.get(openId) && b.closest('#sheet')) return close(); // supprimée depuis un autre appareil
     acts[b.dataset.act](b.dataset.v);
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'name') S.update(openId, { name: e.target.value.trim() }); });
@@ -178,13 +224,14 @@
   $('file').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
   $('file-one').addEventListener('change', function () {
     var f = this.files[0], id = openId; this.value = ''; if (!f || !id) return;
-    P.add(f).then(function (ph) {
-      var i = S.get(id); if (!i) return P.remove(ph.id);
-      var old = i.photo; S.update(id, { photo: ph.id });
-      if (openId === id) { $('sheet').innerHTML = ''; renderSheet(); }
-      return old ? P.remove(old) : P.sync();
-    }).catch(function () { message = 'Cette photo n’a pas pu être lue. Essaie en JPEG ou PNG.'; if (openId === id) close(); });
+    var bt = document.querySelector('[data-act="photo"]'); if (bt) { bt.disabled = true; bt.textContent = 'Analyse de la photo'; }
+    replace(id, f).then(function () {
+      window.DressVision.rest(); P.sync();
+      if (openId === id) { $('sheet').innerHTML = ''; renderSheet(); } else if (openId !== 'review') render();
+    }).catch(function () { message = 'Cette photo n’a pas pu être lue. Essaie en JPEG ou PNG.'; if (openId === id) close(); renderNotice(); });
   });
+
+  window.DressUI = { loadPhotos: loadPhotos };
 
   // ------------------------------------------------------------ Démarrage et synchro
   P.onStatus(renderNotice);
