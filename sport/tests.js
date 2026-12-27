@@ -24,6 +24,26 @@
   S.deplacer(cle, '2026-12-28'); ok('remise au jour prévu', mem.sport_moves === '{}');
   S.finir(cle, true); ok('terminée', S.occ(cle).fini); S.finir(cle, false); ok('annulée', !S.occ(cle).fini);
   S.decocher(cle); ok('décochée', mem.sport_log === '{}');
+  // Calendrier
+  mem.planner_events = JSON.stringify([{ id: 'a', name: 'Dentiste', date: '2026-12-28T09:00:00.000Z', time: '10:00' }]);
+  S.planifier(cle, '2026-12-29', '18:30');
+  var evs = function () { return JSON.parse(mem.planner_events); }, o = S.occ(cle);
+  ok('dans le calendrier', evs().length === 2 && evs()[0].name === 'Dentiste' && o.date === '2026-12-29' && o.heure === '18:30' && o.calendrier && evs()[1].duration === 55);
+  S.planifier(cle, '2026-12-30', '07:00'); ok('pas de doublon', evs().length === 2 && S.leJour('2026-12-30').length === 2 && S.heureHabituelle() === '07:00');
+  var l = evs(); l[1].date = new Date(2027, 0, 6, 12).toISOString(); mem.planner_events = JSON.stringify(l);
+  ok('déplacée depuis le calendrier', S.leJour('2027-01-06').some(function (x) { return x.cle === cle; }));
+  // Bilan et historique
+  S.cocher(cle, 'squat', 0, true); S.bilan(cle, { hip: '45', bulg: '' });
+  ok('bilan', S.occ(cle).fini && evs()[1].done && S.exosFaits(cle).map(function (f) { return f.x.k + f.kg; }).join() === 'hip45,bulg');
+  ok('dernier poids', S.poids('hip') === '45');
+  S.noter('hip', '50', 'bas@2027-01-11'); ok('poids seul : pas dans l\'historique', S.historique().length === 1);
+  S.cocher('bas@2027-01-11', 'hip', 0, true);
+  ok('historique des poids', S.poidsPasses('hip').map(function (p) { return p.date + ':' + p.kg; }).join() === '2027-01-11:50,2027-01-06:45');
+  S.retirer(cle); ok('retirée du calendrier', evs().length === 1 && S.occ(cle).date === '2027-01-06' && S.occ(cle).fini);
+  ok('ancien format lisible', (mem.sport_log = JSON.stringify({ 'haut@2026-12-28': { date: '2026-12-30', series: { latr: [0] }, fini: true } })) && S.historique()[0].exos[0].x.k === 'latr');
+  mem.sport_log = '{}'; S.bilan('haut@2027-01-18', { curl: '6' });
+  ok('bilan sans série cochée', S.exosFaits('haut@2027-01-18')[0].kg === '6' && S.occ('haut@2027-01-18').fini);
+  S.finir('haut@2027-01-18', false); ok('annulé : rien dans l\'historique', !S.historique().length); mem.sport_log = '{}';
   S.basculer(bas.x[0]); ok('retiré', S.choisis(bas).length === 6 && S.duree(bas) < 55);
   bas.x.forEach(function (x) { if (S.dedans(x)) S.basculer(x); }); ok('séance vide', S.duree(bas) === 0);
   ok('clés invalides', !S.occ('bas@2026-12-29') && !S.occ('x@2026-12-28') && !S.occ(''));

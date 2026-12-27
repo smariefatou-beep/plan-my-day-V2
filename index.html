@@ -3556,6 +3556,7 @@ function eventEditorBodyHtml(realIdx) {
       <div style="font-size:13px;font-weight:700;${isDone?'text-decoration:line-through;color:var(--gray);':''}">${isDone?'Terminé':'À faire'}</div>
     </div>
 
+    ${ev.sportKey?`<a href="sport/index.html#${ev.sportKey}" class="btn btn-primary btn-full" style="text-decoration:none;margin-bottom:16px;">Ouvrir ma séance</a>`:''}
     <div class="field"><label class="label">Titre</label><input class="input" id="ee-title" value="${ev.name||''}" onchange="setEventEditorField(${realIdx},'name',this.value)"></div>
 
     <div style="display:flex;gap:12px;">
@@ -3698,7 +3699,7 @@ function duplicateEventEditor(realIdx) {
   const events = getData('planner_events', []);
   const ev = events[realIdx];
   if (!ev) return;
-  events.splice(realIdx + 1, 0, { ...ev, id: newEventId(), done: false });
+  events.splice(realIdx + 1, 0, { ...ev, id: newEventId(), done: false, sportKey: undefined });
   setData('planner_events', events);
   closeModal();
   syncDoneEverywhere();
@@ -3723,7 +3724,7 @@ function setEventEditorRepeat(realIdx, value) {
     if (value === 'daily') nd.setDate(nd.getDate() + i);
     else if (value === 'weekly') nd.setDate(nd.getDate() + i * 7);
     else if (value === 'monthly') nd.setMonth(nd.getMonth() + i);
-    newEvents.push({ ...ev, id: newEventId(), date: nd.toISOString(), repeatGroupId: groupId, done: false });
+    newEvents.push({ ...ev, id: newEventId(), date: nd.toISOString(), repeatGroupId: groupId, done: false, sportKey: undefined });
   }
   setData('planner_events', [...others, ...newEvents]);
   syncDoneEverywhere();
@@ -3919,7 +3920,7 @@ function renderCalWeek(body) {
     const isToday = wd.toDateString() === new Date().toDateString();
     const isSel = wd.toDateString() === d.toDateString();
     dayHeaders += `<div onclick="calGoDate(${wd.getTime()})" style="flex:1;text-align:center;padding:8px 2px;cursor:pointer;">
-      <div style="font-size:10px;color:var(--gray);font-weight:600;">${['MON','TUE','WED','THU','FRI','SAT','SUN'][i]}</div>
+      <div style="font-size:10px;color:var(--gray);font-weight:600;">${['SUN','MON','TUE','WED','THU','FRI','SAT'][i]}</div>
       <div style="width:26px;height:26px;border-radius:50%;margin:3px auto 0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
         background:${isSel?'var(--navy)':'transparent'};color:${isSel?'white':'var(--navy)'};${isToday&&!isSel?'border:2px solid var(--navy);':''}">
         ${wd.getDate()}
@@ -5250,7 +5251,7 @@ function finishMorningFlow() {
   if (morningData.plannerSlots) {
     const existing = getData('planner_events', []);
     const todayKey = plannerCurrentDate.toDateString();
-    const other = existing.filter(e => new Date(e.date).toDateString() !== todayKey);
+    const other = existing.filter(e => new Date(e.date).toDateString() !== todayKey || e.sportKey);
     const newSlots = morningData.plannerSlots.filter(s => s.task).map(s => ({
       name: s.task, time: s.time, duration: parseInt(s.duration)||45, type: 'focus', date: plannerCurrentDate.toISOString()
     }));
@@ -11520,8 +11521,8 @@ document.addEventListener('keydown', function(e) {
 <script src="tenues/daily-widget.js?v=2"></script>
 <script src="sport/dessins.js?v=1"></script>
 <script src="sport/exercices.js?v=1"></script>
-<script src="sport/store.js?v=1"></script>
-<script src="sport/deplacer.js?v=1"></script>
-<script src="sport/daily-widget.js?v=1"></script>
+<script src="sport/store.js?v=2"></script>
+<script src="sport/deplacer.js?v=2"></script>
+<script src="sport/daily-widget.js?v=2"></script>
 </body>
 </html>
