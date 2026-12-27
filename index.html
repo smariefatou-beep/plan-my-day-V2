@@ -560,6 +560,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </div>
       <!-- École OS : tâches et routines d'étude du jour (même fiches que le module École) -->
       <div style="padding:8px 20px 4px;display:none;" id="myday-outfit-wrap"></div>
+      <div style="padding:8px 20px 4px;display:none;" id="myday-sport-wrap"></div>
       <div style="padding:8px 20px 4px;" id="myday-school-wrap"></div>
 
       <!-- Hour grid -->
@@ -686,6 +687,13 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 8a2 2 0 10-2-2M12 8v2.5L3.6 16A1.5 1.5 0 004.5 19h15a1.5 1.5 0 00.9-3L12 10.5" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div><div style="font-weight:700;">Tenues</div><div style="font-size:12px;color:var(--gray);">Ma semaine et mon dressing</div></div>
+          <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="window.location.href='sport/index.html'">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><div style="font-weight:700;">Sport</div><div style="font-size:12px;color:var(--gray);">Mes trois séances de la semaine</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
       </div>
@@ -2260,6 +2268,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 // decides visibility — mobile keeps the exact same 5-tab bar + More page.
 const MORE_NAV_ITEMS = [
   { href: 'tenues/index.html', label: 'Tenues', icon: '<path d="M12 8a2 2 0 10-2-2M12 8v2.5L3.6 16A1.5 1.5 0 004.5 19h15a1.5 1.5 0 00.9-3L12 10.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { href: 'sport/index.html', label: 'Sport', icon: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-plan-hub', label: 'Plan My Life', icon: '<rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-roadmap', label: 'Life Roadmap', icon: '<path d="M9 20l-5.5-2V4l5.5 2m0 14l6-2m-6 2V6m6 12l5.5 2V6L15 4m0 14V4m0 0L9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-idea-parking', label: 'Idea Parking', icon: '<path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0012 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
@@ -2793,6 +2802,7 @@ function renderTodaysTasksList() {
       </button>
     </div>`).join('') : `<div style="font-size:12px;color:var(--gray-light);padding:6px 0;">Rien en attente — bien joué.</div>`;
   if (window.renderOutfitToday) window.renderOutfitToday(plannerCurrentDate);
+  if (window.renderSportToday) window.renderSportToday(plannerCurrentDate);
   if (window.renderSchoolToday) window.renderSchoolToday(plannerCurrentDate);
 }
 
@@ -6077,6 +6087,7 @@ const APP_DATA_KEYS = [
   'networking_people','networking_locations','networking_categories',
   'todo_lists','todo_tasks',
   'school_state','school_settings','school_plan','school_history',
+  'sport_settings','sport_weights','sport_log','sport_moves',
 ];
 
 function exportAllData() {
@@ -11507,5 +11518,10 @@ document.addEventListener('keydown', function(e) {
 <script src="tenues/board.js?v=1"></script>
 <script src="tenues/planning.js?v=1"></script>
 <script src="tenues/daily-widget.js?v=2"></script>
+<script src="sport/dessins.js?v=1"></script>
+<script src="sport/exercices.js?v=1"></script>
+<script src="sport/store.js?v=1"></script>
+<script src="sport/deplacer.js?v=1"></script>
+<script src="sport/daily-widget.js?v=1"></script>
 </body>
 </html>

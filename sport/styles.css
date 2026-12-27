@@ -1,0 +1,78 @@
+/* Sport — mêmes variables, cartes et boutons que Plan the Day (voir le :root de ../index.html). */
+:root {
+  --bg: #FAFAFA; --white: #FFFFFF; --navy: #1D2A62; --navy-light: #2d3e8c; --gray: #6B7280; --gray-light: #9CA3AF;
+  --border: #E5E7EB; --surface: #F3F4F6; --success: #10B981; --radius: 20px; --radius-sm: 12px;
+  --shadow: 0 2px 16px rgba(29,42,98,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Urbanist', sans-serif; background: var(--bg); color: var(--navy); font-size: 15px; line-height: 1.45; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+.app { max-width: 1080px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+body.repos .app { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 22px; font-weight: 800; line-height: 1.2; }
+h2 { font-size: 13px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.8px; margin: 24px 0 12px; }
+h3 { font-size: 18px; font-weight: 800; line-height: 1.25; }
+h4 { font-size: 14px; font-weight: 700; margin: 14px 0 4px; }
+.gris { color: var(--gray); }
+
+.btn-icon { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface); display: grid; place-items: center; flex-shrink: 0; }
+.btn-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 600; text-decoration: none; text-align: center; }
+.btn:hover, .btn-icon:hover { background: var(--border); }
+.btn-primary { background: var(--navy); color: var(--white); }
+.btn-primary:hover { background: var(--navy-light); }
+.btn-outline { background: transparent; border-color: var(--navy); }
+.btn-lg { width: 100%; min-height: 52px; border-radius: 20px; font-size: 15px; }
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* Semaine */
+.sem { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-weight: 700; text-align: center; }
+.jours { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.jours a { padding: 16px 20px; text-decoration: none; display: flex; align-items: center; gap: 12px; }
+.jours a > div { flex: 1; min-width: 0; }
+.jours a > svg { width: 18px; height: 18px; fill: none; stroke: var(--gray-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jours .auj { border-color: var(--navy); }
+.quand { font-size: 13px; font-weight: 600; color: var(--gray); }
+.quand::first-letter { text-transform: uppercase; }
+.conseils { padding: 4px 20px 18px; display: grid; gap: 0 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+
+/* Séance */
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tabs { display: flex; padding: 4px; gap: 4px; margin-top: 16px; border-radius: 14px; background: var(--surface); }
+.tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 11px; background: none; font-size: 14px; font-weight: 700; color: var(--gray); }
+.tabs [aria-pressed="true"] { background: var(--white); color: var(--navy); box-shadow: var(--shadow); }
+.liste { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.ex { overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+
+/* Dessins : corps gris, muscle et haltères marine, matériel clair. */
+.pic { --body: var(--gray); --hot: var(--navy); --back: var(--gray-light); --soft: var(--gray-light); --prop: color-mix(in srgb, var(--gray-light) 50%, var(--white)); --line: var(--border); --pale: var(--white);
+  display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+.pic figure { padding: 12px 6px 8px; min-width: 0; }
+.pic figure + figure { border-left: 1px solid var(--border); }
+.pic svg { width: 100%; display: block; }
+.pic figcaption { text-align: center; font-size: 13px; font-weight: 600; color: var(--gray); }
+
+.txt { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+.dose { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.mus { font-size: 14px; color: var(--gray); }
+.faire { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.faire button { width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); font-size: 17px; font-weight: 700; }
+.faire [aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.faire label { display: flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 600; color: var(--gray); }
+.faire input { width: 76px; height: 48px; padding: 0 10px; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface); color: var(--navy); font-size: 17px; font-weight: 700; text-align: center; }
+.faire input:focus { border-color: var(--navy); background: var(--white); outline: none; }
+.ex ul { padding-left: 18px; }
+.ex li { margin-bottom: 4px; }
+.bas { display: grid; gap: 8px; margin-top: auto; padding-top: 16px; }
+.fin { margin-top: 24px; display: grid; gap: 8px; justify-items: center; }
+.sync-line { margin-top: 32px; font-size: 12px; color: var(--gray); text-align: center; }
+
+#repos { position: fixed; inset: auto 0 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--navy); color: var(--white); font-weight: 600; }
+#repos b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#repos button { min-height: 48px; padding: 0 20px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 12px; background: transparent; font-weight: 700; }

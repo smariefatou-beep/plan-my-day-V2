@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sport</title>
+<meta name="theme-color" content="#FAFAFA">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<div id="sync-gate" style="position:fixed;inset:0;background:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;"></div>
+<script>window.__coNoReload = true; // cette page se met à jour seule ; un rechargement couperait le minuteur</script>
+<script src="../sync.js?v=11"></script>
+
+<div class="app">
+  <header class="top">
+    <a class="btn-icon" id="retour" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 id="titre">Sport</h1>
+  </header>
+  <main id="vue"></main>
+  <p class="sync-line"><span class="co-account-email"></span> · <span class="co-sync-status">…</span></p>
+</div>
+
+<div id="repos" role="timer" hidden><span>Repos</span><b id="temps">1:30</b><button type="button" id="passer">Passer</button></div>
+
+<script src="dessins.js?v=1"></script>
+<script src="exercices.js?v=1"></script>
+<script src="store.js?v=1"></script>
+<script src="deplacer.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
