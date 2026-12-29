@@ -12,14 +12,14 @@
   function addDays(s, n) { var d = parseDay(s); d.setDate(d.getDate() + n); return dayStr(d); }
   function weekday(s) { return parseDay(s).getDay(); }
   function diffDays(a, b) { return Math.round((parseDay(b) - parseDay(a)) / 86400000); }
-  var WD = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-  var MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function niceDay(s, today) {
     if (today) {
       var d = diffDays(today, s);
-      if (d === 0) return 'aujourd’hui';
-      if (d === 1) return 'demain';
-      if (d === -1) return 'hier';
+      if (d === 0) return 'today';
+      if (d === 1) return 'tomorrow';
+      if (d === -1) return 'yesterday';
     }
     var x = parseDay(s);
     return WD[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()];
@@ -108,7 +108,7 @@
       if (subj.finished && !a.optional) { a.optional = true; a.finished = true; }
       a.target = ws ? addDays(ws, wn === 0 ? 7 : (subj.prepOffset || 0)) : null;
       if (a.dueOffset != null && ws) a.due = addDays(ws, a.dueOffset);
-      if (o.due !== undefined) { a.due = o.due || null; a.dueSrc = o.due ? 'Date saisie par toi' : a.dueSrc; }
+      if (o.due !== undefined) { a.due = o.due || null; a.dueSrc = o.due ? 'Date entered by you' : a.dueSrc; }
       if (a.due && a.target && a.target > a.due) a.target = a.due;
       // Tâche à jour fixe : prévue ce jour-là, pas avant.
       a.fixedDate = a.dayOffset != null && ws ? addDays(ws, a.dayOffset) : null;
@@ -163,8 +163,8 @@
       for (var k = 1; k <= n; k++) {
         out.push({
           id: 'rev-' + ex.id + '-' + k, type: 'revision', subject: ex.subject, week: null, weekTitle: ex.title,
-          title: 'Révision — ' + ex.title + ' (' + k + '/' + n + ')', mins: 45, seq: seq++,
-          target: addDays(date, -1), due: addDays(date, -1), dueSrc: 'Avant l’examen du ' + date,
+          title: 'Revision — ' + ex.title + ' (' + k + '/' + n + ')', mins: 45, seq: seq++,
+          target: addDays(date, -1), due: addDays(date, -1), dueSrc: 'Before the exam on ' + date,
           release: addDays(date, -10), exam: ex.id, prereq: k > 1 ? ['rev-' + ex.id + '-' + (k - 1)] : []
         });
         if ((state.removed || {})[out[out.length - 1].id]) out[out.length - 1].removed = true;
@@ -221,9 +221,18 @@
   }
 
   // ---------------------------------------------------------------- Routines du jour
+  // Ton jardin : les habitudes du curriculum, avec tes changements, plus les tiennes.
+  //   settings.habits = { edits: { id -> { title, mins, days, plant } }, removed: { id -> true }, mine: [habitude] }
+  function routineList(cur, settings) {
+    var h = (settings && settings.habits) || {}, ed = h.edits || {}, rm = h.removed || {};
+    return cur.routines.map(function (r) {
+      if (!ed[r.id]) return r;
+      var o = {}, k; for (k in r) o[k] = r[k]; for (k in ed[r.id]) o[k] = ed[r.id][k]; return o;
+    }).concat(h.mine || []).filter(function (r) { return !rm[r.id]; });
+  }
   function routinesFor(cur, settings, date) {
     var wd = weekday(date), off = settings.routinesOff || {};
-    return cur.routines.filter(function (r) { return !off[r.id] && r.days.indexOf(wd) !== -1; });
+    return routineList(cur, settings).filter(function (r) { return !off[r.id] && r.days.indexOf(wd) !== -1; });
   }
   function routineMinutes(list) {
     return list.reduce(function (s, r) { return s + (r.kind === 'class' || r.optional ? 0 : r.mins); }, 0);
@@ -242,7 +251,7 @@
   }
 
   // ---------------------------------------------------------------- Planificateur
-  var TIER_LABEL = { 1: 'Échéance proche', 2: 'Prochain cours', 3: 'Base pour la suite', 4: 'Rattrapage', 5: 'Révision', 6: 'Facultatif' };
+  var TIER_LABEL = { 1: 'Deadline soon', 2: 'Next class', 3: 'Needed for what comes next', 4: 'Catch-up', 5: 'Revision', 6: 'Optional' };
 
   function buildPlan(cur, state, settings, today, prevPlan) {
     state = state || emptyState();
@@ -350,7 +359,7 @@
         var p = byId[pid];
         if (p && isCandidate(p) && !placedOn[p.id]) {
           placeWithPrereqs(p, from, to, kind === 'deadline' ? 'current' : kind, Math.min(tier, 3), function () {
-            return 'Prérequis de « ' + shortTitle(a) + ' »';
+            return 'Needed for “' + shortTitle(a) + '”';
           }, (depth || 0) + 1);
         }
       });
@@ -371,7 +380,7 @@
       var date = state.pins[id], a = byId[id], i = dayIdx[date];
       if (!a || i == null || placedOn[id] || !isCandidate(a)) return;
       var c = cls[id];
-      put(a, days[i], c === 'behind' ? 'catchup' : 'current', 2, 'Tu as choisi de le faire ce jour-là', { pinned: true });
+      put(a, days[i], c === 'behind' ? 'catchup' : 'current', 2, 'You chose to do it that day', { pinned: true });
     });
 
     // 0c) Garder stable ce qui était déjà prévu aujourd'hui (le plan ne se réorganise pas sous tes yeux).
@@ -384,7 +393,7 @@
 
     // 1) Séances en classe (follow-up, séminaire, atelier) : les exercices se font sur place,
     //    le jour indiqué dans ton emploi du temps (temps de cours, pas d'étude en plus).
-    var SESSION = { followup: 'séance de suivi', seminar: 'séminaire', workshop: 'atelier' };
+    var SESSION = { followup: 'follow-up session', seminar: 'seminar', workshop: 'workshop' };
     days.forEach(function (day) {
       (settings.timetable || []).forEach(function (t) {
         if (!SESSION[t.kind] || t.day !== day.weekday || day.inBreak || day.academicWeek == null) return;
@@ -392,19 +401,19 @@
         if (!subj) return;
         var sem = acts.filter(function (a) { return a.subject === t.subject && a.inClass && a.session === t.kind && a.week === day.academicWeek; })[0];
         var info = { subject: t.subject, kind: t.kind, start: t.start, end: t.end, week: day.academicWeek, activity: sem ? sem.id : null, note: null };
-        if (!sem) info.note = subj.byChapter ? null : 'Pas d’exercices prévus par le syllabus pour cette semaine.';
-        else if (cls[sem.id] === 'done') info.note = 'Exercices déjà faits ✓';
+        if (!sem) info.note = subj.byChapter ? null : 'The syllabus has no exercises for this week.';
+        else if (cls[sem.id] === 'done') info.note = 'Exercises already done ✓';
         else if (cls[sem.id] === 'inclass' && !placedOn[sem.id]) {
           (sem.prereq || []).forEach(function (pid) {
             var p = byId[pid];
             if (p && isCandidate(p) && !placedOn[p.id]) {
               placeWithPrereqs(p, today, day.date, 'current', 2, function () {
-                return 'À voir avant ta ' + SESSION[t.kind] + ' de ' + subj.short + ' (' + niceDay(day.date, today) + ')';
+                return 'To watch before your ' + subj.short + ' ' + SESSION[t.kind] + ' (' + niceDay(day.date, today) + ')';
               });
             }
           });
-          put(sem, day, 'seminar', 2, 'Pendant ta ' + SESSION[t.kind] + ' de ' + subj.short + ' — semaine ' + day.academicWeek, { free: true });
-          if (!prereqReadyBy(sem, day.date)) info.note = 'Regarde d’abord le cours de la semaine ' + day.academicWeek + ' : les exercices en dépendent.';
+          put(sem, day, 'seminar', 2, 'During your ' + subj.short + ' ' + SESSION[t.kind] + ' — week ' + day.academicWeek, { free: true });
+          if (!prereqReadyBy(sem, day.date)) info.note = 'Watch the week ' + day.academicWeek + ' lecture first: the exercises depend on it.';
         }
         day.seminars.push(info);
       });
@@ -415,9 +424,9 @@
       acts.forEach(function (a) {
         if (placedOn[a.id] || a.removed) return;
         if (a.attend && a.classDate === day.date && cls[a.id] === 'inclass') {
-          put(a, day, 'seminar', 2, (a.start ? 'De ' + a.start.replace(':', ' h ') + ' à ' + a.end.replace(':', ' h ') + ' · ' : '') + 'Ton cours de ' + subjOf(a).short + ' — semaine ' + a.week, { free: true });
+          put(a, day, 'seminar', 2, (a.start ? a.start + ' to ' + a.end + ' · ' : '') + 'Your ' + subjOf(a).short + ' class — week ' + a.week, { free: true });
         } else if (a.fixedDate === day.date && isCandidate(a)) {
-          put(a, day, 'current', 2, 'Ton rendez-vous de ' + subjOf(a).short + ' du ' + WD[day.weekday] + ' · semaine ' + a.week);
+          put(a, day, 'current', 2, 'Your ' + WD[day.weekday] + ' ' + subjOf(a).short + ' slot · week ' + a.week);
         }
       });
     });
@@ -427,7 +436,7 @@
       var win = windowDays(addDays(a.target, -6), a.target).filter(function (d) { return released(a, d.date); });
       if (!win.length) return;
       win.sort(function (x, y) { return x.load - y.load; });
-      put(a, win[0], 'current', 2, 'À faire cette semaine · ' + subjOf(a).short + ' semaine ' + a.week);
+      put(a, win[0], 'current', 2, 'To do this week · ' + subjOf(a).short + ' week ' + a.week);
     });
 
     // 2) Échéances réelles dans l'horizon (tests, MyLab, révisions d'examen).
@@ -437,19 +446,19 @@
         var tier = diffDays(today, a.due) <= 3 ? 1 : 2;
         var from = addDays(a.due, -6) > today ? addDays(a.due, -6) : today;
         var ok = placeWithPrereqs(a, from, a.due, 'deadline', tier, function (d, pref) {
-          return 'Échéance ' + niceDay(a.due, today) + (pref ? ' · ton créneau habituel' : '');
+          return 'Due ' + niceDay(a.due, today) + (pref ? ' · your usual slot' : '');
         });
         if (!ok && !placedOn[a.id] && hasBlockedPrereq(a)) {
-          conflicts.push({ id: a.id, date: null, msg: '« ' + shortTitle(a) + ' » (' + labelOf(a) + ', échéance ' + niceDay(a.due, today) + ') attend un contenu marqué « pas encore disponible ». Vérifie Blackboard / MyLab.' });
+          conflicts.push({ id: a.id, date: null, msg: '“' + shortTitle(a) + '” (' + labelOf(a) + ', due ' + niceDay(a.due, today) + ') is waiting for content marked “not available yet”. Check Blackboard / MyLab.' });
         } else if (!ok && !placedOn[a.id]) {
           // Pas de place : on le met quand même le jour le moins chargé avant l'échéance, et on le signale.
           var win = windowDays(today, a.due).filter(function (d) { return released(a, d.date); });
           if (win.length) {
             win.sort(function (x, y) { return (x.load - x.studyCap) - (y.load - y.studyCap); });
-            put(a, win[0], 'deadline', 1, 'Échéance ' + niceDay(a.due, today) + ' — ajouté malgré une journée pleine');
-            conflicts.push({ id: a.id, date: win[0].date, msg: 'Pas assez de temps libre avant l’échéance de « ' + shortTitle(a) + ' » (' + labelOf(a) + ', ' + niceDay(a.due, today) + '). Je l’ai gardé en priorité ; allège ce jour-là ou augmente ta capacité.' });
+            put(a, win[0], 'deadline', 1, 'Due ' + niceDay(a.due, today) + ' — added even though the day is full');
+            conflicts.push({ id: a.id, date: win[0].date, msg: 'Not enough free time before the deadline of “' + shortTitle(a) + '” (' + labelOf(a) + ', ' + niceDay(a.due, today) + '). It stays a priority: lighten that day or give yourself more time.' });
           } else {
-            conflicts.push({ id: a.id, date: null, msg: '« ' + shortTitle(a) + ' » n’est pas encore disponible avant son échéance (' + niceDay(a.due, today) + '). Vérifie sur Blackboard / MyLab.' });
+            conflicts.push({ id: a.id, date: null, msg: '“' + shortTitle(a) + '” is not available yet before its deadline (' + niceDay(a.due, today) + '). Check Blackboard / MyLab.' });
           }
         }
       });
@@ -464,12 +473,12 @@
         // Juste à temps : dans la semaine qui précède l'objectif, pour laisser l'avance au rattrapage.
         var from = addDays(end, -6) > today ? addDays(end, -6) : today;
         var ok = placeWithPrereqs(a, from, end > horizonEnd ? horizonEnd : end, 'current', 2, function (d, pref) {
-          return pref ? 'Bloc ' + labelOf(a) + ' du ' + WD[d.weekday] + ' (ta routine) · pour la semaine ' + a.week
-            : 'Prépa ' + labelOf(a) + ' semaine ' + a.week + ' · objectif ' + niceDay(a.target, today);
+          return pref ? WD[d.weekday] + ' ' + labelOf(a) + ' block (your routine) · for week ' + a.week
+            : labelOf(a) + ' prep, week ' + a.week + ' · target ' + niceDay(a.target, today);
         });
         if (!ok) {
           ok = placeWithPrereqs(a, addDays(end, 1), horizonEnd, 'current', 2, function () {
-            return 'Prépa ' + labelOf(a) + ' semaine ' + a.week + ' — pas de place avant l’objectif, au plus tôt après';
+            return labelOf(a) + ' prep, week ' + a.week + ' — no room before the target, as early as possible after';
           });
         }
       });
@@ -497,7 +506,7 @@
             if (placedOn[a.id]) continue;
             if (!released(a, day.date) || !prereqReadyBy(a, day.date)) { if (subjOf(a).sequential) break; continue; }
             if (!fits(day, remainingMins(a, state), { catchup: true, subject: a.subject, limitShare: hasCurrentSoon })) break;
-            put(a, day, 'catchup', a._tier, (a._tier === 3 ? 'Rattrapage — base nécessaire pour la suite (' : 'Rattrapage (') + labelOf(a) + ' semaine ' + a.week + ')');
+            put(a, day, 'catchup', a._tier, (a._tier === 3 ? 'Catch-up — needed for what comes next (' : 'Catch-up (') + labelOf(a) + ' week ' + a.week + ')');
             progress = true;
             break; // …une activité par matière et par tour.
           }
@@ -513,7 +522,7 @@
       for (var i = 0; i < opts.length; i++) {
         var a = opts[i];
         if (placedOn[a.id] || !released(a, day.date)) continue;
-        if (remainingMins(a, state) <= day.studyCap - day.load) { put(a, day, 'optional', 6, 'Facultatif — il te reste du temps ce jour-là'); break; }
+        if (remainingMins(a, state) <= day.studyCap - day.load) { put(a, day, 'optional', 6, 'Optional — you have time left that day'); break; }
       }
     });
 
@@ -530,8 +539,8 @@
       if (placedOn[a.id] || !isCandidate(a)) return;
       var c = cls[a.id];
       if (c === 'future') return; // pas encore d'actualité : normal
-      var why = !released(a, horizonEnd) ? 'Pas encore disponible' :
-        (!prereqReadyBy(a, horizonEnd) ? 'Attend un prérequis' : 'Plus de place sur les ' + H + ' prochains jours');
+      var why = !released(a, horizonEnd) ? 'Not available yet' :
+        (!prereqReadyBy(a, horizonEnd) ? 'Waiting for an earlier step' : 'No room left in the next ' + H + ' days');
       unscheduled.push({ id: a.id, why: why, kind: c });
     });
 
@@ -611,17 +620,17 @@
   function rewardMins(m) { for (var i = 0; i < PAY.length; i++) if ((m || 0) <= PAY[i][0]) return PAY[i][1]; return 0; }
   // [seuil, nom, récompense à t'offrir en vrai, budget en euros]
   var LEVELS = [
-    [0, 'Tirelire vide', '', 0],
-    [250, 'Argent de poche', 'Un petit dessert ou ta boisson préférée', 5],
-    [600, 'Premier salaire', 'Un goûter spécial : viennoiserie, bubble tea ou glace', 8],
-    [1100, 'Épargnante', 'Un joli carnet, des stylos ou une bougie', 15],
-    [1700, 'Investisseuse', 'Un livre ou un magazine que tu as envie de lire', 20],
-    [2400, 'Propriétaire', 'Un brunch ou une séance de cinéma', 25],
-    [3200, 'Entrepreneuse', 'Un accessoire ou un petit vêtement', 35],
-    [4100, 'Rentière', 'Un moment soin : manucure, masque, coiffeur', 45],
-    [5100, 'Presque millionnaire', 'Une sortie de ton choix avec une amie', 60],
-    [6200, 'Millionnaire', 'Le truc que tu veux depuis longtemps', 100],
-    [7300, 'Magnat de la finance', 'Ta grande récompense de fin de semestre', 150]
+    [0, 'Empty piggy bank', '', 0],
+    [250, 'Pocket money', 'A small dessert or your favourite drink', 5],
+    [600, 'First paycheck', 'A special snack: pastry, bubble tea or ice cream', 8],
+    [1100, 'Saver', 'A pretty notebook, pens or a candle', 15],
+    [1700, 'Investor', 'A book or magazine you want to read', 20],
+    [2400, 'Homeowner', 'A brunch or a trip to the cinema', 25],
+    [3200, 'Entrepreneur', 'An accessory or a small piece of clothing', 35],
+    [4100, 'Living off investments', 'A self-care moment: manicure, mask, hairdresser', 45],
+    [5100, 'Almost a millionaire', 'An outing of your choice with a friend', 60],
+    [6200, 'Millionaire', 'The thing you have wanted for ages', 100],
+    [7300, 'Finance tycoon', 'Your big end-of-semester reward', 150]
   ];
   // Récompense d'un niveau, avec tes modifications éventuelles (state.rewards.custom).
   function levelReward(state, i) {
@@ -631,7 +640,7 @@
   // Tes récompenses à toi, en plus de celles des niveaux : un montant à atteindre, un cadeau, un budget.
   function extraRewards(state) {
     return ((((state || {}).rewards || {}).extra) || []).slice().sort(function (x, y) { return x.at - y.at; })
-      .map(function (x) { return { key: x.id, id: x.id, at: x.at, name: 'Ma récompense', text: x.text, budget: x.budget, extra: true }; });
+      .map(function (x) { return { key: x.id, id: x.id, at: x.at, name: 'My reward', text: x.text, budget: x.budget, extra: true }; });
   }
   // Récompenses atteintes mais pas encore fêtées (pour la fenêtre « tu peux t'acheter une récompense »).
   function newRewards(state, w) {
@@ -657,7 +666,8 @@
     var rmins = {}; cur.routines.forEach(function (r) { rmins[r.id] = r.mins; });
     Object.keys(cur.retiredRoutines || {}).forEach(function (id) { rmins[id] = cur.retiredRoutines[id]; });
     Object.keys(state.routineLog || {}).forEach(function (d) {
-      Object.keys(state.routineLog[d]).forEach(function (rid) { if (rmins[rid] != null) routines += rewardMins(rmins[rid]); });
+      // Le gain est gardé le jour où tu coches (`pay`) : modifier ou supprimer une habitude ne le change pas.
+      Object.keys(state.routineLog[d]).forEach(function (rid) { var e = state.routineLog[d][rid]; if (e && e.pay != null) routines += e.pay; else if (rmins[rid] != null) routines += rewardMins(rmins[rid]); });
     });
     (state.extras || []).forEach(function (x) { if (x.done) extras += rewardMins(x.mins); });
     // Mon planning de révision : chaque tâche cochée garde ce qu'elle a rapporté (state.solo.done).
@@ -694,7 +704,7 @@
     defaultSettings: defaultSettings, withDefaults: withDefaults, emptyState: emptyState,
     weekStart: weekStart, academicWeekOf: academicWeekOf, subjectById: subjectById,
     activities: activities, statusOf: statusOf, remainingMins: remainingMins, classify: classify,
-    routinesFor: routinesFor, understandReminders: understandReminders, nextInSequence: nextInSequence,
+    routinesFor: routinesFor, routineList: routineList, understandReminders: understandReminders, nextInSequence: nextInSequence,
     buildPlan: buildPlan, detectMissed: detectMissed, progress: progress, setStatus: setStatus, TIER_LABEL: TIER_LABEL,
     wallet: wallet, reward: reward, weekIsPast: weekIsPast, rewardMins: rewardMins, levelReward: levelReward, extraRewards: extraRewards, newRewards: newRewards, examDate: examDate
   };

@@ -16,25 +16,25 @@
   // Étapes de chaque semaine (ou session pour les maths), puis ce qui se fait pour toute la matière.
   var STEPS = {
     EC11: {
-      unit: [['read', 'Lire le cours', 30], ['blackboard', 'Refaire les exercices Blackboard', 45], ['seminar', 'Faire les exercices des slides du séminaire', 45], ['bristol', 'Faire la fiche Bristol', 40]],
-      general: [['graphs', 'Faire la fiche des graphiques', 60], ['past', 'Faire les past papers (midterms)', 90], ['practice', 'Exercices d’entraînement et apprendre', 60]]
+      unit: [['read', 'Read the lecture', 30], ['blackboard', 'Redo the Blackboard exercises', 45], ['seminar', 'Do the exercises from the seminar slides', 45], ['bristol', 'Make the index card', 40]],
+      general: [['graphs', 'Make the graphs sheet', 60], ['past', 'Do the past papers (midterms)', 90], ['practice', 'Practice exercises and learning', 60]]
     },
     MG11: {
-      unit: [['read', 'Lire le cours', 30], ['fiche', 'Faire la fiche', 40], ['case', 'Faire le business case study (BMW)', 45], ['personal', 'Faire mon application personnelle', 30], ['blackboard', 'Refaire les exercices Blackboard', 45]],
-      general: [['mocks', 'Faire des mocks', 90], ['practice', 'Exercices d’entraînement et apprendre', 60], ['global', 'Faire une fiche de révision globale avec tous les points clés', 60]]
+      unit: [['read', 'Read the lecture', 30], ['fiche', 'Make the revision sheet', 40], ['case', 'Do the business case study (BMW)', 45], ['personal', 'Write my personal application', 30], ['blackboard', 'Redo the Blackboard exercises', 45]],
+      general: [['mocks', 'Do mock exams', 90], ['practice', 'Practice exercises and learning', 60], ['global', 'Make one overall revision sheet with all the key points', 60]]
     },
     IR11: {
-      unit: [['read', 'Lire le cours', 30], ['fiche', 'Faire la fiche', 40], ['quiz', 'Faire le quiz du cours', 15]],
-      general: [['keys', 'Fiche des points, dates et noms clés + quiz pour les apprendre', 60], ['method', 'Revoir la méthodologie', 45], ['past', 'Revoir les past papers', 90], ['practice', 'Exercices et practice', 60]]
+      unit: [['read', 'Read the lecture', 30], ['fiche', 'Make the revision sheet', 40], ['quiz', 'Do the lecture quiz', 15]],
+      general: [['keys', 'Sheet of key points, dates and names + quiz to learn them', 60], ['method', 'Review the methodology', 45], ['past', 'Review the past papers', 90], ['practice', 'Exercises and practice', 60]]
     },
     MA11: {
-      unit: [['video', 'Regarder la vidéo du prof', 35], ['profex', 'Faire les exos des slides du prof', 45], ['semex', 'Faire les exos des slides du séminaire', 45]],
-      general: [['mocks', 'Faire des mock exams', 90], ['practice', 'Practice', 60]]
+      unit: [['video', 'Watch the professor’s video', 35], ['profex', 'Do the exercises from the professor’s slides', 45], ['semex', 'Do the exercises from the seminar slides', 45]],
+      general: [['mocks', 'Do mock exams', 90], ['practice', 'Practice', 60]]
     }
   };
 
   // Les 8 blocs du syllabus de maths (une ligne du tableau = une session à réviser).
-  var MA11_SESSIONS = ['Session 1', 'Session 2', 'Sessions 3 et 4', 'Session 5', 'Session 6', 'Sessions 7 et 8', 'Session 9', 'Sessions 10 et 11'];
+  var MA11_SESSIONS = ['Session 1', 'Session 2', 'Sessions 3 and 4', 'Session 5', 'Session 6', 'Sessions 7 and 8', 'Session 9', 'Sessions 10 and 11'];
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dayStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -49,11 +49,11 @@
 
   // Les cases de révision d'une matière : « En général », puis chaque semaine (ou session).
   function units(cur, sid) {
-    var s = subjectOf(cur, sid), out = [{ key: 'g', label: 'En général', title: 'Pour toute la matière' }];
+    var s = subjectOf(cur, sid), out = [{ key: 'g', label: 'General', title: 'For the whole subject' }];
     s.weeks.forEach(function (w) {
       if (w.n < 1 || w.n > 11) return;
-      var t = String(w.title || '').replace(/^(Séance \d+|Chapitre \d+) — /, '');
-      out.push(sid === 'MA11' ? { key: 'c' + w.n, label: MA11_SESSIONS[w.n - 1], title: t } : { key: 'w' + pad(w.n), label: 'Semaine ' + w.n, title: t });
+      var t = String(w.title || '').replace(/^(Session \d+|Chapter \d+) — /, '');
+      out.push(sid === 'MA11' ? { key: 'c' + w.n, label: MA11_SESSIONS[w.n - 1], title: t } : { key: 'w' + pad(w.n), label: 'Week ' + w.n, title: t });
     });
     return out;
   }

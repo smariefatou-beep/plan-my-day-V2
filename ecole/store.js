@@ -60,8 +60,9 @@
       hist.forEach(function (h) { if (h.ev === 'missed') seen[h.id + '@' + h.date] = 1; });
       missed.forEach(function (m) { if (!seen[m.id + '@' + m.date]) log({ t: new Date().toISOString(), ev: 'missed', id: m.id, date: m.date }); });
     }
-    var plan = E.buildPlan(CUR, state, settings, t, opts.reset ? null : (prev && { today: prev.today, days: prev.days }));
-    write(KEYS.plan, { today: t, generatedAt: plan.generatedAt, days: plan.byDate });
+    var plan = E.buildPlan(CUR, state, settings, t, opts.reset || (prev && prev.lang !== 'en') ? null : (prev && { today: prev.today, days: prev.days }));
+    // lang : une journée enregistrée avant le passage à l'anglais est recalculée une fois.
+    write(KEYS.plan, { today: t, lang: 'en', generatedAt: plan.generatedAt, days: plan.byDate });
     return plan;
   }
 
@@ -83,8 +84,11 @@
     updateState(function (s) {
       s.routineLog = s.routineLog || {};
       var d = s.routineLog[date] || (s.routineLog[date] = {});
-      if (d[rid]) delete d[rid];
-      else d[rid] = linkedId ? { done: true, linked: linkedId } : { done: true };
+      if (d[rid]) { delete d[rid]; return; }
+      var r = E.routineList(CUR, getSettings()).filter(function (x) { return x.id === rid; })[0];
+      d[rid] = { done: true };
+      if (r && r.mins) d[rid].pay = E.rewardMins(r.mins);
+      if (linkedId) d[rid].linked = linkedId;
     });
   }
 

@@ -49,6 +49,16 @@
   mem.school_state = '{"acts":{"EC11-w01-video":{"s":"done"}}}';
   S.setActivity('IT-s2-w01-prep', 'done'); S.recompute({ today: '2027-01-02' });
   ok(mem.school_state === '{"acts":{"EC11-w01-video":{"s":"done"}}}' && Object.keys(mem).every(function (k) { return k === 'school_state' || /^school2_/.test(k); }), '19. Cocher au semestre 2 ne touche pas au semestre 1');
+  // Petit jardin : ajouter, modifier, supprimer.
+  var D = '2027-01-18', ids = function () { return E.routinesFor(C, S.getSettings(), D).map(function (r) { return r.id; }); };
+  S.toggleRoutine(D, 's2-quiz');
+  var paid = E.wallet(C, S.getState(), S.getSettings()).routines;
+  S.updateSettings(function (s) { s.habits = { edits: { 's2-maths': { title: 'Maths, twice', mins: 60 } }, removed: { 's2-quiz': true }, mine: [{ id: 'h-1', title: 'Read', mins: 10, days: [1] }, { id: 'h-2', title: 'Run', mins: 10, days: [2] }] }; });
+  ok(ids().join() === 's2-maths,s2-mandarin,h-1', '20. Jardin : habitude ajoutée visible son jour, habitude supprimée absente', ids());
+  ok(E.routinesFor(C, S.getSettings(), D)[0].title === 'Maths, twice' && C.routines[0].mins === 30, '21. Jardin : une habitude modifiée ne change pas le programme d’origine');
+  ok(paid > 0 && E.wallet(C, S.getState(), S.getSettings()).routines === paid, '22. Jardin : supprimer une habitude garde l’argent gagné', paid);
+  S.toggleRoutine(D, 'h-1'); var two = E.wallet(C, S.getState(), S.getSettings()).routines; S.toggleRoutine(D, 'h-1');
+  ok(two === paid + E.rewardMins(10) && E.wallet(C, S.getState(), S.getSettings()).routines === paid, '23. Jardin : cocher une habitude à toi paie, décocher reprend', two);
   delete root.__schoolStorage;
   say(fails ? '\n' + fails + ' échec(s) sur ' + n : '\nTous les tests passent (' + n + ' vérifications).');
 })(typeof window !== 'undefined' ? window : globalThis);

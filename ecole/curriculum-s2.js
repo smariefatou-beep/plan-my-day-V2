@@ -13,12 +13,12 @@
   'use strict';
 
   var CALENDAR = {
-    source: 'Agenda ESCP (semestre 2, relevé le 29 décembre 2026)',
+    source: 'ESCP calendar (semester 2, read on 29 December 2026)',
     weeks: {
       1: '2027-01-04', 2: '2027-01-11', 3: '2027-01-18', 4: '2027-01-25', 5: '2027-02-01', 6: '2027-02-08',
       7: '2027-03-01', 8: '2027-03-08', 9: '2027-03-15', 10: '2027-03-22', 11: '2027-03-29', 12: '2027-04-05', 13: '2027-04-12'
     },
-    breaks: [{ from: '2027-02-15', to: '2027-02-28', label: 'Deux semaines sans cours entre S6 et S7 (15 au 28 février)' }]
+    breaks: [{ from: '2027-02-15', to: '2027-02-28', label: 'Two weeks without classes between W6 and W7 (15 to 28 February)' }]
   };
 
   // ---------------------------------------------------------------- Séances, matière par matière
@@ -72,9 +72,9 @@
   }
   function wid(code, n) { return code + '-s2-w' + (n < 10 ? '0' : '') + n; }
   function classTask(p, s, i, step) {
-    var name = s.kind === 'followup' ? 'la séance de suivi' : s.kind === 'seminar' ? 'le séminaire' : 'le cours';
-    return A(p + '-' + s.kind + (i ? i + 1 : ''), 'inclass', s.kind === 'followup' ? 'Séance de suivi' : s.kind === 'seminar' ? 'Séminaire' : 'Cours de langue', 'Suivre ' + name + ' et prendre des notes', s.mins,
-      { step: step, session: s.kind, inClass: true, attend: true, date: s.date, start: s.start, end: s.end, src: 'Agenda ESCP' });
+    var name = s.kind === 'followup' ? 'the follow-up session' : s.kind === 'seminar' ? 'the seminar' : 'class';
+    return A(p + '-' + s.kind + (i ? i + 1 : ''), 'inclass', s.kind === 'followup' ? 'Follow-up session' : s.kind === 'seminar' ? 'Seminar' : 'Language class', 'Go to ' + name + ' and take notes', s.mins,
+      { step: step, session: s.kind, inClass: true, attend: true, date: s.date, start: s.start, end: s.end, src: 'ESCP calendar' });
   }
 
   function courseWeek(code, n, sessions) {
@@ -85,51 +85,51 @@
       list.push(A(p + '-' + id, type, label, title, mins, extra));
       return p + '-' + id;
     }
-    var video = step('video', 'video', 'Vidéo', 'Regarder la vidéo et prendre des notes', MINS.video, 1);
+    var video = step('video', 'video', 'Video', 'Watch the video and take notes', MINS.video, 1);
     fu.forEach(function (s, i) { list.push(classTask(p, s, i, 2)); });
-    var sheet = step('fiche', 'write', 'Fiche de cours', 'Faire ma fiche de cours à partir de mes notes', MINS.sheet, 3, { prereq: [video] });
-    step('podcast', 'notebooklm', 'Podcast', 'Faire le podcast à partir de ma fiche', MINS.podcast, 4, { prereq: [sheet] });
-    step('gizmo', 'aiquiz', 'Quiz Gizmo', 'Faire le quiz Gizmo à partir de ma fiche', MINS.gizmo, 5, { prereq: [sheet] });
-    var short = step('courtes', 'fiches', 'Notes courtes', 'Écrire mes notes courtes et les imprimer', MINS.short, 6, { prereq: [sheet] });
-    step('resume', 'film', 'Résumé et vidéo', 'Lire mes notes, apprendre mon petit résumé par cœur et me filmer', MINS.summary, 7, { prereq: [short] });
+    var sheet = step('fiche', 'write', 'Course sheet', 'Make my course sheet from my notes', MINS.sheet, 3, { prereq: [video] });
+    step('podcast', 'notebooklm', 'Podcast', 'Make the podcast from my course sheet', MINS.podcast, 4, { prereq: [sheet] });
+    step('gizmo', 'aiquiz', 'Gizmo quiz', 'Do the Gizmo quiz from my course sheet', MINS.gizmo, 5, { prereq: [sheet] });
+    var short = step('courtes', 'fiches', 'Short notes', 'Write my short notes and print them', MINS.short, 6, { prereq: [sheet] });
+    step('resume', 'film', 'Summary and video', 'Read my notes, learn my short summary by heart and film myself', MINS.summary, 7, { prereq: [short] });
     sem.forEach(function (s, i) {
       list.push(classTask(p, s, i, 8));
       // La reprise s'ouvre le jour du séminaire, à finir avant la fin de la semaine.
-      list.push(A(p + '-reprise' + (i ? i + 1 : ''), 'practice', 'Après le séminaire', 'Revoir les slides du séminaire et faire les exercices', MINS.review,
-        { step: 9, availableFrom: s.date, scheduled: true, src: 'Ta méthode : après chaque séminaire' }));
+      list.push(A(p + '-reprise' + (i ? i + 1 : ''), 'practice', 'After the seminar', 'Review the seminar slides and do the exercises', MINS.review,
+        { step: 9, availableFrom: s.date, scheduled: true, src: 'Your method: after each seminar' }));
     });
-    step('quizprof', 'test', 'Quiz du prof', 'Faire le quiz du cours, dans les temps et sans IA', MINS.quiz, 10);
-    step('compris', 'understand', 'Compris', 'J’ai tout compris avant la fin de la semaine', MINS.understood, 11, { understood: true });
+    step('quizprof', 'test', 'Professor’s quiz', 'Do the course quiz, on time and without AI', MINS.quiz, 10);
+    step('compris', 'understand', 'Understood', 'I understand everything before the end of the week', MINS.understood, 11, { understood: true });
     return list;
   }
 
   // Langues : les étapes du semestre 1 (cours, notes, révision et quiz du dimanche, Speexx / YouTube),
   // plus la préparation le samedi d'avant, une revue après chaque cours et un quiz Gizmo.
   var LANG = {
-    IT: { offset: 0, extra: ['speexx', 'practice', 'Speexx', 'Faire 1 h de Speexx', 60] },
-    ZH: { offset: 1, extra: ['youtube', 'video', 'YouTube', 'Faire une recherche YouTube', 30] }
+    IT: { offset: 0, extra: ['speexx', 'practice', 'Speexx', 'Do 1 h of Speexx', 60] },
+    ZH: { offset: 1, extra: ['youtube', 'video', 'YouTube', 'Do some YouTube research', 30] }
   };
   function languageWeek(code, n, sessions) {
-    var p = wid(code, n), L = LANG[code], src = 'Ton rythme', monday = CALENDAR.weeks[n], x = L.extra;
-    var list = [A(p + '-prep', 'prep', 'Préparation', 'Préparer le cours de la semaine ' + n, 30, { step: 1, dayOffset: -2, src: src + ' : le samedi d’avant' })];
+    var p = wid(code, n), L = LANG[code], src = 'Your rhythm', monday = CALENDAR.weeks[n], x = L.extra;
+    var list = [A(p + '-prep', 'prep', 'Preparation', 'Prepare the lesson for week ' + n, 30, { step: 1, dayOffset: -2, src: src + ': the Saturday before' })];
     sessions.forEach(function (s, i) { list.push(classTask(p, s, i, 2)); });
-    list.push(A(p + '-notes', 'write', 'Notes', 'Faire le cours (les notes)', 30, { step: 3, dayOffset: L.offset, src: src }));
-    list.push(A(p + '-revue', 'read', 'Revue', 'Faire une revue du cours', 15, { step: 4, dayOffset: L.offset, prereq: [p + '-notes'], src: src + ' : après chaque cours' }));
-    list.push(A(p + '-gizmo', 'aiquiz', 'Quiz Gizmo', 'Faire le quiz Gizmo du cours', 20, { step: 5, keepInWeek: true, availableFrom: plusDays(monday, L.offset + 1), prereq: [p + '-notes'], src: src }));
+    list.push(A(p + '-notes', 'write', 'Notes', 'Write up the lesson (notes)', 30, { step: 3, dayOffset: L.offset, src: src }));
+    list.push(A(p + '-revue', 'read', 'Review', 'Review the lesson', 15, { step: 4, dayOffset: L.offset, prereq: [p + '-notes'], src: src + ': after each class' }));
+    list.push(A(p + '-gizmo', 'aiquiz', 'Gizmo quiz', 'Do the Gizmo quiz on the lesson', 20, { step: 5, keepInWeek: true, availableFrom: plusDays(monday, L.offset + 1), prereq: [p + '-notes'], src: src }));
     list.push(A(p + '-' + x[0], x[1], x[2], x[3], x[4], { step: 6, keepInWeek: true, src: src }));
-    list.push(A(p + '-review', 'read', 'Révision', 'Réviser le cours', 30, { step: 7, dayOffset: 6, prereq: [p + '-notes'], src: src + ' : le dimanche' }));
-    list.push(A(p + '-quiz', 'aiquiz', 'Quiz', 'Faire le quiz', 15, { step: 8, dayOffset: 6, prereq: [p + '-review'], src: src + ' : le dimanche' }));
+    list.push(A(p + '-review', 'read', 'Revision', 'Revise the lesson', 30, { step: 7, dayOffset: 6, prereq: [p + '-notes'], src: src + ': Sunday' }));
+    list.push(A(p + '-quiz', 'aiquiz', 'Quiz', 'Do the quiz', 15, { step: 8, dayOffset: 6, prereq: [p + '-review'], src: src + ': Sunday' }));
     return list;
   }
 
-  var WAIT = 'Syllabus pas encore reçu. Tes cours et la reprise après le séminaire sont déjà dans ton chemin du jour ; les autres étapes s’y placeront quand le syllabus sera ajouté. Tu peux déjà les cocher, ou les poser toi-même sur un jour.';
+  var WAIT = 'Syllabus not received yet. Your classes and the review after each seminar are already on your path; the other steps will join them once the syllabus is added. You can already tick them, or place them on a day yourself.';
   function buildWeeks(s) {
     var all = sessionsOf(s.id), weeks = [];
     Object.keys(CALENDAR.weeks).map(Number).forEach(function (n) {
       var mine = all.filter(function (x) { return x.week === n; });
       if (!mine.length) return;
       weeks.push({
-        n: n, title: s.short + ' — semaine ' + n, topics: [], flags: s.awaitingSyllabus ? [WAIT] : [],
+        n: n, title: s.short + ' — week ' + n, topics: [], flags: s.awaitingSyllabus ? [WAIT] : [],
         activities: s.language ? languageWeek(s.id, n, mine) : courseWeek(s.id, n, mine)
       });
     });
@@ -137,17 +137,17 @@
   }
 
   // ---------------------------------------------------------------- Matières (ta palette)
-  // color = ta couleur, soft = fond de nuit teinté, ink = version claire, lisible sur ces fonds.
-  var LATER = 'Le programme semaine par semaine arrivera avec le syllabus.';
+  // color = ta couleur, soft = teinte claire pour les fonds, ink = version foncée, lisible dessus.
+  var LATER = 'The week-by-week programme will come with the syllabus.';
   var SUBJECTS = [
-    { id: 'ST11', name: 'Statistics and Probability', short: 'Statistics and Probability', color: '#A3BBDB', soft: '#36415D', ink: '#C6D5E9', prepNote: LATER },
-    { id: 'LW11', name: 'European Institutions and Comparative Political Systems', short: 'European Institutions', color: '#9693D6', soft: '#32385C', ink: '#BEBCE6', prepNote: LATER },
-    { id: 'AC11', name: 'Managerial Accounting', short: 'Managerial Accounting', color: '#CB96BA', soft: '#3F3955', ink: '#DFBED4', prepNote: LATER },
-    { id: 'PS11', name: 'Applied Social Psychology for Managers', short: 'Psychology and Sociology', color: '#AEC891', soft: '#38454B', ink: '#CDDDBB', prepNote: LATER },
-    { id: 'SE11', name: 'Sustainability Seminar', short: 'Sustainability', color: '#9BBCAC', soft: '#344252', ink: '#C1D5CC', prepNote: LATER },
-    { id: 'CO11', name: 'Computer Skills', short: 'Computer Skills', color: '#775B89', soft: '#40385B', ink: '#C2B5CA', prepNote: LATER + ' Six séances, une semaine sur deux environ.' },
-    { id: 'ZH', name: 'Mandarin Chinese', short: 'Chinese', language: true, color: '#F7A97B', soft: '#4A3D46', ink: '#FACAAD', prepNote: 'Ton rythme : préparation le samedi, cours, notes et revue le mardi, révision et quiz le dimanche. Un quiz Gizmo et une recherche YouTube chaque semaine.' },
-    { id: 'IT', name: 'Italian', short: 'Italian', language: true, color: '#C7D9E6', soft: '#3E495F', ink: '#DCE7F0', prepNote: 'Ton rythme : préparation le samedi, cours, notes et revue le lundi, révision et quiz le dimanche. Un quiz Gizmo et 1 h de Speexx chaque semaine.' }
+    { id: 'ST11', name: 'Statistics and Probability', short: 'Statistics and Probability', color: '#A3BBDB', soft: '#DBE4F0', ink: '#284367', prepNote: LATER },
+    { id: 'LW11', name: 'European Institutions and Comparative Political Systems', short: 'European Institutions', color: '#9693D6', soft: '#DCDBF0', ink: '#2A2768', prepNote: LATER },
+    { id: 'AC11', name: 'Managerial Accounting', short: 'Managerial Accounting', color: '#CB96BA', soft: '#EEDDE9', ink: '#602F50', prepNote: LATER },
+    { id: 'PS11', name: 'Applied Social Psychology for Managers', short: 'Psychology and Sociology', color: '#AEC891', soft: '#E6EEDD', ink: '#3F5329', prepNote: LATER },
+    { id: 'SE11', name: 'Sustainability Seminar', short: 'Sustainability', color: '#9BBCAC', soft: '#DDEEE6', ink: '#28503D', prepNote: LATER },
+    { id: 'CO11', name: 'Computer Skills', short: 'Computer Skills', color: '#775B89', soft: '#E7DDEE', ink: '#4C325D', prepNote: LATER + ' Six sessions, about every other week.' },
+    { id: 'ZH', name: 'Mandarin Chinese', short: 'Chinese', language: true, color: '#F7A97B', soft: '#FBE0D0', ink: '#6B3E24', prepNote: 'Your rhythm: preparation on Saturday; class, notes and review on Tuesday; revision and quiz on Sunday. One Gizmo quiz and one YouTube research every week.' },
+    { id: 'IT', name: 'Italian', short: 'Italian', language: true, color: '#C7D9E6', soft: '#DCE7EF', ink: '#2C4C63', prepNote: 'Your rhythm: preparation on Saturday; class, notes and review on Monday; revision and quiz on Sunday. One Gizmo quiz and 1 h of Speexx every week.' }
   ];
   SUBJECTS.forEach(function (s) {
     s.prepOffset = 6; s.prepDays = [];
@@ -158,20 +158,20 @@
   // ---------------------------------------------------------------- Le petit jardin
   var EVERY = [0, 1, 2, 3, 4, 5, 6];
   var ROUTINES = [
-    { id: 's2-maths', title: 'Maths du jour', subject: 'ST11', mins: 30, days: EVERY, daily: true },
-    { id: 's2-mandarin', title: 'Mandarin du jour', subject: 'ZH', mins: 20, days: EVERY, daily: true },
-    { id: 's2-quiz', title: 'Quiz du jour', mins: 15, days: EVERY, daily: true }
+    { id: 's2-maths', title: 'Maths of the day', subject: 'ST11', mins: 30, days: EVERY, daily: true },
+    { id: 's2-mandarin', title: 'Mandarin of the day', subject: 'ZH', mins: 20, days: EVERY, daily: true },
+    { id: 's2-quiz', title: 'Quiz of the day', mins: 15, days: EVERY, daily: true }
   ];
 
   var S2 = {
-    version: 1, semester: 2, storage: 'school2', term: 'hiver / printemps 2027', noBilan: true,
-    goalText: 'd’ici la fin du semestre',
+    version: 1, semester: 2, storage: 'school2', term: 'winter / spring 2027', noBilan: true,
+    goalText: 'by the end of the semester',
     calendar: CALENDAR, subjects: SUBJECTS, routines: ROUTINES, timetable: [], timetableVersion: 1,
     // Temps d'étude possible par jour, une fois les cours passés (dimanche = 0). Modifiable dans Réglages.
     capacity: { 0: 300, 1: 210, 2: 180, 3: 180, 4: 330, 5: 210, 6: 330 },
     sessions: SUBJECTS.reduce(function (l, s) { return l.concat(sessionsOf(s.id)); }, []),
     assessments: [
-      { id: 'IT-s2-exam', subject: 'IT', title: 'Examen final d’italien', weight: null, when: 'Lundi 22 mars · 8 h 15 à 10 h 15 (agenda ESCP)', date: '2027-03-22', time: '08:15' }
+      { id: 'IT-s2-exam', subject: 'IT', title: 'Italian final exam', weight: null, when: 'Monday 22 March · 8:15 to 10:15 (ESCP calendar)', date: '2027-03-22', time: '08:15' }
     ]
   };
 

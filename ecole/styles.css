@@ -622,3 +622,19 @@ h2.title { font-weight: 400; font-size: 28px; letter-spacing: .06em; color: var(
 .semesters a { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .semesters a.on { background: var(--rose-soft); color: var(--ink); }
 @media (max-width: 640px) { .topbar { flex-wrap: wrap; } .semesters { order: 3; width: 100%; } .semesters a { flex: 1; text-align: center; padding: 9px 12px; } }
+
+/* Petit jardin modifiable (les deux semestres) */
+.sprout.add { border-style: dashed; justify-content: center; color: var(--ink-2); background: transparent; }
+.sprout.add b { font-size: 26px; font-weight: 400; line-height: 1; }
+.sprout .g-del { position: absolute; top: 5px; right: 5px; width: 30px; height: 30px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--edge); color: var(--ink); display: grid; place-items: center; }
+.sprout.editing { cursor: pointer; }
+.garden-head { display: flex; align-items: center; gap: 10px; }
+.plant-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
+.plant-pick button { padding: 6px 2px; border-radius: var(--r-sm); border: 1.5px solid var(--edge); background: var(--card); font-size: 11px; }
+.plant-pick button.on { border-color: var(--rose); background: var(--rose-soft); }
+.plant-pick .gplant { width: 46px; height: 52px; display: block; margin: 0 auto 2px; }
+.wd-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wd-pick button { padding: 9px 0; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--card); font-size: 12px; font-weight: 600; }
+.wd-pick button.on { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+.sprout .g-open { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: 100%; text-align: center; line-height: 1.3; }
+.tab { white-space: nowrap; }

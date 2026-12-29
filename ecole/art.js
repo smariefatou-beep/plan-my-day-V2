@@ -2,10 +2,10 @@
 // traits bruns arrondis, aplats pastel, pas d'emoji.
 (function (root) {
   'use strict';
-  // Au semestre 2 (forêt de nuit), icônes et symboles passent en traits clairs ; voir art-s2.js.
+  // Au semestre 2 (forêt de nuit), icônes et symboles passent en traits indigo ; voir art-s2.js.
   var NIGHT = !!root.SCHOOL_CURRICULUM && root.SCHOOL_CURRICULUM.semester === 2;
-  var INK = NIGHT ? '#E3EAFA' : '#8A6A5C';      // trait principal (brun doux)
-  var LEAF = '#9CC896', LEAF2 = '#7FB27E', TRUNK = '#9A7262', CREAM = NIGHT ? '#26315C' : '#FBF5EA';
+  var INK = NIGHT ? '#3D4270' : '#8A6A5C';      // trait principal (brun doux)
+  var LEAF = '#9CC896', LEAF2 = '#7FB27E', TRUNK = '#9A7262', CREAM = NIGHT ? '#F3F1FB' : '#FBF5EA';
 
   function svg(w, h, body, cls) {
     return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
@@ -49,7 +49,7 @@
   function icon(name, color, size) {
     var f = ICONS[name] || ICONS.mine;
     var s = size || 24;
-    if (NIGHT && !color) color = name === 'coin' ? '#B5822F' : '#6353A6';
+    if (NIGHT && !color) color = name === 'coin' ? '#F5D27E' : '#CDC2F2';
     return '<svg class="ic" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + f(color || '#F6DCE5') + '</svg>';
   }
 
@@ -245,19 +245,19 @@
   };
   function bud(x, y, c) { return '<path d="M' + x + ' ' + (y + 2.5) + 'c-2.6-1.4-3-5 0-7.6 3 2.6 2.6 6.2 0 7.6z" fill="' + c + '" opacity=".75"/><path d="M' + (x - 2) + ' ' + (y + 2) + 'l2 1.4 2-1.4" stroke="' + LEAF2 + '" stroke-width="1.2"/>'; }
   var PLANTS = {
-    sunflower: { name: 'Tournesol', c: '#F6CF5E', pot: 'terra', body: stem('M28 43V16') + lf(28, 34, -40, 1.1) + lf(28, 28, 140, 1.1, LEAF2) + lf(28, 22, -30, .8), at: [[28, 13]] },
-    peony: { name: 'Pivoine', c: '#F4B2C6', pot: 'cream', body: stem('M28 43c0-8-6-12-8-20M28 43c0-8 6-12 8-22M28 43V28') + lf(23, 36, -60) + lf(33, 34, 150, 1, LEAF2) + lf(28, 32, -20, .8), at: [[20, 21], [36, 19], [28, 25]] },
-    tulip: { name: 'Tulipes', c: '#F29FB5', pot: 'sky', body: stem('M22 43c0-8-2-14-3-22M28 43V17M34 43c0-8 2-13 3-20') + lf(25, 40, -80, 1.2) + lf(31, 40, 170, 1.2, LEAF2), at: [[19, 20], [28, 16], [37, 22]] },
-    lavender: { name: 'Lavande', c: '#B9A1DE', pot: 'cream', body: stem('M22 43l-3-22M26 43V18M30 43V20M34 43l3-21') + lf(23, 40, -70, .9) + lf(33, 40, 160, .9, LEAF2), at: [[19, 21], [26, 18], [30, 20], [37, 22]] },
-    lemon: { name: 'Citronnier', c: '#F6E27A', pot: 'terra', body: '<path d="M28 43V26M28 32l-4-4M28 30l4-4" stroke="' + TRUNK + '" stroke-width="2"/><circle cx="28" cy="18" r="12" fill="' + LEAF + '"/><path d="M22 14c2-2 4-3 6-3" stroke-width="1.1"/>', at: [[21, 20], [33, 15], [30, 24]] },
-    daisy: { name: 'Marguerites', c: '#FFFDF7', pot: 'sage', body: stem('M21 43c0-7-1-12-2-19M28 43V18M35 43c0-7 1-12 2-18') + lf(24, 38, -70) + lf(32, 37, 160, 1, LEAF2), at: [[19, 21], [28, 16], [37, 22]] },
-    hydrangea: { name: 'Hortensia', c: '#A9C9EA', pot: 'rose', body: stem('M28 43V24M28 36l-8-7M28 34l8-8') + lf(19, 31, -100, 1.3) + lf(37, 29, 170, 1.3, LEAF2), at: [[28, 18]] },
-    muguet: { name: 'Muguet', c: '#FFFDF7', pot: 'lilac', body: '<path d="M22 43c-2-12 6-25 18-26" stroke="' + LEAF2 + '" stroke-width="1.8"/><path d="M30 43c-6-6-8-16-4-26 4 8 6 18 4 26z" fill="' + LEAF + '"/>', at: [[25, 26], [29, 21], [34, 18], [39, 18]] },
-    rose: { name: 'Rosier', c: '#EE9FB4', pot: 'terra', body: '<path d="M16 43c0-12 6-20 12-20s12 8 12 20z" fill="' + LEAF + '"/><path d="M22 40l2-5M33 40l-2-6" stroke-width="1"/>', at: [[21, 28], [33, 26], [27, 22], [28, 33]] },
-    forget: { name: 'Myosotis', c: '#9EC5EC', pot: 'honey', body: '<path d="M15 43c1-9 6-14 13-14s12 5 13 14z" fill="' + LEAF + '"/>' + stem('M22 34l-2-6M28 30v-6M34 34l2-6'), at: [[19, 27], [28, 23], [37, 27], [24, 31], [33, 31]] },
+    sunflower: { name: 'Sunflower', c: '#F6CF5E', pot: 'terra', body: stem('M28 43V16') + lf(28, 34, -40, 1.1) + lf(28, 28, 140, 1.1, LEAF2) + lf(28, 22, -30, .8), at: [[28, 13]] },
+    peony: { name: 'Peony', c: '#F4B2C6', pot: 'cream', body: stem('M28 43c0-8-6-12-8-20M28 43c0-8 6-12 8-22M28 43V28') + lf(23, 36, -60) + lf(33, 34, 150, 1, LEAF2) + lf(28, 32, -20, .8), at: [[20, 21], [36, 19], [28, 25]] },
+    tulip: { name: 'Tulips', c: '#F29FB5', pot: 'sky', body: stem('M22 43c0-8-2-14-3-22M28 43V17M34 43c0-8 2-13 3-20') + lf(25, 40, -80, 1.2) + lf(31, 40, 170, 1.2, LEAF2), at: [[19, 20], [28, 16], [37, 22]] },
+    lavender: { name: 'Lavender', c: '#B9A1DE', pot: 'cream', body: stem('M22 43l-3-22M26 43V18M30 43V20M34 43l3-21') + lf(23, 40, -70, .9) + lf(33, 40, 160, .9, LEAF2), at: [[19, 21], [26, 18], [30, 20], [37, 22]] },
+    lemon: { name: 'Lemon tree', c: '#F6E27A', pot: 'terra', body: '<path d="M28 43V26M28 32l-4-4M28 30l4-4" stroke="' + TRUNK + '" stroke-width="2"/><circle cx="28" cy="18" r="12" fill="' + LEAF + '"/><path d="M22 14c2-2 4-3 6-3" stroke-width="1.1"/>', at: [[21, 20], [33, 15], [30, 24]] },
+    daisy: { name: 'Daisies', c: '#FFFDF7', pot: 'sage', body: stem('M21 43c0-7-1-12-2-19M28 43V18M35 43c0-7 1-12 2-18') + lf(24, 38, -70) + lf(32, 37, 160, 1, LEAF2), at: [[19, 21], [28, 16], [37, 22]] },
+    hydrangea: { name: 'Hydrangea', c: '#A9C9EA', pot: 'rose', body: stem('M28 43V24M28 36l-8-7M28 34l8-8') + lf(19, 31, -100, 1.3) + lf(37, 29, 170, 1.3, LEAF2), at: [[28, 18]] },
+    muguet: { name: 'Lily of the valley', c: '#FFFDF7', pot: 'lilac', body: '<path d="M22 43c-2-12 6-25 18-26" stroke="' + LEAF2 + '" stroke-width="1.8"/><path d="M30 43c-6-6-8-16-4-26 4 8 6 18 4 26z" fill="' + LEAF + '"/>', at: [[25, 26], [29, 21], [34, 18], [39, 18]] },
+    rose: { name: 'Rose bush', c: '#EE9FB4', pot: 'terra', body: '<path d="M16 43c0-12 6-20 12-20s12 8 12 20z" fill="' + LEAF + '"/><path d="M22 40l2-5M33 40l-2-6" stroke-width="1"/>', at: [[21, 28], [33, 26], [27, 22], [28, 33]] },
+    forget: { name: 'Forget-me-nots', c: '#9EC5EC', pot: 'honey', body: '<path d="M15 43c1-9 6-14 13-14s12 5 13 14z" fill="' + LEAF + '"/>' + stem('M22 34l-2-6M28 30v-6M34 34l2-6'), at: [[19, 27], [28, 23], [37, 27], [24, 31], [33, 31]] },
     cactus: { name: 'Cactus', c: '#F4A6BC', pot: 'honey', body: '<path d="M24 43V19a4 4 0 0 1 8 0v24z" fill="#A9CF9A"/><path d="M24 32h-4a3 3 0 0 1-3-3v-5a2 2 0 0 1 4 0v4h3M32 29h4v-6a2 2 0 0 1 4 0v6a3 3 0 0 1-3 3h-5" fill="#A9CF9A"/><path d="M28 21v18M26 25l-1-.5M30 30l1-.5M26 35l-1-.5" stroke-width=".9"/>', at: [[28, 14]] },
-    poppy: { name: 'Coquelicots', c: '#F3A08F', pot: 'sage', body: stem('M21 43c0-8 0-14-2-21M28 43c0-10 1-17 0-25M35 43c0-8 1-13 3-19') + lf(24, 40, -60, .9) + lf(32, 40, 150, .9, LEAF2), at: [[19, 20], [28, 16], [38, 22]] },
-    bell: { name: 'Campanules', c: '#B6A6E8', pot: 'sky', body: '<path d="M18 43c2-10 5-18 10-24M28 43c0-10 3-18 10-23" stroke="' + LEAF2 + '" stroke-width="1.8"/>' + lf(22, 38, -70) + lf(32, 38, 160, 1, LEAF2), at: [[22, 31], [26, 23], [33, 27], [38, 20]] }
+    poppy: { name: 'Poppies', c: '#F3A08F', pot: 'sage', body: stem('M21 43c0-8 0-14-2-21M28 43c0-10 1-17 0-25M35 43c0-8 1-13 3-19') + lf(24, 40, -60, .9) + lf(32, 40, 150, .9, LEAF2), at: [[19, 20], [28, 16], [38, 22]] },
+    bell: { name: 'Bellflowers', c: '#B6A6E8', pot: 'sky', body: '<path d="M18 43c2-10 5-18 10-24M28 43c0-10 3-18 10-23" stroke="' + LEAF2 + '" stroke-width="1.8"/>' + lf(22, 38, -70) + lf(32, 38, 160, 1, LEAF2), at: [[22, 31], [26, 23], [33, 27], [38, 20]] }
   };
   function gardenPlant(kind, done) {
     var P = PLANTS[kind] || PLANTS.daisy, f = BLOOM[kind] || BLOOM.daisy, b = P.body;
