@@ -300,18 +300,30 @@
     'M214 226C250 214 280 210 310 212C330 214 348 214 362 214',
     'M216 332C260 338 300 332 350 332'
   ];
+  // Nom d'un village sur la carte (S2) : lettres ivoire, puis un filet fin qui se remplit avec l'avancement.
+  function mapName(s, p, lines, r) {
+    var w = Math.max.apply(null, lines.map(function (l) { return l.length; })) * 6.4, y = p[1] + 19, last = y + (lines.length - 1) * 11.5, lw = 30, x0 = p[0] - lw / 2 - 9;
+    return '<ellipse cx="' + p[0] + '" cy="' + ((y + last) / 2 + 1) + '" rx="' + (w / 2 + 24) + '" ry="' + (19 + (lines.length - 1) * 8) + '" fill="url(#lb' + s.id + ')"/>' +
+      '<text text-anchor="middle" class="map-label">' + lines.map(function (l, i) { return '<tspan x="' + p[0] + '" y="' + (y + i * 11.5) + '">' + esc(l) + '</tspan>'; }).join('') + '</text>' +
+      '<path d="M' + x0 + ' ' + (last + 8) + 'h' + lw + '" stroke="#FFF9EC" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>' +
+      (r.pct ? '<path d="M' + x0 + ' ' + (last + 8) + 'h' + (lw * r.pct / 100) + '" stroke="#FFE3A0" stroke-width="1.6" stroke-linecap="round"/>' : '') +
+      '<text x="' + (x0 + lw + 5) + '" y="' + (last + 10.6) + '" class="map-pct">' + r.pct + '%</text>';
+  }
   function viewSubjects() {
     if (ui.subject) return subjectDetail(subj(ui.subject));
     var pr = E.progress(C, state, settings, today);
     var h = '<h2 class="title">My course map</h2><div class="subtitle">Each house ' + (S2 ? 'in the forest ' : '') + 'is a subject. Tap it to enter its village, open its weeks and tick what you have done.</div>';
     h += '<div class="grid-2"><div class="map-wrap grain"><svg viewBox="0 0 420 430" role="img" aria-label="Subject map">' + ART.mapScene(S2 ? C.subjects.map(function (s) { return { x: mapPos(s.id)[0], y: mapPos(s.id)[1], c: s.color }; }) : MAP_ROADS);
+    // S2 : un halo d'ombre très doux derrière chaque nom, pour l'écrire en ivoire sans contour.
+    if (S2) h += '<defs>' + C.subjects.map(function (s) { return '<radialGradient id="lb' + s.id + '"><stop offset="0" stop-color="' + s.ink + '" stop-opacity=".88"/><stop offset=".5" stop-color="' + s.ink + '" stop-opacity=".62"/><stop offset="1" stop-color="' + s.ink + '" stop-opacity="0"/></radialGradient>'; }).join('') + '</defs>';
     C.subjects.forEach(function (s) {
       var p = mapPos(s.id), r = pr[s.id];
       // Un nom long (« International Relations ») passe sur deux lignes pour rester dans la carte.
       var words = s.short.split(' '), lines = s.short.length > 14 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [s.short];
       h += '<g class="map-place" data-a="subject" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + esc(s.short) + '"><g class="bld"><g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (S2 ? '.8' : '.78') + ')">' + ART.building(BUILDING[s.id], 0, 0, s.color, s.soft) + '</g></g>' +
+        (S2 ? mapName(s, p, lines, r) :
         '<text x="' + p[0] + '" y="' + (p[1] + 18) + '" text-anchor="middle" class="map-label">' + lines.map(function (l, i) { return '<tspan x="' + p[0] + '" dy="' + (i ? 11 : 0) + '">' + esc(l) + '</tspan>'; }).join('') + '</text>' +
-        '<text x="' + p[0] + '" y="' + (p[1] + 30 + (lines.length - 1) * 11) + '" text-anchor="middle" class="map-pct">' + (s.noSyllabus ? 'routines' : s.finished ? 'exam done' : r.pct + '% done') + '</text></g>';
+        '<text x="' + p[0] + '" y="' + (p[1] + 30 + (lines.length - 1) * 11) + '" text-anchor="middle" class="map-pct">' + (s.noSyllabus ? 'routines' : s.finished ? 'exam done' : r.pct + '% done') + '</text>') + '</g>';
     });
     h += '</svg></div><div class="subj-list">';
     C.subjects.forEach(function (s) {
@@ -380,8 +392,8 @@
     var exam = C.assessments.filter(function (x) { return x.subject === s.id && /final/.test(x.id) && E.examDate(settings, x); })[0];
     var h = '<section class="village-head" style="' + vars(s) + '">' +
       '<div class="vh-txt"><button class="chip-btn" data-a="subject" data-id="">' + ART.icon('back', null, 14) + ' The map</button>' +
-      '<div class="vh-name">' + ART.symbol(s.id, s.color, 34) + '<h2>' + esc(s.short) + ' village</h2></div>' +
-      '<div class="code">' + (s.ects ? s.id + ' · ' + esc(s.name) + ' · ' + s.ects + ' ECTS' : esc(s.name)) + '</div>';
+      '<div class="vh-name"><span class="vh-ico">' + ART.symbol(s.id, s.color, 34) + '</span><h2>' + esc(s.short) + (S2 ? '' : ' village') + '</h2></div>' +
+      '<div class="code">' + (s.ects ? s.id + ' · ' + esc(s.name) + ' · ' + s.ects + ' ECTS' : S2 && s.name === s.short ? 'Village' : (S2 ? 'Village · ' : '') + esc(s.name)) + '</div>';
     if (!s.noSyllabus) {
       h += '<div class="sh-stats"><div class="sh-stat"><b>' + pr.pct + '%</b>of the work done</div>' +
         '<div class="sh-stat"><b>' + (s.finished ? '—' : (state.assessed || {})[s.id] ? (pr.behind ? hm(pr.behindMins) : '0') : '—') + '</b>to catch up</div>' +
@@ -468,7 +480,7 @@
     var pr = E.progress(C, state, settings, today);
     var subs = C.subjects.filter(function (s) { return !s.noSyllabus; });
     var h = '<h2 class="title">My piggy bank</h2><div class="subtitle">Each step you tick earns a few dollars: $5 for a small task, up to $10 for a big one. Goal: “Finance tycoon” ($7,300) ' + (C.goalText || 'by the December exams') + '.</div>';
-    h += '<div class="card bank">' + (S2 ? '<div class="hoard">' + ART.hoard() + '</div>' : ART.piggyBank(160)) + '<div><div class="amount">' + money(w.total) + '</div><div class="lvl">Level ' + (w.level + 1) + ' · ' + esc(w.levelName) + '</div>' +
+    h += '<div class="card bank">' + ART.piggyBank(160) + '<div><div class="amount">' + money(w.total) + '</div><div class="lvl">Level ' + (w.level + 1) + ' · ' + esc(w.levelName) + '</div>' +
       (w.next ? '<div class="coins-bar"><i style="width:' + w.toNext + '%"></i></div><div style="font-size:12.5px;color:var(--ink-2);"><b>' + money(w.next.at - w.total) + '</b> to become “' + esc(w.next.name) + '”</div>' : '<div style="margin-top:8px;">You unlocked everything ✿</div>') +
       '<div class="earn" style="margin-top:12px;"><div><span>Course steps ($5 up to 20 min, $7 up to 40 min, $10 beyond)</span><b>' + money(w.work) + '</b></div>' +
       '<div><span>Garden habits</span><b>' + money(w.routines) + '</b></div>' + (S2 ? '' : '<div><span>My revision plan</span><b>' + money(w.revision) + '</b></div>') + '<div><span>Your own tasks</span><b>' + money(w.extras) + '</b></div>' +

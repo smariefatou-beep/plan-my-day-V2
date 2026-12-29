@@ -345,7 +345,7 @@
     return g + '</svg>';
   }
 
-  // Forêt bleu nuit de Today et de la tirelire : grands champignons mouchetés, bleus, turquoise et violets,
+  // Forêt bleu nuit de Today : grands champignons mouchetés, bleus, turquoise et violets,
   // qui éclairent un sous-bois de fougères. Pas de couleur de matière ici.
   function grove(W, H, R, caps, free) {
     var g = woods(W, H, NIGHT, R, { horizon: 0.6 });
@@ -357,7 +357,7 @@
     return g + frame(W, H, NIGHT, R) + vignette(W, H, NIGHT, 0.75);
   }
   function sparks(W, H, n, R) { var g = ''; for (var i = 0; i < n; i++) g += firefly(R() * W, H * (0.2 + R() * 0.7), 0.7 + R() * 0.8, i, i % 3 === 0 ? '#A8F0FF' : i % 3 === 1 ? '#D9C8FF' : GOLD); return g; }
-  function scene(W, H, img, body, low) { return '<svg class="village" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidY' + (low ? 'Max' : 'Mid') + ' slice" fill="none" aria-hidden="true"><image href="' + img + '" width="' + W + '" height="' + H + '"/>' + body + '</svg>'; }
+  function scene(W, H, img, body) { return '<svg class="village" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><image href="' + img + '" width="' + W + '" height="' + H + '"/>' + body + '</svg>'; }
   // Bannière de Today (1000×160).
   function glade() {
     var W = 1000, H = 160, img = cached('glade', function () { return still(W, H, function () {
@@ -365,17 +365,6 @@
     }, 0.42); });
     return scene(W, H, img, fairy(410, 84, 0.72, 0, '#A8DCF5') + fairy(502, 66, 0.62, 1, '#D3C2FA') + fairy(650, 74, 0.5, 0, '#A8F0E6') + fairy(196, 72, 0.55, 1, '#D3C2FA') + fairy(858, 70, 0.55, 0, '#A8DCF5') + moth(700, 48, 0.55, '#8FB4F0', 14) + moth(290, 56, 0.5, '#B9A7F0', -16) + fox(470, 151, 0.68, 0) + sparks(W, H, 38, rng(5)));
   }
-  // La clairière de la tirelire (1000×260) : la cochonne-fée sur sa mousse, au milieu de son trésor.
-  function hoard() {
-    var W = 1000, H = 260, img = cached('hoard', function () { return still(W, H, function () {
-      var R = rng(23), g = grove(W, H, R, [[372, 200, 92, CYAN], [628, 200, 104, VIOLET], [300, 206, 158, BLUE, 0.35], [712, 206, 166, BLUE, 0.34], [214, 208, 110, VIOLET], [796, 210, 120, CYAN], [118, 214, 186, CYAN, 0.35], [886, 214, 192, VIOLET, 0.35], [40, 220, 130, BLUE], [964, 220, 126, BLUE]], function (x) { return Math.abs(x - 500) < 118; });
-      g += glow(500, 150, 150, '#BFE4FF', 0.6) + P(blob(500, 236, 124, 20, R, 16, 0.12), tone(MOSS, 0.42)) + P(blob(497, 231, 108, 14, R, 15, 0.14), tone(MOSS, 0.58)) + grass(500, 246, 230, 46, 15, tone(MOSS, 0.42), R);
-      return g;
-    }, 0.42); }), R = rng(12), coins = glow(404, 232, 40, GOLD, 0.7) + glow(598, 232, 44, GOLD, 0.7);
-    [[392, 238], [416, 240], [404, 233], [430, 235], [410, 227], [578, 239], [604, 240], [624, 236], [590, 233], [612, 231], [600, 225], [448, 243], [556, 244]].forEach(function (q) { coins += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="11" ry="' + f1(4.4 + R() * 2) + '" transform="rotate(' + f1(R() * 36 - 18) + ' ' + q[0] + ' ' + q[1] + ')" fill="' + (R() > 0.5 ? '#FFD97A' : '#F2BE55') + '" stroke="#B9822F" stroke-width="1"/>'; });
-    return scene(W, H, img, coins + '<g transform="translate(396 70) scale(1.3)">' + pig() + '</g>' + fairy(352, 118, 0.95, 0, '#A8DCF5') + fairy(664, 104, 0.85, 1, '#D3C2FA') + fairy(170, 126, 0.7, 1, '#A8F0E6') + fairy(842, 122, 0.7, 0, '#A8DCF5') + moth(454, 62, 0.8, '#8FB4F0', -14) + owl(300, 74, 0.8, '#8A7FC0') + sparks(W, H, 40, rng(9)), true);
-  }
-
   // ---------------------------------------------------------------- la carte (420×430) : une clairière par matière, sans chemins
   function mapScene(places) {
     places = places || [];
@@ -494,6 +483,6 @@
   }
   mood(null);
 
-  var over = { building: building, mapScene: mapScene, village: village, glade: glade, hoard: hoard, plant: plant, PLANTS: PLANTS, gardenPlant: gardenPlant, pot: pot, piggyBank: piggyBank, brandMark: brandMark, GRAIN: 'none', GRASS: GRASS, mood: mood };
+  var over = { building: building, mapScene: mapScene, village: village, glade: glade, plant: plant, PLANTS: PLANTS, gardenPlant: gardenPlant, pot: pot, piggyBank: piggyBank, brandMark: brandMark, GRAIN: 'none', GRASS: GRASS, mood: mood };
   Object.keys(over).forEach(function (k) { ART[k] = over[k]; });
 })(window);

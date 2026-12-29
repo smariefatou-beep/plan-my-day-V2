@@ -33,14 +33,15 @@ html.s2 .t-subj { background: var(--cs); color: var(--ci); border-color: var(--c
 
 /* Bannière de forêt en haut de « Today » */
 .glade { height: 184px; margin: 4px 0 10px; border-radius: var(--r); overflow: hidden; border: 1.5px solid #fff; }
-.glade .village, .hoard .village { display: block; width: 100%; height: 100%; }
+.glade .village { display: block; width: 100%; height: 100%; }
 @media (max-width: 560px) { .glade { height: 128px; } }
 
 /* Carte */
 html.s2 .map-wrap { background: #A9C0D8; border: 1.5px solid #fff; padding: 0; }
-html.s2 .map-label, html.s2 .map-pct { stroke: #FBFBFF; stroke-width: 4.5px; }
-html.s2 .map-label { fill: #1E2342; font-size: 11px; letter-spacing: .03em; }
-html.s2 .map-pct { fill: #353C62; font-size: 9px; font-weight: 400; }
+html.s2 .map-label, html.s2 .map-pct { stroke: none; fill: #FFF9EC; }
+html.s2 .map-label { font-size: 9.6px; font-weight: 400; letter-spacing: .09em; }
+html.s2 .map-pct { font-size: 7.6px; font-weight: 400; letter-spacing: .04em; }
+html.s2 .map-place:hover .map-label, html.s2 .map-place:focus .map-label { fill: #FFE3A0; }
 
 /* Un village : toute la page prend la couleur de la matière */
 html.s2 .in-village { --rose: var(--ci); --rose-2: var(--c); --rose-soft: var(--cs); --land-2: var(--cs); --edge: color-mix(in srgb, var(--c) 62%, #fff); --brown: color-mix(in srgb, var(--c) 78%, #2A3056); }
@@ -54,8 +55,23 @@ html.s2 .in-village .wchip.on { background: color-mix(in srgb, var(--c) 48%, #ff
 html.s2 .in-village .stone { background: #fff; }
 html.s2 .in-village .stone.on { background: var(--c); }
 html.s2 .in-village .step-n { background: var(--c); color: #161A35; }
-html.s2 .village-head { background: color-mix(in srgb, var(--c) 26%, var(--cs)); border-color: var(--c); }
-html.s2 .village-head .code, html.s2 .village-head .sh-stat { color: #2C3258; }
+/* En-tête : le dessin se fond dans la couleur profonde de la matière, le texte est écrit en ivoire dessus */
+html.s2 .village-head { background: var(--ci); border-color: transparent; }
+html.s2 .vh-txt { padding: 18px 22px 20px; position: relative; z-index: 1; justify-content: center; }
+html.s2 .village-head .chip-btn { background: transparent; color: #FFF9EC; border-color: rgba(255, 249, 236, .5); }
+html.s2 .village-head .chip-btn path, html.s2 .village-head .chip-btn svg { stroke: #FFF9EC; }
+html.s2 .vh-name { gap: 12px; margin-top: 14px; }
+.vh-ico { display: contents; }
+html.s2 .vh-ico { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--cs); }
+html.s2 .vh-ico svg { width: 28px; height: 28px; }
+html.s2 .village-head .code { color: rgba(255, 249, 236, .86); }
+html.s2 .village-head .sh-stats { gap: 0; margin-top: 16px; }
+html.s2 .village-head .sh-stat { background: none; border-radius: 0; padding: 0 16px; color: rgba(255, 249, 236, .86); }
+html.s2 .village-head .sh-stat:first-child { padding-left: 0; }
+html.s2 .village-head .sh-stat + .sh-stat { border-left: 1px solid rgba(255, 249, 236, .32); }
+html.s2 .village-head .sh-stat b { color: #FFF9EC; font-size: 20px; }
+html.s2 .vh-scene { border: none; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+@media (min-width: 760px) { html.s2 .vh-scene { margin-left: -60px; min-height: 270px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); } }
 html.s2 .subj-card { border-color: color-mix(in srgb, var(--c) 70%, #fff); background: color-mix(in srgb, var(--c) 16%, #fff); }
 html.s2 .week-card.meadow { padding-top: 34px; }
 html.s2 .week-card.meadow::before { height: 24px; background-size: 170px 24px; }
@@ -70,9 +86,14 @@ html.s2 .sprout.done .g-name { color: #235B43; }
 html.s2 .ff { animation: s2-twinkle 5s ease-in-out infinite; }
 html.s2 .fairy { animation: s2-float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { html.s2 .ff, html.s2 .fairy { animation: none; } }
-html.s2 .village-head .vh-name h2, html.s2 .in-village .week-card h3 { color: var(--ci); }
+html.s2 .village-head .vh-name h2 { color: #FFF9EC; font-size: 26px; }
+html.s2 .in-village .week-card h3 { color: var(--ci); }
 
-/* Tirelire : la clairière au trésor occupe tout le haut de la carte */
-html.s2 .card.bank { grid-template-columns: 1fr; overflow: hidden; }
-.hoard { height: 270px; margin: -16px -16px 0; overflow: hidden; }
-@media (max-width: 560px) { .hoard { height: 210px; } }
+@media (max-width: 760px) {
+  html.s2 .map-label { font-size: 11.2px; letter-spacing: .05em; }
+  html.s2 .map-pct { font-size: 9.5px; }
+  html.s2 .vh-txt { padding: 6px 18px 18px; }
+  html.s2 .village-head .vh-name h2 { font-size: 21px; }
+  html.s2 .village-head .sh-stats { flex-wrap: nowrap; }
+  html.s2 .village-head .sh-stat { padding: 0 11px; font-size: 11.5px; line-height: 1.35; }
+}
