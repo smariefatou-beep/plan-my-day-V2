@@ -24,10 +24,10 @@
 
   function view(ph) {
     var c = C[ph], r = rnd(77), s = '', i, dark = ph === 'night';
-    s += '<rect x="-20" y="-20" width="1240" height="460" fill="' + c.sky[0] + '"/>' + edge(70, 16, 11, c.sky[1], 440) + edge(140, 14, 23, c.sky[2], 440) + edge(196, 10, 31, c.sky[3], 440);
+    s += '<rect x="-20" y="-20" width="1240" height="460" fill="' + c.sky[0] + '"/>' + edge(152, 10, 11, c.sky[1], 440) + edge(184, 10, 23, c.sky[2], 440) + edge(214, 8, 31, c.sky[3], 440);
     if (dark) for (i = 0; i < 46; i++) s += '<circle cx="' + n(r() * 1200) + '" cy="' + n(r() * 190) + '" r="' + n(.9 + r() * 1.3) + '" fill="#E9E6D6" opacity="' + n(.5 + r() * .5) + '"/>';
     s += dark ? p('M664 92a30 30 0 1 0 22 46a25 25 0 1 1 -22 -46z', c.sun) : '<circle cx="652" cy="' + (ph === 'day' ? 176 : 222) + '" r="30" fill="' + c.sun + '"/>';
-    s += cloud(780, 104, 1.15, c.cloud) + cloud(1010, 160, .9, c.cloud) + cloud(150, 92, 1.1, c.cloud) + cloud(470, 172, .7, c.cloud);
+    s += cloud(780, 104, 1.15, c.cloud) + cloud(1010, 160, .9, c.cloud) + cloud(470, 172, .7, c.cloud);
     s += p('M760 252q60 -34 120 -26q40 -30 92 -18q70 -22 120 14q60 0 130 26v10H760z', c.far);
     s += '<rect x="-20" y="249" width="1240" height="190" fill="' + c.sea[0] + '"/>' + edge(284, 7, 41, c.sea[1], 440) + edge(328, 8, 53, c.sea[2], 440);
     for (i = 0; i < 60; i++) { var y = 256 + r() * 112; s += stroke(r() * 1200, y, 22 + r() * 60, 1.4 + (y - 250) / 60, i % 3 ? c.sea[i % 2 ? 0 : 2] : c.glint, .55); }

@@ -652,7 +652,7 @@
     $('home-marks').innerHTML = marksHtml(d, true) + rhythm(d);
     document.querySelectorAll('#page-dashboard [data-ico]').forEach(function (i) { i.outerHTML = H.icon(i.dataset.ico); });
     $('home-nums').innerHTML = numbers();
-    var q = getQuote(); $('home-quote').innerHTML = '<p>' + esc(q.text) + '</p>' + (q.author ? '<span>' + esc(q.author) + '</span>' : '');
+    var q = getQuote(); $('home-quote').innerHTML = '<p>“' + esc(q.text) + '”</p>' + (q.author ? '<span>' + esc(q.author) + '</span>' : '');
     el.innerHTML = card('Goals', '<b>My goals for today</b>', mine, html(mine) + adder('day' + d, { t: 'day', d: d }, mine.length ? 'Add a goal' : 'What do I want to accomplish?', 'New goal for the day') + anyDay(mon, L.items(mon).filter(function (i) { return !i.days.length; }), d) + before(d));
     var school = blocks.filter(function (b) { return b.name === 'School'; })[0] || { name: 'School', href: 'ecole/index.html', rows: [], none: 'Nothing planned for school today.' };
     $('home-school').innerHTML = recap(school);

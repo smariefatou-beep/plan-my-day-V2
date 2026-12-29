@@ -164,7 +164,7 @@ button.chip.lf-chip { font-family: inherit; text-align: left; }
 .hm-go { min-height: 40px; padding: 0 20px; border: 1.5px solid var(--navy); border-radius: 99px; background: var(--navy); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .hm-go.alt { background: none; color: var(--navy); }
 #home-quote { display: block; width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 22px; padding: 14px 20px; margin: 12px 0; text-align: left; font-family: inherit; cursor: pointer; }
-#home-quote p { font-size: 16px; font-weight: 700; line-height: 1.4; }
+#home-quote p { font-size: 18px; font-style: italic; font-weight: 400; line-height: 1.4; }
 #home-quote span { display: block; font-size: 13px; font-weight: 600; margin-top: 3px; color: #C9D6EA; }
 #home-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0 0 12px; background: #D8E0E9; border-radius: 22px; overflow: hidden; }
 .hm-n { background: #FAFBFD; border: none; padding: 10px 6px; text-align: center; font-family: inherit; color: var(--navy); cursor: pointer; }
@@ -271,8 +271,8 @@ button.chip.lf-chip { font-family: inherit; text-align: left; }
 .hm-quick button:focus-visible, .hm-shelf button:focus-visible, #home-quote:focus-visible, .rc-go:focus-visible, .hm-go:focus-visible, .hm-n:focus-visible { outline: 2px solid #1D2A62; outline-offset: 2px; }
 @media (min-width: 900px) {
   #page-dashboard .page-scroll { max-width: 1120px; padding: 16px 28px 24px; }
-  .hm-hero { height: 312px; border-radius: 24px; }
-  .hm-hello { left: 56px; top: 28px; }
+  .hm-hero { height: 340px; border-radius: 24px; }
+  .hm-hello { left: 56px; top: 36px; }
   #dash-date { font-size: 38px; line-height: 1.1; }
   .hm-shelf { right: 40px; bottom: 10px; gap: 26px; }
   #home-pig { width: 124px; } #home-money { width: 92px; } #home-plant { width: 92px; }
