@@ -85,6 +85,7 @@
       '<h2 class="hm-h">My day</h2>' + '<div class="rc-wrap">' + bs.map(function (b) { return recap(b, true); }).join('') + '</div>' + '<h2 class="hm-h">My routines</h2><div class="card card-sm md-folds">' +
       fold('morning', 'Morning routine', habitTally(d, 'morning'), habitList(d, 'morning')) +
       fold('evening', 'Evening habits, ' + (now ? 'yesterday' : fmt(y, { weekday: 'long' })), habitTally(y, 'evening'), '<div class="lf-note">The evening routine starts at 9:30 PM.</div>' + habitList(y, 'evening')) +
+      fold('deep', 'Deep work', mins(L.focus(d)), deepInputs(d)) +
       fold('night', 'Last night', s ? hours(s.hours) : 'Not recorded', (s ? '<div class="lf-note">' + [s.bed && 'In bed ' + s.bed, s.asleep && 'asleep ' + s.asleep, s.wake && 'up ' + s.wake].filter(Boolean).join(' · ') + (s.dreamType ? '<br>' + esc(s.dreamType) + (s.dreamText ? ': ' + esc(s.dreamText) : '') : '') + '</div>' : '') + (now ? btn(s ? 'Edit my night' : 'Record my night', 'night', null, 'btn btn-outline btn-sm') : '')) +
       fold('promise', 'My motivation and commitment', r.signedAt ? 'Signed' : '', '<label class="label">My Motivation for Today</label>' + bound('day', d, 'motivation', { label: 'My Motivation for Today', ph: "I'm doing this because…" }) +
         '<label class="label" style="margin-top:12px;">I commit to following through today</label><div class="lf-add">' + bound('day', d, 'signature', { type: 'text', label: 'Signature', ph: 'Sign here…' }) + btn(r.signedAt ? 'Signed' : 'Sign', 'sign', { d: d }, 'btn btn-sm ' + (r.signedAt ? 'btn-success' : 'btn-primary')) + '</div>') +
@@ -124,7 +125,7 @@
   function sleepRead() { var c = document.querySelector('#mf-dream .selected'), t = c ? c.dataset.v : ''; return { asleep: $('mf-sl-asleep').value, dreamType: t, dreamText: t && t !== DREAMS[3] ? $('mf-dream-text').value : '' }; }
   function eveningStep() {
     var y = L.add(today(), -1);
-    return '<div style="margin-bottom:20px;"><div class="lf-h1">Yesterday evening</div><div class="lf-note">' + dayName(y) + '. The evening routine starts at 9:30 PM. Tick what you did.</div></div>' + habitList(y, 'evening');
+    return '<div style="margin-bottom:20px;"><div class="lf-h1">Yesterday evening</div><div class="lf-note">' + dayName(y) + '. The evening routine starts at 9:30 PM. Tick what you did.</div></div>' + habitList(y, 'evening') + '<div class="lf-q">How much deep work did I do yesterday?</div><div class="lf-note" style="margin-bottom:10px;">The hours shown in my tracking app.</div>' + deepInputs(y);
   }
   function morningStepHtml() { return '<div style="margin-bottom:20px;"><div class="lf-h1">Morning routine</div><div class="lf-note">Tick what you have done so far. You can finish later in My Day.</div></div>' + habitList(today(), 'morning'); }
   function weekCard() {
@@ -577,7 +578,7 @@
   var H = window.LifeHome, pickedDay = '', painted = '', quote = null;
   function card(name, head, l, body) {
     var ticks = l.filter(function (x) { return !x.info; }), n = ticks.filter(function (x) { return x.done; }).length;
-    return '<section class="rc" data-tile="' + name + '"><h2>' + head + (ticks.length ? '<span>' + n + '/' + ticks.length + '</span>' : '') + '</h2><div class="rc-body">' + body + '</div></section>';
+    return '<section class="rc" data-tile="' + name + '"><h2>' + H.icon(name) + head + (ticks.length ? '<span>' + n + '/' + ticks.length + '</span>' : '') + '</h2><div class="rc-body">' + body + '</div></section>';
   }
   // deep = My Day, where Sport and Outfit bring their own widget (another day, weather).
   function recap(b, deep) {
@@ -587,11 +588,11 @@
   }
   function nextHtml(d, l, n) {
     var x = l.filter(function (r) { return !r.done && r.a && r.a !== 'eat' && !r.habit; })[0], late = new Date().getHours() >= 19;
-    function card(k, t, sub, b) { return '<div class="hm-next"><span class="hm-kick">' + k + '</span><div class="hm-big">' + esc(t) + '</div>' + (sub ? '<span class="lf-sub">' + esc(sub) + '</span>' : '') + '<div class="hm-btns">' + b + '</div></div>'; }
-    var plan = btn('Plan my day', 'morning', null, 'btn btn-primary'), end = btn('End my day', 'evening', null, 'btn btn-primary');
-    if (!L.rec('day', d).flow && !late) return card('Start here', 'What matters today?', 'Choose your main goal and a few small ones.', plan);
-    if (x) return card('Next', x.t, x.sub, btn('Start', 'focus', { t: x.t, dur: x.dur || '' }, 'btn btn-primary') + btn('Done', x.a, x.o, 'btn btn-outline'));
-    return n ? card('Today', 'Everything is done', 'The rest of the day is yours.', end) : late ? card('Tonight', 'How was your day?', 'Look back on it and prepare tomorrow.', end) : card('Today', 'Your day is open', 'Add a goal whenever you like.', plan);
+    function card(i, k, t, sub, b) { return '<div class="hm-next">' + H.icon(i) + '<div><span class="hm-kick">' + k + '</span><div class="hm-big">' + esc(t) + '</div>' + (sub ? '<span class="lf-sub">' + esc(sub) + '</span>' : '') + '<div class="hm-btns">' + b + '</div></div></div>'; }
+    var plan = btn('Plan my day', 'morning', null, 'hm-go'), end = btn('End my day', 'evening', null, 'hm-go');
+    if (!L.rec('day', d).flow && !late) return card('Day', 'Start here', 'What matters today?', 'Choose your main goal and a few small ones.', plan);
+    if (x) return card(late ? 'Night' : 'Day', 'Next', x.t, x.sub, btn('Start', 'focus', { t: x.t, dur: x.dur || '' }, 'hm-go') + btn('Done', x.a, x.o, 'hm-go alt'));
+    return n ? card('Night', 'Today', 'Everything is done', 'The rest of the day is yours.', end) : late ? card('Night', 'Tonight', 'How was your day?', 'Look back on it and prepare tomorrow.', end) : card('Day', 'Today', 'Your day is open', 'Add a goal whenever you like.', plan);
   }
   function scene(p, n, all) {
     var ph = H.phase(new Date().getHours()), page = $('page-dashboard');
@@ -608,10 +609,18 @@
     quote = o[Math.floor(Math.random() * o.length)]; sessionStorage.setItem('lf_quote', quote.text);
   }
   function getQuote() { if (!quote) newQuote(); return quote; }
+  function mins(n) { return n == null ? '—' : hours(n / 60); }
+  function deepInputs(d) { return '<div class="lf-deep">' + bound('day', d, 'deep.h', { type: 'number', label: 'Hours of deep work', ph: '0' }) + '<span>h</span>' + bound('day', d, 'deep.m', { type: 'number', label: 'Minutes of deep work', ph: '0' }) + '<span>min</span></div>'; }
+  function openDeep() {
+    var t = today(), y = L.add(t, -1), l = [t, y];
+    modal('Deep work', l.map(function (d, i) { var x = L.rec('day', d).deep || {}; return field(i ? 'Yesterday' : 'Today, so far', '<div class="lf-deep"><input class="input" type="number" inputmode="numeric" min="0" id="dh' + i + '" aria-label="Hours" placeholder="0" value="' + esc(x.h == null ? '' : x.h) + '"><span>h</span><input class="input" type="number" inputmode="numeric" min="0" max="59" id="dm' + i + '" aria-label="Minutes" placeholder="0" value="' + esc(x.m == null ? '' : x.m) + '"><span>min</span></div>'); }).join(''), function () {
+      l.forEach(function (d, i) { ['h', 'm'].forEach(function (k) { var v = $('d' + k + i).value; L.write('day', d, 'deep.' + k, v === '' ? '' : Math.max(0, +v)); }); }); refresh();
+    });
+  }
   function numbers() {
-    var m = today().slice(0, 7), k = L.monthMetrics(m), f = window.focusStats(), name = fmt(today(), { month: 'long' });
+    var m = today().slice(0, 7), k = L.monthMetrics(m), t = today(), y = L.add(t, -1), name = fmt(today(), { month: 'long' });
     function num(v, l, to) { return btn('<b>' + v + '</b><span>' + l + '</span>', 'page', { to: to }, 'hm-n'); }
-    return num(f.today, 'Focus today', 'page-focus') + num(f.week, 'Focus this week', 'page-focus') + num(k.habits, 'Habits in ' + name, 'page-life-history') + num(k.sport, 'Sport in ' + name, 'page-life-history') + num(k.sleep == null ? '—' : hours(k.sleep), 'Average sleep', 'page-life-history') + num(cash(L.monthMoney(m).earned || 0), 'Earned in ' + name, 'page-money');
+    return btn('<b>' + mins(L.focus(t) == null && L.focus(y) != null ? L.focus(y) : L.focus(t)) + '</b><span>' + (L.focus(t) == null && L.focus(y) != null ? 'Focus yesterday' : 'Focus today') + '</span>', 'deep', null, 'hm-n') + btn('<b>' + mins(L.focusSum(L.monday(t), t)) + '</b><span>Focus this week</span>', 'deep', null, 'hm-n') + num(k.habits, 'Habits in ' + name, 'page-life-history') + num(k.sport, 'Sport in ' + name, 'page-life-history') + num(k.sleep == null ? '—' : hours(k.sleep), 'Average sleep', 'page-life-history') + num(cash(L.monthMoney(m).earned || 0), 'Earned in ' + name, 'page-money');
   }
   function dayBlocks(d) { return [schoolBlock, contentBlock, sportBlock, mealBlock, readBlock, outfitBlock].map(function (f) { try { return f(d); } catch (e) { console.error(e); return null; } }).filter(Boolean); }
   function tally(mine, bs) { return bs.reduce(function (a, b) { return a.concat(b.rows.filter(function (x) { return !x.info; })); }, mine.slice()); }
@@ -641,9 +650,10 @@
     scene(all.length ? Math.round(100 * n / all.length) : 0, n, all.length);
     $('home-next').innerHTML = nextHtml(d, all, n);
     $('home-marks').innerHTML = marksHtml(d, true) + rhythm(d);
+    document.querySelectorAll('#page-dashboard [data-ico]').forEach(function (i) { i.outerHTML = H.icon(i.dataset.ico); });
     $('home-nums').innerHTML = numbers();
     var q = getQuote(); $('home-quote').innerHTML = '<p>' + esc(q.text) + '</p>' + (q.author ? '<span>' + esc(q.author) + '</span>' : '');
-    el.innerHTML = card('Goals', 'My goals', mine, html(mine) + adder('day' + d, { t: 'day', d: d }, mine.length ? 'Add a goal' : 'What do I want to accomplish?', 'New goal for the day') + anyDay(mon, L.items(mon).filter(function (i) { return !i.days.length; }), d) + before(d));
+    el.innerHTML = card('Goals', '<b>My goals</b>', mine, html(mine) + adder('day' + d, { t: 'day', d: d }, mine.length ? 'Add a goal' : 'What do I want to accomplish?', 'New goal for the day') + anyDay(mon, L.items(mon).filter(function (i) { return !i.days.length; }), d) + before(d));
     $('home-tiles').innerHTML = blocks.map(function (b) { return recap(b); }).join('');
     if (window.DressBoard) window.DressBoard.load($('home-tiles'));
   }
@@ -692,7 +702,7 @@
     return true;
   }
   var ACT = {
-    page: function (d) { window.showPage(d.to); }, earn: function (d) { openEarn(d.id); }, unearn: function (d) { if (!window.confirm('Remove this amount from My money jar?')) return; L.unearn(d.id); refresh(); },
+    page: function (d) { window.showPage(d.to); }, deep: function () { openDeep(); }, earn: function (d) { openEarn(d.id); }, unearn: function (d) { if (!window.confirm('Remove this amount from My money jar?')) return; L.unearn(d.id); refresh(); },
     quarter: function (d) { window.openQuarter(+d.y, +d.q); }, qy: function (d) { qYear += +d.v; renderQuarters(); }, 'day-go': function (d) { window.closeModal(); window.myDayGo(d.v); },
     move: function (d) { openMove(d); }, 'plan-day': function (d) { planDay(d.id); }, 'date-x': function (d) { L.removeDate(d.m, d.id); refresh(); },
     'move-to': function (d) { var to = d.to || ($('lf-to') || {}).value; if (!to) return; if (d.kind === 'goal') L.moveGoal(d.d, d.id, to); else L.moveItem(d.mon, d.id, d.d, to); window.closeModal(); refresh(); },
@@ -741,6 +751,7 @@
     else if (d.p) L.write(d.kind, d.id, d.p, e.target.type === 'number' ? (e.target.value === '' ? '' : +e.target.value) : e.target.value);
     else return;
     if (d.kind === 'year') renderYear();
+    if (/^deep/.test(d.p || '')) { var f = e.target.closest('[data-fold=deep]'); if (f) f.querySelector('.lf-right').textContent = mins(L.focus(d.id)); }
     if (flow && window.lifePage() === 'page-life-flow') nextLabel(step());
   });
   document.addEventListener('change', function (e) { var m = e.target.dataset && e.target.dataset.m; if (m && e.target.value) { L.saveBook(e.target.value, { month: m }); refresh(); } });

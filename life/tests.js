@@ -108,5 +108,12 @@
     L.earn({ d: '2029-03-02', n: 100, t: 'Website' }, id); eq([L.earnedTotal() - before, L.monthMoney('2029-01').earned, L.monthMoney('2029-03').earned], [140, null, 100]);
     L.unearn(id); eq(L.earnedTotal() - before, 40);
   });
+  t('deep work: hours typed by hand win over the timer, a week adds up, nothing typed stays empty', function () {
+    L.set('work_sessions', [{ date: '2030-01-08T10:00:00', duration: 25 }, { date: '2030-01-09T10:00:00', duration: 40 }]);
+    L.write('day', '2030-01-08', 'deep.h', 3); L.write('day', '2030-01-08', 'deep.m', 20); L.write('day', '2030-01-10', 'deep.h', 0);
+    eq([L.focus('2030-01-08'), L.focus('2030-01-09'), L.focus('2030-01-10'), L.focus('2030-01-11')], [200, 40, 0, null]);
+    eq([L.focusSum('2030-01-07', '2030-01-13'), L.focusSum('2030-02-01', '2030-02-03')], [240, null]);
+    L.write('day', '2030-01-08', 'deep.h', ''); L.write('day', '2030-01-08', 'deep.m', ''); eq(L.focus('2030-01-08'), 25);
+  });
   out(ok + ' ok, ' + ko + ' failed');
 })();

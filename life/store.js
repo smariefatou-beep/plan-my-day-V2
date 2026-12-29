@@ -248,6 +248,18 @@
   function addDayGoal(d, text) { edit('day', d, function (r) { (r.goals = r.goals || []).push({ id: uid(), text: text, done: false }); }); }
   function removeDayGoal(d, id) { edit('day', d, function (r) { r.goals = (r.goals || []).filter(function (g) { return g.id !== id; }); }); }
 
+  // ---- Deep work: the hours of her tracking app, { h, m } in the day. Without them, the focus timer of this app.
+  function deep(d) { var x = rec('day', d).deep || {}; return x.h == null && x.m == null ? null : Math.round((+x.h || 0) * 60 + (+x.m || 0)); }
+  function focus(d) {
+    var x = deep(d); if (x != null) return x;
+    var l = get('work_sessions', []).filter(function (s) { return iso(new Date(s.date)) === d; }); return l.length ? l.reduce(function (a, s) { return a + (parseInt(s.duration, 10) || 0); }, 0) : null;
+  }
+  // Only the days that hold something: a long period stays quick.
+  function focusSum(from, to) {
+    var days = {}, o = null; keys('life_day_').forEach(function (k) { days[k.slice(9)] = 1; }); get('work_sessions', []).forEach(function (s) { days[iso(new Date(s.date))] = 1; });
+    Object.keys(days).forEach(function (d) { if (d < from || d > to) return; var x = focus(d); if (x != null) o = (o || 0) + x; }); return o;
+  }
+
   // ---- Figures. No data gives null, never an invented zero.
   function hoursBetween(a, b) { var x = a.split(':'), y = b.split(':'), h = +y[0] + y[1] / 60 - x[0] - x[1] / 60; return h < 0 ? h + 24 : h; }
   function sleepAvg(from, to) {
@@ -322,6 +334,6 @@
     iso: iso, date: date, add: add, monday: monday, days: days, addMonth: addMonth, monthOf: monthOf, weeksOf: weeksOf, rec: rec, edit: edit, read: read, write: write,
     book: book, books: books, saveBook: saveBook, goal: goal, goals: goals, saveGoal: saveGoal, removeGoal: removeGoal, goalsOfMonth: goalsOfMonth, goalsOfYear: goalsOfYear, outcome: outcome,
     inMonth: inMonth, closeGoal: closeGoal, reopenGoal: reopenGoal, items: items, addItem: addItem, editItem: editItem, removeItem: removeItem, itemDay: itemDay, itemDone: itemDone, itemsOn: itemsOn, overview: overview,
-    earn: earn, unearn: unearn, earnings: earnings, earnedTotal: earnedTotal, earnedNotes: earnedNotes, jar: jar, reward: reward, jarStats: jarStats, habits: habits, habit: habit, habitCount: habitCount, dayGoal: dayGoal, addDayGoal: addDayGoal, removeDayGoal: removeDayGoal,
+    deep: deep, focus: focus, focusSum: focusSum, earn: earn, unearn: unearn, earnings: earnings, earnedTotal: earnedTotal, earnedNotes: earnedNotes, jar: jar, reward: reward, jarStats: jarStats, habits: habits, habit: habit, habitCount: habitCount, dayGoal: dayGoal, addDayGoal: addDayGoal, removeDayGoal: removeDayGoal,
     hoursBetween: hoursBetween, sleepAvg: sleepAvg, metrics: metrics, monthMetrics: monthMetrics, money: money, monthMoney: monthMoney, setup: setup, syncSport: syncSport };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Plan the Day">
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #FAFAFA;
@@ -353,7 +353,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
-<link rel="stylesheet" href="life/styles.css?v=4">
+<link rel="stylesheet" href="life/styles.css?v=5">
 </head>
 <body>
 
@@ -367,9 +367,9 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   <div class="page active" id="page-dashboard">
     <div class="page-scroll">
       <!-- The painted view (life/home.js): greeting, piggy bank, money jar and the plant that grows with the day -->
+      <div class="hm-hello"><h1 id="home-hello"></h1><div id="dash-date"></div></div>
       <div class="hm-hero">
         <div id="home-view"></div>
-        <div class="hm-hello"><h1 id="home-hello"></h1><div id="dash-date"></div></div>
         <div class="hm-shelf">
           <button type="button" id="home-pig" data-a="page" data-to="page-jar" aria-label="Piggy bank"></button>
           <button type="button" id="home-money" data-a="page" data-to="page-money" aria-label="My money jar"></button>
@@ -387,13 +387,13 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <!-- My goals, then one card per module (life/app.js): everything planned today is readable at once -->
       <div id="life-dash"></div>
       <div id="home-marks"></div>
-      <section class="rc" id="dash-mini-title" data-tile="Calendar"><h2>In my calendar</h2><div class="rc-body" id="dash-mini-planner"></div></section>
+      <section class="rc" id="dash-mini-title" data-tile="Calendar"><h2><i data-ico="Calendar"></i><b>In my calendar</b></h2><div class="rc-body" id="dash-mini-planner"></div></section>
       <section class="rc" id="dash-next-task" data-tile="Project" style="display:none;cursor:pointer;" onclick="quickStartNextTask()">
-        <h2 id="dash-next-task-title">Next in Project</h2>
+        <h2><i data-ico="Project"></i><b id="dash-next-task-title">Next in Project</b></h2>
         <div class="rc-body rc-line"><div id="dash-next-task-text"></div><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();quickStartNextTask()">Start</button></div>
       </section>
       <div id="home-tiles"></div>
-      <section class="rc" id="dash-category-card" data-tile="Month"><h2>Done this month</h2><div class="rc-body" id="dash-category-breakdown"></div></section>
+      <section class="rc" id="dash-category-card" data-tile="Month"><h2><i data-ico="Month"></i><b>Done this month</b></h2><div class="rc-body" id="dash-category-breakdown"></div></section>
       </div>
       <div class="hm-quick">
         <button type="button" data-a="morning">Plan my day</button>
@@ -2325,12 +2325,6 @@ function updateDashDate() {
   document.getElementById('dash-date').textContent = `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
 }
 // ===================== DASHBOARD =====================
-// Focus time, today and since Monday (shown on Home).
-function focusStats() {
-  const ws = getData('work_sessions', []), t = Life.iso(new Date()), mon = Life.monday(t);
-  const sum = f => { const m = ws.filter(s => f(Life.iso(new Date(s.date)))).reduce((a, b) => a + parseInt(b.duration || 0), 0); return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + 'm'; };
-  return { today: sum(d => d === t), week: sum(d => d >= mon && d <= t) };
-}
 function refreshDashboard() {
   const plan = getData('today_plan', null);
   const today = new Date().toDateString();
@@ -2935,7 +2929,7 @@ function renderStats() {
   const { start, end } = statsTabRange(statsTab);
 
   const sessions = getData('work_sessions', []).filter(s => { const d = new Date(s.date); return d >= start && d <= end; });
-  const totalMin = sessions.reduce((a,s) => a + (parseInt(s.duration) || 0), 0);
+  const totalMin = Life.focusSum(Life.iso(start), Life.iso(new Date(Math.min(end, new Date())))) || 0;
   const hoursEl = document.getElementById('stats-total-hours');
   if (hoursEl) hoursEl.textContent = (totalMin/60).toFixed(1) + 'h';
 
@@ -2959,8 +2953,7 @@ function renderStats() {
   const labels = document.getElementById('stats-chart-labels');
   const dayNames = ['S','M','T','W','T','F','S'];
   const days = Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate()-(6-i)); return d; });
-  const allSessions = getData('work_sessions', []);
-  const dayTotals = days.map(d => allSessions.filter(s => new Date(s.date).toDateString()===d.toDateString()).reduce((a,s) => a+(parseInt(s.duration)||0), 0));
+  const dayTotals = days.map(d => Life.focus(Life.iso(d)) || 0);
   const maxMin = Math.max(...dayTotals, 60);
   if (chart) chart.innerHTML = dayTotals.map(m => `<div style="flex:1;background:var(--navy);border-radius:4px 4px 0 0;height:${Math.max((m/maxMin)*100,4)}%;opacity:${m>0?1:0.15};"></div>`).join('');
   if (labels) labels.innerHTML = days.map(d => `<div style="flex:1;text-align:center;font-size:9px;color:var(--gray-light);">${dayNames[d.getDay()]}</div>`).join('');
@@ -11169,9 +11162,9 @@ document.addEventListener('keydown', function(e) {
 <script src="meal-prep/recettes.js?v=1"></script>
 <script src="meal-prep/dessins.js?v=1"></script>
 <script src="meal-prep/store.js?v=2"></script>
-<script src="life/store.js?v=4"></script>
+<script src="life/store.js?v=5"></script>
 <script src="life/steps.js?v=3"></script>
-<script src="life/home.js?v=2"></script>
-<script src="life/app.js?v=4"></script>
+<script src="life/home.js?v=3"></script>
+<script src="life/app.js?v=5"></script>
 </body>
 </html>
