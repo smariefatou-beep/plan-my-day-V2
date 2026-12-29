@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Plan the Day">
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #FAFAFA;
@@ -353,7 +353,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
-<link rel="stylesheet" href="life/styles.css?v=5">
+<link rel="stylesheet" href="life/styles.css?v=6">
 </head>
 <body>
 
@@ -367,7 +367,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   <div class="page active" id="page-dashboard">
     <div class="page-scroll">
       <!-- The painted view (life/home.js): greeting, piggy bank, money jar and the plant that grows with the day -->
-      <div class="hm-hello"><h1 id="home-hello"></h1><div id="dash-date"></div></div>
+      <div class="hm-hello"><div id="home-hello"></div><h1 id="dash-date"></h1></div>
       <div class="hm-hero">
         <div id="home-view"></div>
         <div class="hm-shelf">
@@ -378,12 +378,13 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </div>
       <div class="hm-body">
       <button type="button" id="home-quote" data-a="page" data-to="page-quotes" aria-label="Quotes"></button>
+      <div id="home-next"></div>
       <div id="home-nums"></div>
       <!-- Alerts -->
       <div id="dash-alerts"></div>
 
+      <div class="hm-day">
       <div class="rc-wrap">
-      <div id="home-next"></div>
       <!-- My goals, then one card per module (life/app.js): everything planned today is readable at once -->
       <div id="life-dash"></div>
       <div id="home-marks"></div>
@@ -394,6 +395,9 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </section>
       <div id="home-tiles"></div>
       <section class="rc" id="dash-category-card" data-tile="Month"><h2><i data-ico="Month"></i><b>Done this month</b></h2><div class="rc-body" id="dash-category-breakdown"></div></section>
+      </div>
+      <!-- School keeps a side of the page for itself -->
+      <div id="home-school"></div>
       </div>
       <div class="hm-quick">
         <button type="button" data-a="morning">Plan my day</button>
@@ -11164,7 +11168,7 @@ document.addEventListener('keydown', function(e) {
 <script src="meal-prep/store.js?v=2"></script>
 <script src="life/store.js?v=5"></script>
 <script src="life/steps.js?v=3"></script>
-<script src="life/home.js?v=3"></script>
-<script src="life/app.js?v=5"></script>
+<script src="life/home.js?v=4"></script>
+<script src="life/app.js?v=6"></script>
 </body>
 </html>

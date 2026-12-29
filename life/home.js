@@ -69,23 +69,22 @@
       p('M5 49q8 -3 12 1l1 14q-6 4 -12 1z', B) + '<circle cx="9" cy="56" r="1.500" fill="#7C433F"/><circle cx="14" cy="56" r="1.500" fill="#7C433F"/><circle cx="31" cy="44" r="2.600" fill="#1D2A62"/>' + p('M66 22q12 -1 22 5l-1 3q-10 -5 -21 -5z', '#7C433F') + '<ellipse cx="76" cy="9" rx="8.500" ry="8.500" fill="#E9B44C" stroke="#B98528" stroke-width="1.200"/></svg>';
   }
 
-  // One small painted object per part of life, resting on a wash of its colour (56 x 56)
-  var WASH = { Goals: '#C9D3E8', School: '#BDD2E6', Content: '#EDC7B8', Sport: '#C3D8C5', Meals: '#EDD9A9', Reading: '#D6CAE7', Outfit: '#EBC9D6', Calendar: '#CBD3DE', Project: '#CBD3DE', Month: '#CBD3DE', Day: '#F6DDAE', Night: '#C3C9E4' };
+  // One small painted object per part of life, in the colours of the view: sea, roofs, hill, sand (56 x 56)
   var THING = {
-    Goals: p('M19 45V13l3 -1v33z', '#6B5A4E') + p('M22 13q8 -4 14 0t9 0l-3 8l3 8q-5 3 -10 0t-13 0z', '#2E4482') + p('M22 24q8 -3 13 0t9 0l1 5q-5 3 -10 0t-13 0z', '#22346A', .6),
-    School: p('M9 18q10 -4 19 2q9 -6 19 -2v24q-10 -3 -19 2q-9 -5 -19 -2z', '#2F6690') + p('M12 16q9 -3 16 3v22q-7 -5 -16 -3z', '#FBF5E8') + p('M44 16q-9 -3 -16 3v22q7 -5 16 -3z', '#F1E6D0') + p('M16 22q5 -1 9 1v1.500q-4 -2 -9 -1zM16 28q5 -1 9 1v1.500q-4 -2 -9 -1zM40 22q-5 -1 -9 1v1.500q4 -2 9 -1zM40 28q-5 -1 -9 1v1.500q4 -2 9 -1z', '#8FA9BF'),
-    Content: p('M10 24l37 -1l-1 20q-17 2 -35 0z', '#A94E36') + p('M9 23l-1 -7l36 -8l2 7z', '#7E3826') + p('M14 14.500l6 -1.300l4 5.500l-6 1.300zM26 12l6 -1.300l4 5.500l-6 1.300zM38 9.300l5 -1.100l2.500 5.300l-3.700 .9z', '#FBF0E3') + p('M24 28l10 5.500l-10 6z', '#FBF0E3'),
-    Sport: p('M17 26h22v4.500h-22z', '#8C8478') + p('M12 16q4 -1.500 7 0v24q-3 1.500 -7 0zM37 16q4 -1.500 7 0v24q-3 1.500 -7 0z', '#3A6E50') + p('M7 21q3 -1 5 0v14q-3 1 -5 0zM44 21q3 -1 5 0v14q-3 1 -5 0z', '#5C8F70'),
-    Meals: p('M8 28q20 4 40 0q-1 15 -14 18h-12q-13 -3 -14 -18z', '#B07D2B') + p('M8 28q20 -7 40 0q-20 5 -40 0z', '#F4E4BE') + p('M16 27q3 -7 8 -4q4 -7 9 -1q6 -2 7 5q-12 3 -24 0z', '#6E9A5C') + p('M27 26a4 4 0 1 1 7 0z', '#C8553A') + p('M14 36q6 6 16 7h-7q-7 -1 -9 -7z', '#8A5F1C', .6),
-    Reading: p('M14 12q14 -3 26 0v31q-13 -2 -26 1z', '#664A8C') + p('M14 40q13 -3 26 0v4q-13 -2 -26 1z', '#FBF5E8') + p('M14 12l4 -.7v29l-4 .7z', '#4B3470') + p('M31 11l6 .5v14l-3 -3l-3 3z', '#E3A951'),
-    Outfit: p('M22 10q6 5 12 0l3 2q-1 7 -3 11q6 10 9 21q-15 4 -30 0q3 -11 9 -21q-2 -4 -3 -11z', '#B25A83') + p('M22 23q6 2 12 0l1 3q-7 2 -14 0z', '#7C3557') + p('M27 27l2 0l2 19h-5zM35 28l5 16l-3 .8z', '#97406A', .7),
-    Calendar: p('M10 14q18 -2 36 0v30q-18 2 -36 0z', '#FBF7EE') + p('M10 14q18 -2 36 0v8h-36z', '#4A5573') + p('M16 28h5v4h-5zM25.500 28h5v4h-5zM35 28h5v4h-5zM16 36h5v4h-5zM25.500 36h5v4h-5z', '#A9B3C6'),
-    Project: p('M8 17q6 -2 13 -1l4 4h22v24q-19 2 -39 0z', '#4A5573') + p('M8 24q19 -2 39 0v20q-19 2 -39 0z', '#6B7896'),
-    Month: p('M11 30h9v14h-9zM24 20h9v24h-9zM37 12h9v32h-9z', '#4A5573'),
-    Day: '<circle cx="28" cy="28" r="9.500" fill="#E3A23C"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<g transform="rotate(' + a + ' 28 28)">' + p('M26.800 14q1.200 -7 2.500 0q-1.200 1.500 -2.500 0z', '#D98F2B') + '</g>'; }).join(''),
-    Night: p('M33 11a17 17 0 1 0 12 25a14.500 14.500 0 0 1 -12 -25z', '#3A4785') + '<circle cx="42" cy="17" r="1.800" fill="#3A4785"/><circle cx="37" cy="24" r="1.200" fill="#3A4785"/>'
+    Goals: p('M19 45V13l3 -1v33z', '#6B5A4E') + p('M22 13q8 -4 14 0t9 0l-3 8l3 8q-5 3 -10 0t-13 0z', '#4A6FA5') + p('M22 24q8 -3 13 0t9 0l1 5q-5 3 -10 0t-13 0z', '#3A5A8C', .6),
+    School: p('M9 18q10 -4 19 2q9 -6 19 -2v24q-10 -3 -19 2q-9 -5 -19 -2z', '#4A6FA5') + p('M12 16q9 -3 16 3v22q-7 -5 -16 -3z', '#FBF5E8') + p('M44 16q-9 -3 -16 3v22q7 -5 16 -3z', '#F1E6D0') + p('M16 22q5 -1 9 1v1.500q-4 -2 -9 -1zM16 28q5 -1 9 1v1.500q-4 -2 -9 -1zM40 22q-5 -1 -9 1v1.500q4 -2 9 -1zM40 28q-5 -1 -9 1v1.500q4 -2 9 -1z', '#8FA9BF'),
+    Content: p('M10 24l37 -1l-1 20q-17 2 -35 0z', '#C9785C') + p('M9 23l-1 -7l36 -8l2 7z', '#A95F48') + p('M14 14.500l6 -1.300l4 5.500l-6 1.300zM26 12l6 -1.300l4 5.500l-6 1.300zM38 9.300l5 -1.100l2.500 5.300l-3.700 .9z', '#FBF0E3') + p('M24 28l10 5.500l-10 6z', '#FBF0E3'),
+    Sport: p('M17 26h22v4.500h-22z', '#8C8478') + p('M12 16q4 -1.500 7 0v24q-3 1.500 -7 0zM37 16q4 -1.500 7 0v24q-3 1.500 -7 0z', '#6F8F86') + p('M7 21q3 -1 5 0v14q-3 1 -5 0zM44 21q3 -1 5 0v14q-3 1 -5 0z', '#93AEA2'),
+    Meals: p('M8 28q20 4 40 0q-1 15 -14 18h-12q-13 -3 -14 -18z', '#C9785C') + p('M8 28q20 -7 40 0q-20 5 -40 0z', '#F1E3CC') + p('M16 27q3 -7 8 -4q4 -7 9 -1q6 -2 7 5q-12 3 -24 0z', '#6F8F86') + p('M27 26a4 4 0 1 1 7 0z', '#E0A86A') + p('M14 36q6 6 16 7h-7q-7 -1 -9 -7z', '#A95F48', .6),
+    Reading: p('M14 12q14 -3 26 0v31q-13 -2 -26 1z', '#4A6FA5') + p('M14 40q13 -3 26 0v4q-13 -2 -26 1z', '#FBF5E8') + p('M14 12l4 -.7v29l-4 .7z', '#3A5A8C') + p('M31 11l6 .5v14l-3 -3l-3 3z', '#C9785C'),
+    Outfit: p('M22 10q6 5 12 0l3 2q-1 7 -3 11q6 10 9 21q-15 4 -30 0q3 -11 9 -21q-2 -4 -3 -11z', '#C9785C') + p('M22 23q6 2 12 0l1 3q-7 2 -14 0z', '#A95F48') + p('M27 27l2 0l2 19h-5zM35 28l5 16l-3 .8z', '#A95F48', .7),
+    Calendar: p('M10 14q18 -2 36 0v30q-18 2 -36 0z', '#FBF7EE') + p('M10 14q18 -2 36 0v8h-36z', '#4A6FA5') + p('M16 28h5v4h-5zM25.500 28h5v4h-5zM35 28h5v4h-5zM16 36h5v4h-5zM25.500 36h5v4h-5z', '#A9B3C6'),
+    Project: p('M8 17q6 -2 13 -1l4 4h22v24q-19 2 -39 0z', '#4A6FA5') + p('M8 24q19 -2 39 0v20q-19 2 -39 0z', '#7F9DC4'),
+    Month: p('M11 30h9v14h-9zM24 20h9v24h-9zM37 12h9v32h-9z', '#4A6FA5'),
+    Day: '<circle cx="28" cy="28" r="9.500" fill="#E0A86A"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<g transform="rotate(' + a + ' 28 28)">' + p('M26.800 14q1.200 -7 2.500 0q-1.200 1.500 -2.500 0z', '#D9985A') + '</g>'; }).join(''),
+    Night: p('M33 11a17 17 0 1 0 12 25a14.500 14.500 0 0 1 -12 -25z', '#4A6FA5') + '<circle cx="42" cy="17" r="1.800" fill="#4A6FA5"/><circle cx="37" cy="24" r="1.200" fill="#4A6FA5"/>'
   };
-  function icon(k) { return '<svg class="rc-ico" viewBox="0 0 56 56" aria-hidden="true">' + p('M5 30C3 15 14 5 29 5C43 4 54 14 53 28C53 42 43 52 28 52C14 53 6 44 5 30z', WASH[k]) + p('M12 40q16 7 34 0q-6 10 -18 11q-11 0 -16 -11z', '#fff', .25) + '<g transform="translate(5.600 5.600) scale(.8)">' + THING[k] + '</g></svg>'; }
+  function icon(k) { return '<svg class="rc-ico" viewBox="0 0 56 56" aria-hidden="true">' + p('M5 30C3 15 14 5 29 5C43 4 54 14 53 28C53 42 43 52 28 52C14 53 6 44 5 30z', '#DCE5F0') + p('M12 40q16 7 34 0q-6 10 -18 11q-11 0 -16 -11z', '#fff', .25) + '<g transform="translate(5.600 5.600) scale(.8)">' + THING[k] + '</g></svg>'; }
 
   // Shown on Home with the ones she adds herself. Each comes from a known text.
   var QUOTES = [

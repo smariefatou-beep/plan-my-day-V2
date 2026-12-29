@@ -588,7 +588,7 @@
   }
   function nextHtml(d, l, n) {
     var x = l.filter(function (r) { return !r.done && r.a && r.a !== 'eat' && !r.habit; })[0], late = new Date().getHours() >= 19;
-    function card(i, k, t, sub, b) { return '<div class="hm-next">' + H.icon(i) + '<div><span class="hm-kick">' + k + '</span><div class="hm-big">' + esc(t) + '</div>' + (sub ? '<span class="lf-sub">' + esc(sub) + '</span>' : '') + '<div class="hm-btns">' + b + '</div></div></div>'; }
+    function card(i, k, t, sub, b) { return '<div class="hm-next">' + H.icon(i) + '<div><span class="hm-kick">' + k + '</span><div class="hm-big">' + esc(t) + '</div>' + (sub ? '<span class="lf-sub">' + esc(sub) + '</span>' : '') + '</div><div class="hm-btns">' + b + '</div></div>'; }
     var plan = btn('Plan my day', 'morning', null, 'hm-go'), end = btn('End my day', 'evening', null, 'hm-go');
     if (!L.rec('day', d).flow && !late) return card('Day', 'Start here', 'What matters today?', 'Choose your main goal and a few small ones.', plan);
     if (x) return card(late ? 'Night' : 'Day', 'Next', x.t, x.sub, btn('Start', 'focus', { t: x.t, dur: x.dur || '' }, 'hm-go') + btn('Done', x.a, x.o, 'hm-go alt'));
@@ -653,8 +653,10 @@
     document.querySelectorAll('#page-dashboard [data-ico]').forEach(function (i) { i.outerHTML = H.icon(i.dataset.ico); });
     $('home-nums').innerHTML = numbers();
     var q = getQuote(); $('home-quote').innerHTML = '<p>' + esc(q.text) + '</p>' + (q.author ? '<span>' + esc(q.author) + '</span>' : '');
-    el.innerHTML = card('Goals', '<b>My goals</b>', mine, html(mine) + adder('day' + d, { t: 'day', d: d }, mine.length ? 'Add a goal' : 'What do I want to accomplish?', 'New goal for the day') + anyDay(mon, L.items(mon).filter(function (i) { return !i.days.length; }), d) + before(d));
-    $('home-tiles').innerHTML = blocks.map(function (b) { return recap(b); }).join('');
+    el.innerHTML = card('Goals', '<b>My goals for today</b>', mine, html(mine) + adder('day' + d, { t: 'day', d: d }, mine.length ? 'Add a goal' : 'What do I want to accomplish?', 'New goal for the day') + anyDay(mon, L.items(mon).filter(function (i) { return !i.days.length; }), d) + before(d));
+    var school = blocks.filter(function (b) { return b.name === 'School'; })[0] || { name: 'School', href: 'ecole/index.html', rows: [], none: 'Nothing planned for school today.' };
+    $('home-school').innerHTML = recap(school);
+    $('home-tiles').innerHTML = blocks.filter(function (b) { return b !== school; }).map(function (b) { return recap(b); }).join('');
     if (window.DressBoard) window.DressBoard.load($('home-tiles'));
   }
 
