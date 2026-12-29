@@ -9,8 +9,8 @@ html.s2 {
   --sage: #8FD0B4; --sage-soft: #DDF1E7; --sky: #8DBFE6; --sky-soft: #DDEBF8;
   --cobble: #9BB8B4; --honey: #F2CE78; --honey-soft: #FBF0D2; --peach: #F7A97B; --peach-soft: #FCE6D8; --lilac-soft: #E8E2F9;
 }
-html.s2 body { background: #A9C0D8 !important; }
-html.s2 .forest { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #A9C0D8 center bottom / cover no-repeat; transition: background-image .5s; }
+html.s2 body { background: #33427E !important; }
+html.s2 .forest { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #33427E center bottom / cover no-repeat; transition: background-image .5s; }
 html.s2 .app { background-color: rgba(240, 243, 250, .93); border-color: rgba(255, 255, 255, .85); box-shadow: 0 10px 50px rgba(40, 52, 98, .28); }
 html.s2 .tabs { box-shadow: 0 6px 20px rgba(48, 56, 104, .16); }
 html.s2 .sheet-bg { background: rgba(38, 46, 88, .42); }
@@ -32,9 +32,9 @@ html.s2 .wday.today, html.s2 .drop-on { background: #E9E5FA; }
 html.s2 .t-subj { background: var(--cs); color: var(--ci); border-color: var(--c); }
 
 /* Bannière de forêt en haut de « Today » */
-.glade { height: 150px; margin: 4px 0 10px; border-radius: var(--r); overflow: hidden; border: 1.5px solid #fff; }
-.glade .village { display: block; width: 100%; height: 100%; }
-@media (max-width: 560px) { .glade { height: 104px; } }
+.glade { height: 184px; margin: 4px 0 10px; border-radius: var(--r); overflow: hidden; border: 1.5px solid #fff; }
+.glade .village, .hoard .village { display: block; width: 100%; height: 100%; }
+@media (max-width: 560px) { .glade { height: 128px; } }
 
 /* Carte */
 html.s2 .map-wrap { background: #A9C0D8; border: 1.5px solid #fff; padding: 0; }
@@ -71,3 +71,8 @@ html.s2 .ff { animation: s2-twinkle 5s ease-in-out infinite; }
 html.s2 .fairy { animation: s2-float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { html.s2 .ff, html.s2 .fairy { animation: none; } }
 html.s2 .village-head .vh-name h2, html.s2 .in-village .week-card h3 { color: var(--ci); }
+
+/* Tirelire : la clairière au trésor occupe tout le haut de la carte */
+html.s2 .card.bank { grid-template-columns: 1fr; overflow: hidden; }
+.hoard { height: 270px; margin: -16px -16px 0; overflow: hidden; }
+@media (max-width: 560px) { .hoard { height: 210px; } }

@@ -9,9 +9,9 @@
   if (!C || C.semester !== 2 || !ART) return;
   var doc = root.document;
   doc.documentElement.classList.add('s2');
-  var meta = doc.querySelector('meta[name="theme-color"]'); if (meta) meta.content = '#6F8FB3';
+  var meta = doc.querySelector('meta[name="theme-color"]'); if (meta) meta.content = '#2C3A72';
 
-  var GOLD = '#FFE7A6', MOON = '#FFFDF4', DUSK = '#7F9CC4', MOSS = '#7DB5A2';
+  var GOLD = '#FFE7A6', MOON = '#FFFDF4', DUSK = '#7F9CC4', MOSS = '#7DB5A2', NIGHT = '#6C82CC', CYAN = '#5CC4DE', VIOLET = '#9A7FE0', BLUE = '#6F92EA';
 
   // ---------------------------------------------------------------- couleurs
   function f1(n) { return Math.round(n * 10) / 10; }
@@ -30,8 +30,10 @@
   }
   // Même teinte, autre clarté (l de 0 à 1). turn = petit décalage de teinte, pour que ça vive.
   // Une couleur pâle donne un village plus clair, une couleur profonde un village plus dense.
-  function tone(c, l, sat, turn) { var x = hsl(c), s = Math.max(0.22, x[1]); if (s > 0.6) s = 0.6 + (s - 0.6) * 0.45; return fromHsl(x[0] + (turn || 0), s * (sat == null ? 1 : sat), l + (x[2] - 0.68) * (x[2] < 0.68 ? 0.12 : 0.4) * (l < 0.85 ? 1 : 0)); }
-  function shade(c, d) { var x = hsl(c); return fromHsl(x[0], Math.max(0.26, x[1]) * 0.92, Math.max(0.56, x[2]) + d); }
+  // `night` (0 à 1) assombrit un décor entier pendant qu'on le dessine (voir still) ; ce qui brille reste plus clair.
+  var night = 0;
+  function tone(c, l, sat, turn) { l *= 1 - night * (l > 0.84 ? 0.42 : 1); var x = hsl(c), s = Math.max(0.22, x[1]); if (s > 0.6) s = 0.6 + (s - 0.6) * 0.45; return fromHsl(x[0] + (turn || 0), s * (sat == null ? 1 : sat), l + (x[2] - 0.68) * (x[2] < 0.68 ? 0.12 : 0.4) * (l < 0.85 ? 1 : 0)); }
+  function shade(c, d) { var x = hsl(c); return fromHsl(x[0], Math.max(0.26, x[1]) * (0.92 + night * 0.4), (Math.max(0.56, x[2]) + d) * (1 - night * 0.5)); }
 
   // ---------------------------------------------------------------- outils de dessin
   function rng(seed) { var x = Math.abs(Math.round(seed * 97 + 13)) % 233280; return function () { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
@@ -253,15 +255,15 @@
   // Du lointain clair et brumeux au premier plan : c'est la brume qui donne la profondeur.
   function woods(W, H, c, R, o) {
     o = o || {};
-    var hz = H * (o.horizon || 0.62), k = H / 170, i, g = '<rect width="' + W + '" height="' + H + '" fill="' + vert(tone(c, 0.62, 0.95), tone(c, 0.9, 0.8)) + '"/>';
-    g += glow(W * (o.lightX || 0.5), hz * 0.75, H * 0.75, '#FFFBEA');
+    var hz = H * (o.horizon || 0.62), k = H / 170, i, g = '<rect width="' + W + '" height="' + H + '" fill="' + (night ? vert(tone(c, 0.44, 1.1), tone(c, 0.78, 0.95)) : vert(tone(c, 0.62, 0.95), tone(c, 0.9, 0.8))) + '"/>';
+    g += glow(W * (o.lightX || 0.5), hz * 0.75, H * 0.75, night ? tone(c, 0.95) : '#FFFBEA', night ? 0.6 : 1);
     [[0.79, 11, 0.62], [0.68, 8, 0.86], [0.56, 6, 1.1]].forEach(function (L, q) {
       var n = Math.max(3, Math.round(L[1] * W / 400));
       for (i = 0; i < n; i++) { var x = (i + 0.2 + R() * 0.6) * W / n; if (q === 2 && Math.abs(x - W * (o.lightX || 0.5)) < W * 0.17) continue; g += tree(x, hz + (q * 5 + 3) * k, hz * (0.86 + R() * 0.4), (2 + R() * 2.2) * k * L[2], c, L[0], R, { n: 13, leafL: L[0] + 0.05 }); }
-      g += '<rect y="' + f1(hz - 62 * k) + '" width="' + W + '" height="' + f1(104 * k) + '" fill="' + mist(tone(c, 0.93, 0.7)) + '"/>';
+      g += '<rect y="' + f1(hz - 62 * k) + '" width="' + W + '" height="' + f1(104 * k) + '" fill="' + mist(tone(c, night ? 0.8 : 0.93, 0.7)) + '"/>';
     });
     // rayons de lune
-    for (i = 0; i < 4; i++) { var rx = W * (0.3 + i * 0.14 + R() * 0.05); g += P('M' + f1(rx) + ' 0C' + f1(rx - 14 * k) + ' ' + f1(hz * 0.4) + ' ' + f1(rx - 34 * k) + ' ' + f1(hz * 0.8) + ' ' + f1(rx - 52 * k) + ' ' + f1(hz * 1.15) + 'L' + f1(rx - 14 * k) + ' ' + f1(hz * 1.2) + 'C' + f1(rx + 4 * k) + ' ' + f1(hz * 0.7) + ' ' + f1(rx + 12 * k) + ' ' + f1(hz * 0.3) + ' ' + f1(rx + 16 * k) + ' 0z', '#FFFDF0', 0.13); }
+    for (i = 0; i < 4; i++) { var rx = W * (0.3 + i * 0.14 + R() * 0.05); g += P('M' + f1(rx) + ' 0C' + f1(rx - 14 * k) + ' ' + f1(hz * 0.4) + ' ' + f1(rx - 34 * k) + ' ' + f1(hz * 0.8) + ' ' + f1(rx - 52 * k) + ' ' + f1(hz * 1.15) + 'L' + f1(rx - 14 * k) + ' ' + f1(hz * 1.2) + 'C' + f1(rx + 4 * k) + ' ' + f1(hz * 0.7) + ' ' + f1(rx + 12 * k) + ' ' + f1(hz * 0.3) + ' ' + f1(rx + 16 * k) + ' 0z', '#FFFDF0', night ? 0.07 : 0.13); }
     // collines moussues
     [[0, 0.62], [0.13, 0.54], [0.27, 0.46]].forEach(function (L, q) {
       var p = [], y0 = hz + H * L[0], n = Math.round(W / 45) + 1, d; for (i = -1; i <= n; i++) p.push([i * W / (n - 1), y0 + (R() - 0.5) * 11 * k]);
@@ -280,10 +282,37 @@
     var k = H / 170;
     return hosta(W * 0.04, H + 3, 2.1 * k, c, 0.3, R) + fern(W * 0.13, H + 4, 1.7 * k, tone(c, 0.34, 0.9, 14), R) + hosta(W * 0.965, H + 3, 2.2 * k, c, 0.3, R) + fern(W * 0.87, H + 4, 1.7 * k, tone(c, 0.34, 0.9, 14), R) + bells(W * 0.075, H, 44 * k, c, R, 1) + bells(W * 0.93, H, 40 * k, c, R, -1);
   }
+  // Pierres moussues et tronc couché : ce qui fait qu'un sous-bois a l'air vrai.
+  function rock(x, y, s, c, R) {
+    return P(blob(x, y - s * 0.4, s, s * 0.62, R, 9, 0.2), vert(tone(c, 0.6, 0.35), tone(c, 0.34, 0.4))) + P(blob(x - s * 0.1, y - s * 0.72, s * 0.78, s * 0.3, R, 10, 0.3), tone(c, 0.52, 0.9, 16)) + grass(x, y + 1, s * 2.2, 10, s * 0.55, tone(c, 0.42, 0.9, 16), R);
+  }
+  function log(x, y, s, c, R, dir) {
+    var g = P(limb([[x - 26 * s * dir, y - 5 * s, 6 * s], [x - 8 * s * dir, y - 4 * s, 5.4 * s], [x + 10 * s * dir, y - 5 * s, 5 * s], [x + 28 * s * dir, y - 3 * s, 3.6 * s]]), tone(c, 0.38, 0.45)) + P(blob(x - 26 * s * dir, y - 5 * s, 3.6 * s, 6 * s, R, 9, 0.1), tone(c, 0.66, 0.4)) + P(blob(x - 26 * s * dir, y - 5 * s, 1.8 * s, 3.2 * s, R, 8, 0.15), tone(c, 0.5, 0.4));
+    g += P(blob(x, y - 9 * s, 19 * s, 2.8 * s, R, 13, 0.4), tone(c, 0.54, 0.95, 16));
+    return g + shroom(x + 4 * s, y - 9 * s, 8 * s, 4.4 * s, c, { dim: 1, noGrass: 1 }) + shroom(x + 12 * s, y - 8 * s, 5.5 * s, 3.2 * s, c, { dim: 1, noGrass: 1 }) + grass(x, y + 1, 54 * s, 18, 6 * s, tone(c, 0.4, 0.9, 16), R);
+  }
+  // Sous-bois : fougères, grandes feuilles et clochettes, du fond vers l'avant. free(x, y) = place à laisser libre.
+  function thicket(W, y0, y1, n, c, R, k, free) {
+    var l = [], i, g = ''; for (i = 0; i < n; i++) l.push([(i + R()) / n * W, y0 + Math.pow(R(), 0.8) * (y1 - y0), R()]);
+    l.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) {
+      if (free && free(q[0], q[1])) return;
+      var u = (q[1] - y0) / (y1 - y0), s = k * (0.55 + u * 0.75) * (0.8 + R() * 0.45), L = 0.52 - u * 0.17 + R() * 0.05;
+      if (q[2] < 0.6) g += fern(q[0], q[1], s * 1.25, tone(c, L - 0.1, 0.9, 20), R) + fern(q[0] + 2 * s, q[1], s, tone(c, L + 0.06, 0.95, 14), R);
+      else if (q[2] < 0.78) g += hosta(q[0], q[1], s * 1.05, c, L - 0.06, R);
+      else if (q[2] < 0.88) g += bells(q[0], q[1], 24 * s, c, R);
+      else g += cluster(q[0], q[1], s * 0.9, c);
+    });
+    return g;
+  }
+  // Bords plus sombres : le regard va vers la lumière.
+  function vignette(W, H, c, o) {
+    var d = tone(c, 0.2, 1.1), id = 'z' + d.slice(1);
+    return '<rect width="' + W + '" height="' + H + '" fill="' + def(id, '<radialGradient id="' + id + '" cx=".5" cy=".55" r=".72"><stop offset=".45" stop-color="' + d + '" stop-opacity="0"/><stop offset="1" stop-color="' + d + '" stop-opacity="1"/></radialGradient>') + '" opacity="' + (o || 0.5) + '"/>';
+  }
   // Le décor fixe devient une image : dessinée une fois, elle ne ralentit pas les lucioles.
-  function still(W, H, draw) {
-    var keep = used; used = {};
-    var body = draw(), ids = Object.keys(used); used = keep;
+  function still(W, H, draw, dark) {
+    var keep = used; used = {}; night = dark || 0;
+    var body = draw(), ids = Object.keys(used); used = keep; night = 0;
     var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W * 2 + '" height="' + H * 2 + '"><defs>' + ids.map(function (i) { return made[i]; }).join('') + '</defs>' + body + '</svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(s);
   }
@@ -297,35 +326,54 @@
     var flip = seed % 2; function X(x) { return flip ? 400 - x : x; }
     var img = cached('v' + id, function () { return still(400, 170, function () {
       var R = rng(seed), g = woods(400, 170, c, R);
+      g += thicket(400, 112, 134, 20, c, R, 0.62) + rock(X(108), 137, 8, c, R) + rock(X(330), 140, 10, c, R);
       if (id === 'PS11' || id === 'SE11') g += tree(X(52), 134, 104, 9, c, 0.42, R, { bark: 1, leafL: 0.52, n: 30 }) + tree(X(350), 133, 112, 9.5, c, 0.4, R, { bark: 1, leafL: 0.5, n: 30 }) + (id === 'SE11' ? bells(X(92), 136, 50, c, R, flip ? -1 : 1) + bells(X(306), 136, 46, c, R, flip ? 1 : -1) : shroom(X(306), 132, 30, 13, c));
       else g += shroom(X(50), 128, 78, 31, c, { stem: 0.13 }) + shroom(X(86), 131, 45, 18, c, { stem: 0.13 }) + shroom(X(352), 127, 84, 33, c, { stem: 0.12 }) + shroom(X(312), 128, 50, 18, c, { stem: 0.13 }) + shroom(X(26), 134, 34, 14, c, { stem: 0.14 });
       g += '<g transform="translate(' + X(132) + ' 134) scale(.5)">' + building('cottage', 0, 0, c) + '</g><g transform="translate(' + X(272) + ' 133) scale(.52)">' + building(KIND[id] === 'cottage' ? 'shop' : KIND[id] || 'cottage', 0, 0, c) + '</g>';
-      g += glow(200, 108, 74, '#FFF6D2', 0.8) + '<g transform="translate(200 143) scale(1.3)">' + building(KIND[id] || 'cottage', 0, 0, c) + '</g>';
+      g += glow(200, 112, 60, '#FFE9B0', 0.42) + '<g transform="translate(200 143) scale(1.3)">' + building(KIND[id] || 'cottage', 0, 0, c) + '</g>';
       if (id === 'IT') g += P(blob(X(286), 158, 58, 11, R, 14, 0.14), tone(c, 0.55)) + P(blob(X(284), 156.5, 48, 8, R, 13, 0.16), tone(c, 0.82)) + line('M' + X(262) + ' 155q8-2 15 0M' + X(300) + ' 159q7-2 12 0', '#FFFFFF', 0.9) + P(blob(X(270), 159, 6, 2, R, 8) + blob(X(312), 155, 5, 1.7, R, 8), '#7FB58C') + flower(X(270), 158, 3.2, '#FFFDF4', R);
       if (id === 'ZH') [[104, 34], [146, 26], [256, 28], [300, 36]].forEach(function (q) { g += line('M' + q[0] + ' 0Q' + (q[0] + 3) + ' ' + q[1] / 2 + ' ' + q[0] + ' ' + q[1], tone(c, 0.4), 0.7) + lantern(q[0], q[1] + 9, '#FFB98F'); });
       if (id === 'CO11') [[118, 150, 13], [286, 152, 15], [160, 156, 9]].forEach(function (q) { var k = q[2], x = X(q[0]), y = q[1]; g += glow(x, y - k * 0.6, k * 2, tone(c, 0.9)) + P(curve([[x - k * 0.3, y], [x - k * 0.45, y - k * 0.9], [x - k * 0.05, y - k * 1.7], [x + k * 0.35, y - k], [x + k * 0.3, y]], true) + curve([[x - k * 0.2, y + 1], [x - k * 0.95, y - k * 0.5], [x - k * 0.9, y - k], [x - k * 0.45, y - k * 0.7], [x, y]], true) + curve([[x + k * 0.1, y + 1], [x + k * 0.6, y - k * 0.7], [x + k * 1.05, y - k], [x + k * 0.95, y - k * 0.4], [x + k * 0.4, y]], true), vert(tone(c, 0.92), shade(c, 0.12))); });
       g += meadow(X(105), 156, 70, 9, c, R) + meadow(X(298), 156, 80, 10, c, R) + cluster(X(150), 160, 0.9, c) + cluster(X(262), 163, 1, c) + cluster(X(376), 146, 0.9, c) + hosta(X(118), 170, 1, c, 0.4, R) + hosta(X(318), 170, 1.1, c, 0.4, R) + fern(X(236), 171, 0.7, tone(c, 0.4, 0.9, 16), R) + bells(X(334), 160, 26, c, R) + bells(X(84), 160, 24, c, R);
-      return g + frame(400, 170, c, R) + corners(400, 170, c, R);
-    }); });
+      g += log(X(304), 160, 0.8, c, R, flip ? -1 : 1) + rock(X(140), 163, 7, c, R);
+      g += thicket(400, 146, 173, 30, c, R, 0.72, function (x, y) { return Math.abs(x - 200) < 46 && y < 168 || Math.abs(x - X(304)) < 28 || (id === 'IT' && Math.abs(x - X(286)) < 60 && y < 168) || (seed % 3 === 0 && Math.abs(x - X(168)) < 14) || (seed % 3 === 1 && Math.abs(x - X(242)) < 16); });
+      return g + frame(400, 170, c, R) + vignette(400, 170, c, 0.55) + corners(400, 170, c, R);
+    }, 0.27); });
     var R = rng(seed + 3), g = '<svg class="village" viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true"><image href="' + img + '" width="400" height="170" preserveAspectRatio="none"/>';
     g += fairy(X(112), 88, 0.78, flip, c) + fairy(X(290), 72, 0.62, !flip, c) + moth(X(164), 46, 0.62, c, -14) + moth(X(246), 40, 0.5, c, 16) + (seed % 3 === 0 ? fox(X(168), 158, 0.62, flip) : seed % 3 === 1 ? snail(X(242), 163, 0.7, c) : owl(X(330), 78, 0.62, c));
-    for (i = 0; i < 20; i++) g += firefly(R() * 400, 34 + R() * 122, 0.7 + R() * 0.7, i, i % 3 ? GOLD : tone(c, 0.9));
+    for (i = 0; i < 18; i++) g += firefly(R() * 400, 34 + R() * 122, 0.6 + R() * 0.55, i, i % 3 ? GOLD : tone(c, 0.9));
     return g + '</svg>';
   }
 
-  // Bannière de Today (1000×150) : la lisière, avec une plante de chaque couleur de matière.
+  // Forêt bleu nuit de Today et de la tirelire : grands champignons mouchetés, bleus, turquoise et violets,
+  // qui éclairent un sous-bois de fougères. Pas de couleur de matière ici.
+  function grove(W, H, R, caps, free) {
+    var g = woods(W, H, NIGHT, R, { horizon: 0.6 });
+    g += thicket(W, H * 0.68, H * 0.8, Math.round(W / 24), NIGHT, R, H / 260);
+    caps.forEach(function (q) { g += glow(q[0], q[1] - q[2] * 0.8, q[2] * 0.9, q[3], 0.32) + shroom(q[0], q[1], q[2], q[2] * (q[4] || 0.36), q[3], { stem: 0.13, R: rng(q[0] + 9) }); });
+    g += rock(W * 0.31, H * 0.9, H * 0.07, NIGHT, R) + rock(W * 0.7, H * 0.92, H * 0.085, NIGHT, R) + log(W * 0.215, H * 0.95, H / 190, VIOLET, R, 1);
+    [[0.12, CYAN], [0.27, VIOLET], [0.36, CYAN], [0.64, CYAN], [0.75, BLUE], [0.9, CYAN]].forEach(function (q) { g += cluster(W * q[0], H * 0.93, H / 130, q[1]); });
+    g += thicket(W, H * 0.86, H * 1.03, Math.round(W / 17), NIGHT, R, H / 175, free) + thicket(W, H * 0.92, H * 1.04, Math.round(W / 60), '#4FA3B8', R, H / 180, free);
+    return g + frame(W, H, NIGHT, R) + vignette(W, H, NIGHT, 0.75);
+  }
+  function sparks(W, H, n, R) { var g = ''; for (var i = 0; i < n; i++) g += firefly(R() * W, H * (0.2 + R() * 0.7), 0.7 + R() * 0.8, i, i % 3 === 0 ? '#A8F0FF' : i % 3 === 1 ? '#D9C8FF' : GOLD); return g; }
+  function scene(W, H, img, body, low) { return '<svg class="village" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidY' + (low ? 'Max' : 'Mid') + ' slice" fill="none" aria-hidden="true"><image href="' + img + '" width="' + W + '" height="' + H + '"/>' + body + '</svg>'; }
+  // Bannière de Today (1000×160).
   function glade() {
-    var W = 1000, H = 150, c = '#8FA3D8';
-    var img = cached('glade', function () { return still(W, H, function () {
-      var R = rng(41), g = woods(W, H, c, R, { horizon: 0.56 }), cols = C.subjects.map(function (s) { return s.color; });
-      [[40, 74], [128, 46], [214, 60], [318, 36], [408, 50], [596, 52], [690, 38], [790, 64], [880, 44], [962, 76]].forEach(function (q, i) { g += shroom(q[0], 112 + (i % 3) * 5, q[1], q[1] * 0.4, cols[i % cols.length], { stem: 0.13 }) + meadow(q[0] + 34, 132, 60, 5, cols[(i + 3) % cols.length], R); });
-      g += glow(500, 96, 80, '#FFF6D2', 0.8) + '<g transform="translate(500 128) scale(1.05)">' + building('cottage', 0, 0, c) + '</g>';
-      [[84, 0.8], [268, 0.6], [364, 0.7], [646, 0.7], [738, 0.6], [838, 0.8]].forEach(function (q, i) { g += i % 2 ? fern(q[0], 146, q[1], tone(MOSS, 0.36), R) : hosta(q[0], 146, q[1] * 1.3, cols[i % cols.length], 0.42, R); });
-      return g + frame(W, H, MOSS, R);
-    }); });
-    var R = rng(5), g = '<svg class="village" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><image href="' + img + '" width="' + W + '" height="' + H + '"/>' + fairy(430, 72, 0.7, 0, '#F2B6CE') + fairy(570, 60, 0.6, 1, '#9FD8CB') + fairy(250, 66, 0.6, 1, '#B9A7F0') + moth(752, 52, 0.6, '#F7A97B', 12) + fox(548, 138, 0.7, 1) + owl(690, 62, 0.5, '#8A7FC0');
-    for (var i = 0; i < 26; i++) g += firefly(R() * W, 30 + R() * 108, 0.8 + R() * 0.7, i);
-    return g + '</svg>';
+    var W = 1000, H = 160, img = cached('glade', function () { return still(W, H, function () {
+      return grove(W, H, rng(41), [[446, 124, 46, BLUE], [668, 122, 58, VIOLET], [352, 126, 84, BLUE], [238, 124, 60, CYAN], [812, 126, 70, CYAN], [742, 130, 104, BLUE, 0.34], [146, 130, 98, VIOLET, 0.36], [60, 134, 122, BLUE, 0.38], [900, 134, 116, VIOLET, 0.36], [972, 136, 78, CYAN], [566, 128, 92, CYAN, 0.36], [610, 132, 38, BLUE], [520, 134, 30, VIOLET], [300, 134, 36, VIOLET]], function (x) { return Math.abs(x - 470) < 16; });
+    }, 0.42); });
+    return scene(W, H, img, fairy(410, 84, 0.72, 0, '#A8DCF5') + fairy(502, 66, 0.62, 1, '#D3C2FA') + fairy(650, 74, 0.5, 0, '#A8F0E6') + fairy(196, 72, 0.55, 1, '#D3C2FA') + fairy(858, 70, 0.55, 0, '#A8DCF5') + moth(700, 48, 0.55, '#8FB4F0', 14) + moth(290, 56, 0.5, '#B9A7F0', -16) + fox(470, 151, 0.68, 0) + sparks(W, H, 38, rng(5)));
+  }
+  // La clairière de la tirelire (1000×260) : la cochonne-fée sur sa mousse, au milieu de son trésor.
+  function hoard() {
+    var W = 1000, H = 260, img = cached('hoard', function () { return still(W, H, function () {
+      var R = rng(23), g = grove(W, H, R, [[372, 200, 92, CYAN], [628, 200, 104, VIOLET], [300, 206, 158, BLUE, 0.35], [712, 206, 166, BLUE, 0.34], [214, 208, 110, VIOLET], [796, 210, 120, CYAN], [118, 214, 186, CYAN, 0.35], [886, 214, 192, VIOLET, 0.35], [40, 220, 130, BLUE], [964, 220, 126, BLUE]], function (x) { return Math.abs(x - 500) < 118; });
+      g += glow(500, 150, 150, '#BFE4FF', 0.6) + P(blob(500, 236, 124, 20, R, 16, 0.12), tone(MOSS, 0.42)) + P(blob(497, 231, 108, 14, R, 15, 0.14), tone(MOSS, 0.58)) + grass(500, 246, 230, 46, 15, tone(MOSS, 0.42), R);
+      return g;
+    }, 0.42); }), R = rng(12), coins = glow(404, 232, 40, GOLD, 0.7) + glow(598, 232, 44, GOLD, 0.7);
+    [[392, 238], [416, 240], [404, 233], [430, 235], [410, 227], [578, 239], [604, 240], [624, 236], [590, 233], [612, 231], [600, 225], [448, 243], [556, 244]].forEach(function (q) { coins += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="11" ry="' + f1(4.4 + R() * 2) + '" transform="rotate(' + f1(R() * 36 - 18) + ' ' + q[0] + ' ' + q[1] + ')" fill="' + (R() > 0.5 ? '#FFD97A' : '#F2BE55') + '" stroke="#B9822F" stroke-width="1"/>'; });
+    return scene(W, H, img, coins + '<g transform="translate(396 70) scale(1.3)">' + pig() + '</g>' + fairy(352, 118, 0.95, 0, '#A8DCF5') + fairy(664, 104, 0.85, 1, '#D3C2FA') + fairy(170, 126, 0.7, 1, '#A8F0E6') + fairy(842, 122, 0.7, 0, '#A8DCF5') + moth(454, 62, 0.8, '#8FB4F0', -14) + owl(300, 74, 0.8, '#8A7FC0') + sparks(W, H, 40, rng(9)), true);
   }
 
   // ---------------------------------------------------------------- la carte (420×430) : une clairière par matière, sans chemins
@@ -337,7 +385,7 @@
       g += P(curve([[-20, 150], [90, 176], [200, 158], [320, 184], [440, 160], [440, 450], [-20, 450]], true), vert(tone(MOSS, 0.7, 0.8), tone(MOSS, 0.5, 0.9)), 0.8) + P(curve([[-20, 290], [80, 272], [190, 300], [300, 286], [440, 306], [440, 450], [-20, 450]], true), vert(tone(MOSS, 0.62, 0.9), tone(MOSS, 0.42)), 0.8);
       for (var n = 0; n < 46; n++) { var gx = R() * 420, gy = 128 + R() * 300; g += grass(gx, gy, 30, 9, 6 + gy / 60, tone(MOSS, 0.58 - gy / 1500 + R() * 0.08, 0.9), R) + (n % 5 ? '' : meadow(gx, gy, 26, 5, n % 2 ? '#F2A6C4' : '#B79AF0', R)); }
       places.forEach(function (p) {
-        g += '<g transform="translate(' + p.x + ' ' + (p.y + 4) + ') scale(1.35 .9)">' + glow(0, 0, 66, tone(p.c, 0.62, 1.05)) + glow(0, 0, 52, tone(p.c, 0.76, 1.1)) + '</g>' + glow(p.x, p.y - 16, 62, tone(p.c, 0.92), 0.8);
+        g += '<g transform="translate(' + p.x + ' ' + (p.y + 4) + ') scale(1.35 .9)">' + glow(0, 0, 66, tone(p.c, 0.62, 1.05)) + glow(0, 0, 52, tone(p.c, 0.76, 1.1)) + '</g>' + glow(p.x, p.y - 16, 56, tone(p.c, 0.92), 0.45);
         for (var q = 0; q < 9; q++) { var a = q * 0.7 + R() * 0.4; g += grass(p.x + Math.cos(a) * 60, p.y + 6 + Math.sin(a) * 30, 24, 9, 8, tone(p.c, 0.5 + R() * 0.12, 0.95), R); }
         g += meadow(p.x, p.y + 24, 92, 9, p.c, R);
       });
@@ -353,9 +401,16 @@
         plants.push([p.y + 8, function () { return hosta(p.x + s * 49, p.y + 9, 0.72, p.c, 0.42, R) + meadow(p.x - s * 46, p.y + 8, 24, 6, p.c, R); }]);
       });
       [[16, 186], [404, 78], [284, 190], [150, 172], [24, 300], [226, 356], [404, 336], [172, 396], [262, 268], [158, 292], [20, 408], [404, 410]].forEach(function (q, i) { plants.push([q[1], function () { return i % 2 ? fern(q[0], q[1], 1, tone(MOSS, 0.36), R) : foliage(q[0], q[1], 17, 12, MOSS, 0.42, R, 24) + cluster(q[0] + 14, q[1] + 10, 0.7, DUSK); }]); });
+      for (var f = 0; f < 60; f++) (function (f) {
+        var x = 8 + R() * 404, y = 128 + R() * 296, near = null;
+        places.forEach(function (p) { var dx = (x - p.x) / 44, dy = (y - p.y - 6) / 34; if (dx * dx + dy * dy < 1.15) near = 1; });
+        if (near || (Math.abs(x - 214) < 44 && Math.abs(y - 300) < 22) || (Math.abs(x - 246) < 14 && Math.abs(y - 318) < 16)) return;
+        var c = MOSS, best = 95; places.forEach(function (p) { var d = Math.sqrt(Math.pow(x - p.x, 2) + Math.pow(y - p.y, 2)); if (d < best) { best = d; c = p.c; } });
+        plants.push([y, function () { return f % 5 === 4 ? rock(x, y, 6 + R() * 4, MOSS, R) : fern(x, y, 0.8 + R() * 0.35, tone(c, 0.32, 0.9, 12), R) + fern(x + 1.5, y, 0.62 + R() * 0.3, tone(c, 0.5, 0.9, 8), R); }]);
+      })(f);
       plants.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (q) { g += q[1](); });
-      return g + frame(420, 210, MOSS, R) + hosta(14, 433, 2.4, MOSS, 0.32, R) + fern(48, 434, 1.8, tone(MOSS, 0.32), R) + hosta(408, 433, 2.4, MOSS, 0.32, R) + fern(368, 434, 1.8, tone(MOSS, 0.32), R) + bells(30, 430, 42, '#B9A7F0', R, 1) + bells(394, 430, 40, '#F2B6CE', R, -1);
-    }); });
+      return g + frame(420, 210, MOSS, R) + hosta(14, 433, 2.4, MOSS, 0.32, R) + fern(48, 434, 1.8, tone(MOSS, 0.32), R) + hosta(408, 433, 2.4, MOSS, 0.32, R) + fern(368, 434, 1.8, tone(MOSS, 0.32), R) + bells(30, 430, 42, '#B9A7F0', R, 1) + bells(394, 430, 40, '#F2B6CE', R, -1) + vignette(420, 430, '#5E86A8', 0.45);
+    }, 0.2); });
     var R = rng(8), g = '<image href="' + img + '" width="420" height="430"/>' + fairy(158, 74, 0.85, 0, '#B9A7F0') + fairy(296, 300, 0.75, 1, '#F2B6CE') + fairy(34, 224, 0.62, 0, '#9FD8CB') + moth(292, 62, 0.75, '#8FB4F0', 14) + moth(160, 266, 0.55, '#F7A97B', -18) + owl(404, 172, 0.72, '#8A7FC0') + snail(150, 392, 0.75, '#CB96BA') + fox(246, 318, 0.72, 1);
     for (var i = 0; i < 30; i++) g += firefly(16 + R() * 388, 50 + R() * 360, 0.8 + R() * 0.8, i, i % 4 ? GOLD : '#C9FFF2');
     return g;
@@ -398,10 +453,29 @@
   function pot(done, c) { return wrap(48, 54, moss(24, 50, 17, c, rng(3)) + shroom(24, 50, 27, 14, c, { dull: !done }), 'pot'); }
 
   // ---------------------------------------------------------------- tirelire, logo, bordures
-  var dayPig = ART.piggyBank;
+  // Dessinée dans 160×130, sans contour : volumes en dégradé, ailes nervurées, couronne de fleurs.
+  function pig() {
+    var R = rng(6), skin = vert('#FFDCE8', '#DB93BC'), deep = '#C97BA8', g = glow(80, 70, 78, '#D8E9FF', 0.8);
+    function wing(p, o) { return P(curve(p, true), '#DDF3FF', o); }
+    g += wing([[84, 60], [70, 34], [44, 8], [22, 6], [20, 26], [42, 50], [70, 66]], 0.55);
+    g += line('M35 82C24 84 17 77 22 71 27 66 32 73 26 77 19 81 12 76 13 70', deep, 2.6);
+    [[60, 96], [106, 97]].forEach(function (q) { g += P(limb([[q[0], q[1], 8.5], [q[0] - 1, q[1] + 14, 7], [q[0], q[1] + 26, 6.4]]), '#C983AD'); });
+    g += P(curve([[33, 78], [38, 56], [56, 42], [82, 38], [106, 43], [122, 55], [131, 70], [128, 86], [114, 99], [90, 108], [64, 106], [42, 95]], true), skin);
+    [[50, 98], [96, 101]].forEach(function (q) { g += P(limb([[q[0], q[1] - 4, 9.5], [q[0], q[1] + 12, 7.8], [q[0] + 1, q[1] + 25, 7]]), vert('#F4B9D2', '#D088B2')); });
+    g += P(curve([[44, 60], [60, 47], [84, 43], [104, 48], [84, 50], [62, 56]], true), '#FFF4F8', 0.7) + P(blob(76, 98, 28, 7, R, 10, 0.1), '#C77FAA', 0.35);
+    g += P(curve([[98, 46], [100, 30], [111, 24], [117, 34], [114, 48]], true), '#EDA6C6') + P(curve([[102, 45], [104, 34], [110, 30], [113, 37], [111, 46]], true), '#C97BA8', 0.6);
+    g += P(blob(134, 76, 8.4, 10.4, R, 10, 0.06), vert('#F9BDD3', '#D985AF')) + P(blob(132.6, 74, 1.5, 2.6, R, 7, 0.1) + blob(137.4, 75, 1.4, 2.5, R, 7, 0.1), '#A85C88');
+    g += line('M110 66q4 3.6 8 .4M109.5 66.5l-2 1.6M112.5 68l-.8 2.2', '#5B3558', 1.7) + line('M117 90q5 2.6 9-1.6', '#A85C88', 1.5) + P(blob(110, 80, 6, 3.8, R, 8, 0.1), '#FF9DBD', 0.55);
+    // l'aile de devant, avec ses nervures
+    g += wing([[82, 72], [72, 44], [50, 22], [30, 20], [24, 34], [40, 56], [62, 72]], 0.9) + wing([[80, 74], [58, 70], [38, 76], [36, 90], [52, 95], [72, 86]], 0.88) + line('M80 71C68 50 50 34 32 27M78 71C62 60 44 48 31 40M77 75C62 76 50 80 42 87', '#8DBEE6', 1);
+    // fente, pièce lumineuse, couronne
+    g += line('M76 41q9-2.4 18-.6', '#9C5583', 2.6) + glow(84, 22, 24, GOLD) + P(blob(84, 22, 10.5, 10.5, R, 12, 0.04), '#FFD97A') + P(blob(84, 22, 7.4, 7.4, R, 12, 0.04), '#F6C35C') + P(curve([[80, 27], [84, 15], [87, 16], [84, 28]], true), '#FFF3C9', 0.8);
+    g += grass(107, 46, 16, 8, 6, '#6FA58A', R) + flower(100, 46, 5, '#CFC0FF', R) + flower(108, 43, 5.6, '#FFFDF4', R) + flower(116, 47, 4.8, '#A8E4F2', R) + shroom(122, 53, 8, 4.4, CYAN, { dim: 1, noGrass: 1 });
+    return g;
+  }
   function piggyBank(size) {
-    var R = rng(6), wings = '<g stroke="none">' + glow(84, 70, 74, '#F6CFE2') + '<path d="M76 60C62 40 40 28 29 37 22 50 46 70 73 67z" fill="#EAF7FF" opacity=".95"/><path d="M75 65C57 62 40 70 43 80 53 87 70 77 77 69z" fill="#D3ECFA" opacity=".95"/><path d="M72 62C60 52 46 43 35 42M70 68C62 69 54 73 49 78" stroke="#9CC4E4" stroke-width="1"/></g>';
-    return dayPig(size).replace(/#EBC9D2/g, '#BFD9C6').replace(/<\/svg>$/, '<g stroke="none">' + wings + grass(82, 124, 100, 26, 13, '#7FB58C', R) + shroom(26, 123, 17, 9, '#B79AF0') + shroom(144, 123, 12, 7, '#F2A6C4') + '</g>' + firefly(20, 24, 1.8, 1) + firefly(146, 34, 1.8, 3) + '</svg>');
+    var R = rng(8), s = size || 150;
+    return '<svg class="piggy" viewBox="0 0 160 130" width="' + s + '" height="' + Math.round(s * 130 / 160) + '" fill="none" aria-hidden="true">' + P(blob(82, 123, 62, 7, R, 14, 0.12), tone(MOSS, 0.6)) + pig() + grass(82, 126, 112, 28, 12, tone(MOSS, 0.5), R) + shroom(24, 124, 20, 10, BLUE) + shroom(146, 124, 15, 8, VIOLET) + firefly(20, 24, 1.8, 1) + firefly(146, 34, 1.8, 3) + '</svg>';
   }
   function brandMark() { return '<svg viewBox="0 0 56 44" width="52" height="41" fill="none" aria-hidden="true">' + shroom(16, 41, 16, 9, '#E79ABF') + shroom(35, 42, 26, 15, '#8F84DC') + fern(47, 43, 0.5, '#5E9A80', rng(4)) + firefly(8, 10, 1.2, 1) + firefly(52, 8, 1.2, 3) + '</svg>'; }
   var GRASS = 'url("' + (function () { var R = rng(12), g = ''; for (var i = 0; i < 9; i++) g += vine(6 + i * 18.5, -4, 9 + R() * 13, '#7FB58C', 0.5, R); return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="170" height="24" viewBox="0 0 170 24">' + g + '</svg>').replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); })() + '")';
@@ -411,15 +485,15 @@
   doc.body.insertBefore(back, doc.body.firstChild);
   // mood(couleur) : le fond prend la couleur du village ouvert ; sans couleur, l'heure bleue.
   function mood(c) {
-    c = c || DUSK; if (back.dataset.c === c) return; back.dataset.c = c;
+    c = c || NIGHT; if (back.dataset.c === c) return; back.dataset.c = c;
     back.style.backgroundImage = 'url("' + cached('b' + c, function () { return still(960, 600, function () {
       var R = rng(17), g = woods(960, 600, c, R, { horizon: 0.6 });
       g += shroom(52, 500, 250, 74, c, { stem: 0.12 }) + shroom(134, 520, 140, 44, c, { stem: 0.12 }) + shroom(908, 500, 270, 78, c, { stem: 0.12 }) + shroom(824, 520, 150, 46, c, { stem: 0.12 });
-      return g + frame(960, 600, c, R) + corners(960, 600, c, R);
-    }).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); }) + '")';
+      return g + frame(960, 600, c, R) + vignette(960, 600, c, 0.5) + corners(960, 600, c, R);
+    }, 0.34).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'); }) + '")';
   }
   mood(null);
 
-  var over = { building: building, mapScene: mapScene, village: village, glade: glade, plant: plant, PLANTS: PLANTS, gardenPlant: gardenPlant, pot: pot, piggyBank: piggyBank, brandMark: brandMark, GRAIN: 'none', GRASS: GRASS, mood: mood };
+  var over = { building: building, mapScene: mapScene, village: village, glade: glade, hoard: hoard, plant: plant, PLANTS: PLANTS, gardenPlant: gardenPlant, pot: pot, piggyBank: piggyBank, brandMark: brandMark, GRAIN: 'none', GRASS: GRASS, mood: mood };
   Object.keys(over).forEach(function (k) { ART[k] = over[k]; });
 })(window);

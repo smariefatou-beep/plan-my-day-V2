@@ -468,7 +468,7 @@
     var pr = E.progress(C, state, settings, today);
     var subs = C.subjects.filter(function (s) { return !s.noSyllabus; });
     var h = '<h2 class="title">My piggy bank</h2><div class="subtitle">Each step you tick earns a few dollars: $5 for a small task, up to $10 for a big one. Goal: “Finance tycoon” ($7,300) ' + (C.goalText || 'by the December exams') + '.</div>';
-    h += '<div class="card bank">' + ART.piggyBank(160) + '<div><div class="amount">' + money(w.total) + '</div><div class="lvl">Level ' + (w.level + 1) + ' · ' + esc(w.levelName) + '</div>' +
+    h += '<div class="card bank">' + (S2 ? '<div class="hoard">' + ART.hoard() + '</div>' : ART.piggyBank(160)) + '<div><div class="amount">' + money(w.total) + '</div><div class="lvl">Level ' + (w.level + 1) + ' · ' + esc(w.levelName) + '</div>' +
       (w.next ? '<div class="coins-bar"><i style="width:' + w.toNext + '%"></i></div><div style="font-size:12.5px;color:var(--ink-2);"><b>' + money(w.next.at - w.total) + '</b> to become “' + esc(w.next.name) + '”</div>' : '<div style="margin-top:8px;">You unlocked everything ✿</div>') +
       '<div class="earn" style="margin-top:12px;"><div><span>Course steps ($5 up to 20 min, $7 up to 40 min, $10 beyond)</span><b>' + money(w.work) + '</b></div>' +
       '<div><span>Garden habits</span><b>' + money(w.routines) + '</b></div>' + (S2 ? '' : '<div><span>My revision plan</span><b>' + money(w.revision) + '</b></div>') + '<div><span>Your own tasks</span><b>' + money(w.extras) + '</b></div>' +
