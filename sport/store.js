@@ -20,7 +20,7 @@
   function plus(s, n) { var d = date(s); d.setDate(d.getDate() + n); return jour(d); }
   function lundi(s) { return plus(s, -((date(s).getDay() + 6) % 7)); }
   function valide(s) { return /^\d{4}-\d\d-\d\d$/.test(s) && jour(date(s)) === s; }
-  function format(s, o) { return date(s).toLocaleDateString('fr-FR', o || { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function format(s, o) { return date(s).toLocaleDateString('en-US', o || { weekday: 'long', day: 'numeric', month: 'long' }); }
 
   function seance(id) { return DATA.SEANCES.filter(function (s) { return s.id === id; })[0]; }
   function evenements() { try { var v = JSON.parse(localStorage.getItem('planner_events')); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
@@ -70,7 +70,7 @@
   // Même calcul que programme-sport.html ; 0 = séance vide.
   function duree(s) {
     var on = choisis(s); if (!on.length) return 0;
-    return Math.round((on.reduce(function (t, x) { return t + x.s * ((/par (jambe|bras|côté)/.test(x.r) ? 70 : 40) + x.b); }, 0) / 60 + 6) / 5) * 5;
+    return Math.round((on.reduce(function (t, x) { return t + x.s * ((/per (leg|arm|side)/.test(x.r) ? 70 : 40) + x.b); }, 0) / 60 + 6) / 5) * 5;
   }
 
   function modifier(cle, fn) {

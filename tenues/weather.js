@@ -5,7 +5,7 @@
   var KEY = 'dress_city', CACHE = 'dress_forecast', mem = null;
   function city() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
   function setCity(c) { localStorage.setItem(KEY, JSON.stringify(c)); mem = null; try { sessionStorage.removeItem(CACHE); } catch (e) {} }
-  function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('météo ' + r.status); return r.json(); }); }
+  function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('weather ' + r.status); return r.json(); }); }
   function search(q) {
     return get('https://geocoding-api.open-meteo.com/v1/search?count=5&language=fr&name=' + encodeURIComponent(q)).then(function (d) {
       return (d.results || []).map(function (r) {
@@ -15,9 +15,9 @@
     });
   }
   function describe(code) {
-    if (code >= 95) return 'Orage'; if (code >= 85 || (code >= 71 && code <= 77)) return 'Neige';
-    if (code >= 80) return 'Averses'; if (code >= 61) return 'Pluie'; if (code >= 51) return 'Bruine';
-    if (code >= 45) return 'Brouillard'; if (code === 3) return 'Couvert'; if (code === 2) return 'Nuageux'; return 'Soleil';
+    if (code >= 95) return 'Storm'; if (code >= 85 || (code >= 71 && code <= 77)) return 'Snow';
+    if (code >= 80) return 'Showers'; if (code >= 61) return 'Rain'; if (code >= 51) return 'Drizzle';
+    if (code >= 45) return 'Fog'; if (code === 3) return 'Overcast'; if (code === 2) return 'Cloudy'; return 'Sunny';
   }
   function parse(d) {
     var out = {}, x = d.daily;

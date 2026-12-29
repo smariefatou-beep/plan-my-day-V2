@@ -6,12 +6,12 @@
   var weather = null, werr = false, ready = false, offset = null, cityOpen = false, found = null, cityMsg = '';
   var view = null; // feuille ouverte : {kind:'day'|'swap'|'idea', date, slot, i}
   var sig = '', timer = 0;
-  var SLOT = { robe: 'Robe', haut: 'Haut', pull: 'Pull', bas: 'Bas', veste: 'Veste', chaussures: 'Chaussures', sac: 'Sac', accessoire: 'Accessoire', accessoire2: 'Accessoire' };
+  var SLOT = { robe: 'Dress', haut: 'Top', pull: 'Knit', bas: 'Bottom', veste: 'Jacket', chaussures: 'Shoes', sac: 'Bag', accessoire: 'Accessory', accessoire2: 'Accessory' };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function today() { return L.day(new Date()); }
   function mon() { if (offset === null) offset = new Date().getDay() === 0 ? 1 : 0; return L.plus(L.monday(today()), offset * 7); }
-  function dname(d, o) { var s = L.toDate(d).toLocaleDateString('fr-FR', o || { weekday: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function dname(d, o) { var s = L.toDate(d).toLocaleDateString('en-US', o || { weekday: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); }
   function w(d) { return weather && weather[d]; }
   function wtext(d) { var x = w(d); return x ? x.max + '° / ' + x.min + '°, ' + x.text.toLowerCase() : ''; }
   function ok(fit, items) { var f = E.resolve(fit, items), n = Object.keys(fit).length; return Object.keys(f).length === n && !Object.keys(f).some(function (s) { return f[s].out; }); }
@@ -26,25 +26,25 @@
     var items = S.all(), m = mon(), t = today(), wk = L.getWeek(m), city = W.city();
     var miss = E.missing(E.usable(items, 'quotidien', C.isComplete));
     var opts = wk ? wk.options.filter(function (o) { return ok(o, items); }) : [];
-    var h = '<div class="seg2">' + ['Cette semaine', 'Semaine prochaine'].map(function (x, i) { return '<button class="chip" data-w="offset" data-v="' + i + '" aria-pressed="' + (offset === i) + '">' + x + '</button>'; }).join('') + '</div>';
+    var h = '<div class="seg2">' + ['This week', 'Next week'].map(function (x, i) { return '<button class="chip" data-w="offset" data-v="' + i + '" aria-pressed="' + (offset === i) + '">' + x + '</button>'; }).join('') + '</div>';
 
     if (!city || cityOpen) h += cityForm(city);
-    else h += '<p class="where">Météo de ' + esc(city.name) + (werr ? ' indisponible pour l’instant' : '') + ' <button class="link" data-w="city">Changer</button></p>';
+    else h += '<p class="where">Weather in ' + esc(city.name) + (werr ? ' not available right now' : '') + ' <button class="link" data-w="city">Change</button></p>';
 
     h += '<ul class="days">';
     for (var i = 0; i < 7; i++) {
       var d = L.plus(m, i), day = L.getDay(d);
       if (d < t && !day.fit) continue;
       var f = day.fit && E.resolve(day.fit, items), warn = f && d >= t ? E.warnings(f, w(d)) : [];
-      h += '<li><button class="day' + (d === t ? ' now' : '') + '" data-w="day" data-v="' + d + '"><span class="when"><b>' + (d === t ? 'Aujourd’hui' : dname(d)) + '</b><small>' + esc([dname(d, { day: 'numeric', month: 'short' }), wtext(d)].filter(Boolean).join(', ')) + '</small></span>' +
-        (day.fit ? thumbs(day.fit, items, 'mini') : '<span class="pick">Choisir</span>') +
+      h += '<li><button class="day' + (d === t ? ' now' : '') + '" data-w="day" data-v="' + d + '"><span class="when"><b>' + (d === t ? 'Today' : dname(d)) + '</b><small>' + esc([dname(d, { day: 'numeric', month: 'short' }), wtext(d)].filter(Boolean).join(', ')) + '</small></span>' +
+        (day.fit ? thumbs(day.fit, items, 'mini') : '<span class="pick">Choose</span>') +
         (warn.length ? '<span class="warnline">' + esc(warn[0].text) + '</span>' : '') + '</button></li>';
     }
     h += '</ul>';
 
-    h += '<div class="ideas-h"><h2>Idées de la semaine</h2>' + (opts.length ? '<button class="btn ghost" data-w="again">En proposer d’autres</button>' : '') + '</div>';
-    if (miss.length) h += '<p class="none">Pour composer des tenues, il manque ' + miss.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' dans ton dressing, avec une fiche complète.</p>';
-    else if (!opts.length) h += '<p class="none">' + (ready ? 'Aucune idée pour l’instant. <button class="link" data-w="again">Proposer des tenues</button>' : 'Préparation des tenues…') + '</p>';
+    h += '<div class="ideas-h"><h2>Ideas for the week</h2>' + (opts.length ? '<button class="btn ghost" data-w="again">Show me others</button>' : '') + '</div>';
+    if (miss.length) h += '<p class="none">To make outfits, your wardrobe still needs ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') + ', with complete details.</p>';
+    else if (!opts.length) h += '<p class="none">' + (ready ? 'No idea for now. <button class="link" data-w="again">Suggest outfits</button>' : 'Preparing outfits…') + '</p>';
     else h += '<div class="ideas">' + opts.map(function (o, n) { return idea(o, items, 'idea', wk.options.indexOf(o), null); }).join('') + '</div>';
     el.innerHTML = h; sig = signature(); window.DressUI.loadPhotos(el); B.load(el);
   }
@@ -53,7 +53,7 @@
     return '<button class="idea" data-w="' + act + '" data-v="' + n + '" aria-label="' + esc(label(o, items)) + '">' + thumbs(o, items, 'big') + (y ? '<small>' + esc(y.charAt(0).toUpperCase() + y.slice(1)) + '</small>' : '') + '</button>';
   }
   function cityForm(c) {
-    return '<form class="city" id="cityform"><label for="cityq">' + (c ? 'Changer de ville' : 'Dans quelle ville t’habilles-tu ?') + '</label><div><input class="text" id="cityq" autocomplete="off" placeholder="Nom de la ville"><button class="btn">Chercher</button></div>' +
+    return '<form class="city" id="cityform"><label for="cityq">' + (c ? 'Change city' : 'Which city do you dress for?') + '</label><div><input class="text" id="cityq" autocomplete="off" placeholder="City name"><button class="btn">Search</button></div>' +
       (found ? '<div class="opts">' + found.map(function (r, i) { return '<button type="button" class="chip" data-w="cityok" data-v="' + i + '">' + esc(r.name) + ' <small>' + esc(r.area) + '</small></button>'; }).join('') + '</div>' : '') +
       (cityMsg ? '<p class="hint">' + esc(cityMsg) + '</p>' : '') + '</form>';
   }
@@ -85,7 +85,7 @@
 
   // ------------------------------------------------------------ Feuille
   function head(title, back) {
-    return '<div class="sheet-top"><span>' + (back ? '<button class="link" data-w="back">Retour</button> ' : '') + esc(title) + '</span><button data-w="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    return '<div class="sheet-top"><span>' + (back ? '<button class="link" data-w="back">Back</button> ' : '') + esc(title) + '</span><button data-w="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }
   function choices(d, day, items) {
     var occ = day.occ || 'quotidien', wk = L.getWeek(mon()), list = occ === 'quotidien' && wk ? wk.options : [];
@@ -97,34 +97,34 @@
     var body = el.querySelector('.sheet-body'), y = body && el.dataset.k === JSON.stringify(view) ? body.scrollTop : 0;
     if (view.kind === 'idea') {
       var o = (L.getWeek(mon()) || { options: [] }).options[view.i]; if (!o) return close();
-      h = head('Pour quel jour ?') + '<div class="sheet-body"><div class="col">' + thumbs(o, items, 'big wide') + '<p class="hint">' + esc(label(o, items)) + '</p><div class="opts">';
-      for (var i = 0; i < 7; i++) { var x = L.plus(mon(), i); if (x >= today()) h += '<button class="chip" data-w="assign" data-v="' + x + '">' + dname(x) + ' <small>' + esc(L.getDay(x).fit ? 'remplacer' : wtext(x)) + '</small></button>'; }
+      h = head('For which day?') + '<div class="sheet-body"><div class="col">' + thumbs(o, items, 'big wide') + '<p class="hint">' + esc(label(o, items)) + '</p><div class="opts">';
+      for (var i = 0; i < 7; i++) { var x = L.plus(mon(), i); if (x >= today()) h += '<button class="chip" data-w="assign" data-v="' + x + '">' + dname(x) + ' <small>' + esc(L.getDay(x).fit ? 'replace' : wtext(x)) + '</small></button>'; }
       h += '</div></div></div>';
     } else {
       var d = view.date, day = L.getDay(d), title = dname(d, { weekday: 'long', day: 'numeric', month: 'long' });
       if (view.kind === 'swap') {
         var alt = E.alternatives(day.fit || {}, view.slot, items, w(d), ST, C.isComplete);
-        h = head(SLOT[view.slot], true) + '<div class="sheet-body"><div class="col">' + (wtext(d) ? '<p class="hint">' + esc(title + ' : ' + wtext(d)) + '</p>' : '') +
-          (alt.length ? '<div class="grid">' + alt.map(function (it) { return '<button class="item" data-w="take" data-v="' + it.id + '"><span class="ph" data-photo="' + esc(it.photo || '') + '"' + (it.whole ? ' data-whole="1"' : '') + '></span><b>' + esc(C.title(it)) + '</b><span class="sub">' + (C.cat(it.cat).wet && w(d) && w(d).rain ? (it.rain ? 'Va sous la pluie' : 'Craint la pluie') : '') + '</span></button>'; }).join('') + '</div>' : '<p class="none">Tu n’as pas d’autre pièce de ce type dans ton dressing.</p>') + '</div></div>';
+        h = head(SLOT[view.slot], true) + '<div class="sheet-body"><div class="col">' + (wtext(d) ? '<p class="hint">' + esc(title + ': ' + wtext(d)) + '</p>' : '') +
+          (alt.length ? '<div class="grid">' + alt.map(function (it) { return '<button class="item" data-w="take" data-v="' + it.id + '"><span class="ph" data-photo="' + esc(it.photo || '') + '"' + (it.whole ? ' data-whole="1"' : '') + '></span><b>' + esc(C.title(it)) + '</b><span class="sub">' + (C.cat(it.cat).wet && w(d) && w(d).rain ? (it.rain ? 'Fine in the rain' : 'Not for rain') : '') + '</span></button>'; }).join('') + '</div>' : '<p class="none">You have no other piece of this kind.</p>') + '</div></div>';
       } else if (day.fit && !view.other) {
         var f = E.resolve(day.fit, items), warn = E.warnings(f, w(d));
         h = head(title) + '<div class="sheet-body"><div class="col">' + (wtext(d) ? '<p class="hint">' + esc(wtext(d)) + '</p>' : '') +
-          warn.map(function (x) { return '<div class="notice warn">' + esc(x.text) + (x.slot === 'veste' || f[x.slot] || !f.robe ? ' <button class="link" data-w="swap" data-v="' + x.slot + '">' + (f[x.slot] ? 'Changer' : 'Ajouter') + '</button>' : '') + '</div>'; }).join('') + thumbs(day.fit, items, 'big wide') + '<ul class="rows">';
+          warn.map(function (x) { return '<div class="notice warn">' + esc(x.text) + (x.slot === 'veste' || f[x.slot] || !f.robe ? ' <button class="link" data-w="swap" data-v="' + x.slot + '">' + (f[x.slot] ? 'Change' : 'Add') + '</button>' : '') + '</div>'; }).join('') + thumbs(day.fit, items, 'big wide') + '<ul class="rows">';
         E.SLOTS.forEach(function (s) {
-          if (f[s]) h += '<li><span class="ph" data-photo="' + esc(f[s].photo || '') + '"' + (f[s].whole ? ' data-whole="1"' : '') + '></span><span class="t"><small>' + SLOT[s] + '</small><b>' + esc(C.title(f[s])) + '</b></span><button class="btn ghost" data-w="swap" data-v="' + s + '">Changer</button>' +
-            (['pull', 'veste', 'sac', 'accessoire', 'accessoire2'].indexOf(s) !== -1 && !(s === 'pull' && !f.haut && !f.robe) ? '<button class="x" data-w="drop" data-v="' + s + '" aria-label="Retirer : ' + SLOT[s] + '"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '') + '</li>';
+          if (f[s]) h += '<li><span class="ph" data-photo="' + esc(f[s].photo || '') + '"' + (f[s].whole ? ' data-whole="1"' : '') + '></span><span class="t"><small>' + SLOT[s] + '</small><b>' + esc(C.title(f[s])) + '</b></span><button class="btn ghost" data-w="swap" data-v="' + s + '">Change</button>' +
+            (['pull', 'veste', 'sac', 'accessoire', 'accessoire2'].indexOf(s) !== -1 && !(s === 'pull' && !f.haut && !f.robe) ? '<button class="x" data-w="drop" data-v="' + s + '" aria-label="Remove: ' + SLOT[s] + '"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '') + '</li>';
         });
         h += '</ul>';
         // Une pièce supprimée du dressing laisse son emplacement vide : on le propose aussi.
         var free = (f.robe ? ['pull'] : ['haut', 'pull', 'bas']).concat(['veste', 'chaussures', 'sac', f.accessoire ? 'accessoire2' : 'accessoire']).filter(function (s) { return !f[s] && items.some(function (i) { return i.cat === s.replace('2', '') && i.id !== day.fit.accessoire && C.isComplete(i) && !i.out; }); });
-        if (free.length) h += '<p class="lab">Ajouter</p><div class="opts">' + free.map(function (s) { return '<button class="chip" data-w="swap" data-v="' + s + '">' + SLOT[s] + '</button>'; }).join('') + '</div>';
-        h += '</div></div><div class="sheet-foot two"><button class="btn ghost" data-w="other">Autre tenue</button><button class="btn" data-w="close">Terminé</button></div>';
+        if (free.length) h += '<p class="lab">Add</p><div class="opts">' + free.map(function (s) { return '<button class="chip" data-w="swap" data-v="' + s + '">' + SLOT[s] + '</button>'; }).join('') + '</div>';
+        h += '</div></div><div class="sheet-foot two"><button class="btn ghost" data-w="other">Another outfit</button><button class="btn" data-w="close">Done</button></div>';
       } else {
         var list = choices(d, day, items); view.list = list;
         h = head(title) + '<div class="sheet-body"><div class="col">' + (wtext(d) ? '<p class="hint">' + esc(wtext(d)) + '</p>' : '') + '<p class="lab">Occasion</p><div class="opts">' +
-          C.STYLES.filter(function (s) { return s[0] !== 'cours'; }).map(function (s) { return '<button class="chip" data-w="occ" data-v="' + s[0] + '" aria-pressed="' + ((day.occ || 'quotidien') === s[0]) + '">' + (s[0] === 'quotidien' ? 'Tous les jours, cours' : s[1]) + '</button>'; }).join('') + '</div>' +
-          (list.length ? '<p class="lab">Les mieux adaptées d’abord</p><div class="ideas">' + list.map(function (o, n) { return idea(o, items, 'choose', n, d); }).join('') + '</div>' : '<p class="none">Aucune tenue complète pour cette occasion. Vérifie les occasions cochées sur tes fiches.</p>') +
-          (day.fit ? '<button class="btn danger" data-w="clear">Retirer la tenue de ce jour</button>' : '') + '</div></div>';
+          C.STYLES.filter(function (s) { return s[0] !== 'cours'; }).map(function (s) { return '<button class="chip" data-w="occ" data-v="' + s[0] + '" aria-pressed="' + ((day.occ || 'quotidien') === s[0]) + '">' + (s[0] === 'quotidien' ? 'Everyday and class' : s[1]) + '</button>'; }).join('') + '</div>' +
+          (list.length ? '<p class="lab">Best matches first</p><div class="ideas">' + list.map(function (o, n) { return idea(o, items, 'choose', n, d); }).join('') + '</div>' : '<p class="none">No complete outfit for this occasion. Check the occasions on your pieces.</p>') +
+          (day.fit ? '<button class="btn danger" data-w="clear">Remove the outfit of this day</button>' : '') + '</div></div>';
       }
     }
     el.innerHTML = h; el.hidden = false; document.body.classList.add('locked');
@@ -160,7 +160,7 @@
   document.addEventListener('submit', function (e) {
     if (e.target.id !== 'cityform') return; e.preventDefault();
     var q = $('cityq').value.trim(); if (!q) return;
-    W.search(q).then(function (r) { found = r; cityMsg = r.length ? '' : 'Ville introuvable. Vérifie l’orthographe.'; }, function () { found = null; cityMsg = 'La recherche n’a pas abouti. Réessaie dans un instant.'; })
+    W.search(q).then(function (r) { found = r; cityMsg = r.length ? '' : 'City not found. Check the spelling.'; }, function () { found = null; cityMsg = 'The search did not work. Try again in a moment.'; })
       .then(function () { render(); $('cityq').value = q; });
   });
   document.addEventListener('keydown', function (e) {

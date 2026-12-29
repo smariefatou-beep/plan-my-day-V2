@@ -4,32 +4,32 @@
   'use strict';
   // warm : chaleur proposée par défaut (1 léger, 2 moyen, 3 chaud) ; rain : supporte la pluie.
   var CATS = [
-    { id: 'haut', label: 'Hauts', one: 'Haut', warm: 1, subs: [
-      ['tshirt', 'T-shirt', 1], ['debardeur', 'Débardeur', 1], ['chemise', 'Chemise', 2], ['blouse', 'Blouse', 1], ['top_ml', 'Top manches longues', 2], ['body', 'Body', 1]] },
-    { id: 'pull', label: 'Pulls', one: 'Pull', warm: 3, subs: [
-      ['pull', 'Pull', 3], ['gilet', 'Gilet', 2], ['sweat', 'Sweat', 2], ['col_roule', 'Col roulé', 3]] },
-    { id: 'bas', label: 'Bas', one: 'Bas', warm: 2, subs: [
-      ['jean', 'Jean', 2], ['pantalon', 'Pantalon', 2], ['jupe', 'Jupe', 1], ['short', 'Short', 1], ['legging', 'Legging', 2], ['jogging', 'Jogging', 2]] },
-    { id: 'robe', label: 'Robes', one: 'Robe ou combi', warm: 1, subs: [
-      ['robe_courte', 'Robe courte', 1], ['robe_longue', 'Robe longue', 2], ['robe_pull', 'Robe pull', 3], ['combi', 'Combinaison', 2]] },
-    { id: 'veste', label: 'Vestes', one: 'Veste ou manteau', warm: 2, wet: true, subs: [
-      ['blazer', 'Blazer', 2], ['veste_jean', 'Veste en jean', 2], ['cuir', 'Veste en cuir', 2], ['trench', 'Trench', 2, 1], ['manteau', 'Manteau', 3], ['doudoune', 'Doudoune', 3], ['impermeable', 'Imperméable', 2, 1]] },
-    { id: 'chaussures', label: 'Chaussures', one: 'Chaussures', warm: 2, wet: true, subs: [
-      ['baskets', 'Baskets', 2], ['bottines', 'Bottines', 3, 1], ['bottes', 'Bottes', 3, 1], ['mocassins', 'Mocassins', 2], ['ballerines', 'Ballerines', 1], ['talons', 'Talons', 1], ['sandales', 'Sandales', 1]] },
-    { id: 'sac', label: 'Sacs', one: 'Sac', noWarm: true, subs: [
-      ['a_main', 'À main', 0], ['bandouliere', 'Bandoulière', 0], ['tote', 'Tote bag', 0], ['a_dos', 'À dos', 0], ['pochette', 'Pochette', 0]] },
-    { id: 'accessoire', label: 'Accessoires', one: 'Accessoire', noWarm: true, subs: [
-      ['echarpe', 'Écharpe', 0], ['bonnet', 'Bonnet', 0], ['casquette', 'Casquette', 0], ['ceinture', 'Ceinture', 0], ['bijou', 'Bijou', 0], ['foulard', 'Foulard', 0], ['collants', 'Collants', 0], ['lunettes', 'Lunettes', 0], ['montre', 'Montre', 0]] }
+    { id: 'haut', label: 'Tops', one: 'Top', warm: 1, subs: [
+      ['tshirt', 'T-shirt', 1], ['debardeur', 'Tank top', 1], ['chemise', 'Shirt', 2], ['blouse', 'Blouse', 1], ['top_ml', 'Long-sleeve top', 2], ['body', 'Bodysuit', 1]] },
+    { id: 'pull', label: 'Knits', one: 'Knit', warm: 3, subs: [
+      ['pull', 'Jumper', 3], ['gilet', 'Cardigan', 2], ['sweat', 'Sweatshirt', 2], ['col_roule', 'Turtleneck', 3]] },
+    { id: 'bas', label: 'Bottoms', one: 'Bottom', warm: 2, subs: [
+      ['jean', 'Jeans', 2], ['pantalon', 'Trousers', 2], ['jupe', 'Skirt', 1], ['short', 'Shorts', 1], ['legging', 'Leggings', 2], ['jogging', 'Joggers', 2]] },
+    { id: 'robe', label: 'Dresses', one: 'Dress or jumpsuit', warm: 1, subs: [
+      ['robe_courte', 'Short dress', 1], ['robe_longue', 'Long dress', 2], ['robe_pull', 'Knit dress', 3], ['combi', 'Jumpsuit', 2]] },
+    { id: 'veste', label: 'Jackets', one: 'Jacket or coat', warm: 2, wet: true, subs: [
+      ['blazer', 'Blazer', 2], ['veste_jean', 'Denim jacket', 2], ['cuir', 'Leather jacket', 2], ['trench', 'Trench coat', 2, 1], ['manteau', 'Coat', 3], ['doudoune', 'Puffer jacket', 3], ['impermeable', 'Raincoat', 2, 1]] },
+    { id: 'chaussures', label: 'Shoes', one: 'Shoes', warm: 2, wet: true, subs: [
+      ['baskets', 'Trainers', 2], ['bottines', 'Ankle boots', 3, 1], ['bottes', 'Boots', 3, 1], ['mocassins', 'Loafers', 2], ['ballerines', 'Ballet flats', 1], ['talons', 'Heels', 1], ['sandales', 'Sandals', 1]] },
+    { id: 'sac', label: 'Bags', one: 'Bag', noWarm: true, subs: [
+      ['a_main', 'Handbag', 0], ['bandouliere', 'Crossbody bag', 0], ['tote', 'Tote bag', 0], ['a_dos', 'Backpack', 0], ['pochette', 'Clutch', 0]] },
+    { id: 'accessoire', label: 'Accessories', one: 'Accessory', noWarm: true, subs: [
+      ['echarpe', 'Scarf', 0], ['bonnet', 'Beanie', 0], ['casquette', 'Cap', 0], ['ceinture', 'Belt', 0], ['bijou', 'Jewellery', 0], ['foulard', 'Silk scarf', 0], ['collants', 'Tights', 0], ['lunettes', 'Glasses', 0], ['montre', 'Watch', 0]] }
   ];
   var COLORS = [
-    ['noir', 'Noir', '#1C1C1E'], ['gris', 'Gris', '#8E9096'], ['blanc', 'Blanc', '#FAFAFA'], ['creme', 'Crème', '#EFE6D2'],
-    ['beige', 'Beige', '#CDB38E'], ['camel', 'Camel', '#B07D45'], ['marron', 'Marron', '#5E3F2C'], ['bordeaux', 'Bordeaux', '#6B1F30'],
-    ['rouge', 'Rouge', '#C62F35'], ['orange', 'Orange', '#E1772F'], ['jaune', 'Jaune', '#EAC54B'], ['kaki', 'Kaki', '#6D6E48'],
-    ['vert', 'Vert', '#3F8A5B'], ['bleu_clair', 'Bleu clair', '#9DBFDD'], ['bleu', 'Bleu', '#3A66A8'], ['marine', 'Marine', '#1F2A4A'],
-    ['violet', 'Violet', '#7E5AA0'], ['rose', 'Rose', '#EBA9BE'], ['fuchsia', 'Fuchsia', '#CF3C7F'], ['argent', 'Argenté', '#C9CDD2'], ['dore', 'Doré', '#C9A24A']
+    ['noir', 'Black', '#1C1C1E'], ['gris', 'Grey', '#8E9096'], ['blanc', 'White', '#FAFAFA'], ['creme', 'Cream', '#EFE6D2'],
+    ['beige', 'Beige', '#CDB38E'], ['camel', 'Camel', '#B07D45'], ['marron', 'Brown', '#5E3F2C'], ['bordeaux', 'Burgundy', '#6B1F30'],
+    ['rouge', 'Red', '#C62F35'], ['orange', 'Orange', '#E1772F'], ['jaune', 'Yellow', '#EAC54B'], ['kaki', 'Khaki', '#6D6E48'],
+    ['vert', 'Green', '#3F8A5B'], ['bleu_clair', 'Light blue', '#9DBFDD'], ['bleu', 'Blue', '#3A66A8'], ['marine', 'Navy', '#1F2A4A'],
+    ['violet', 'Purple', '#7E5AA0'], ['rose', 'Pink', '#EBA9BE'], ['fuchsia', 'Fuchsia', '#CF3C7F'], ['argent', 'Silver', '#C9CDD2'], ['dore', 'Gold', '#C9A24A']
   ].map(function (c) { return { id: c[0], label: c[1], hex: c[2] }; });
-  var WARM = [[1, 'Léger'], [2, 'Moyen'], [3, 'Chaud']];
-  var STYLES = [['quotidien', 'Tous les jours'], ['cours', 'Cours'], ['pro', 'Pro'], ['chic', 'Chic'], ['soiree', 'Soirée'], ['sport', 'Sport'], ['maison', 'Maison']];
+  var WARM = [[1, 'Light'], [2, 'Medium'], [3, 'Warm']];
+  var STYLES = [['quotidien', 'Everyday'], ['cours', 'Class'], ['pro', 'Work'], ['chic', 'Smart'], ['soiree', 'Night out'], ['sport', 'Sport'], ['maison', 'Home']];
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function cat(id) { return find(CATS, id); }
@@ -44,7 +44,7 @@
   }
   function title(it) {
     if (it.name) return it.name;
-    var c = cat(it.cat); if (!c) return 'Sans fiche';
+    var c = cat(it.cat); if (!c) return 'No details yet';
     var s = sub(it.cat, it.sub), col = find(COLORS, (it.colors || [])[0]);
     return (s ? s.label : c.one) + (col ? ' · ' + col.label.toLowerCase() : '');
   }

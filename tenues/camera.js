@@ -13,9 +13,9 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fallback();
     last = document.activeElement; n = 0;
     navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } }).then(function (s) {
-      stream = s; el = document.createElement('div'); el.className = 'cam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Appareil photo');
-      el.innerHTML = '<video playsinline muted autoplay></video><p class="cam-tip" role="status">Une pièce à la fois, entière dans l’image</p>' +
-        '<div class="cam-bar"><span class="cam-n"></span><button class="cam-shot" aria-label="Prendre la photo"></button><button class="cam-end">Terminé</button></div>';
+      stream = s; el = document.createElement('div'); el.className = 'cam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Camera');
+      el.innerHTML = '<video playsinline muted autoplay></video><p class="cam-tip" role="status">One piece at a time, whole in the picture</p>' +
+        '<div class="cam-bar"><span class="cam-n"></span><button class="cam-shot" aria-label="Take the photo"></button><button class="cam-end">Done</button></div>';
       document.body.appendChild(el); document.body.classList.add('locked');
       var v = el.querySelector('video'), shot = el.querySelector('.cam-shot'); v.srcObject = s; v.play().catch(function () {});
       el.querySelector('.cam-end').onclick = close;
@@ -24,7 +24,7 @@
         var c = document.createElement('canvas'), k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
         c.width = v.videoWidth * k; c.height = v.videoHeight * k; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
         v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash');
-        c.toBlob(function (b) { if (!b || !el) return; n++; el.querySelector('.cam-n').innerHTML = '<img alt="">' + n; el.querySelector('.cam-n img').src = c.toDataURL('image/jpeg', 0.4); el.querySelector('.cam-tip').textContent = 'Photo ajoutée. Passe à la suivante.'; onShot(b); }, 'image/jpeg', 0.92);
+        c.toBlob(function (b) { if (!b || !el) return; n++; el.querySelector('.cam-n').innerHTML = '<img alt="">' + n; el.querySelector('.cam-n img').src = c.toDataURL('image/jpeg', 0.4); el.querySelector('.cam-tip').textContent = 'Photo added. On to the next one.'; onShot(b); }, 'image/jpeg', 0.92);
       };
       document.addEventListener('keydown', key); shot.focus();
     }, fallback);

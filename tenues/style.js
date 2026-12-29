@@ -13,13 +13,13 @@
     pairs: [['kaki', 'bleu'], ['bordeaux', 'vert'], ['bordeaux', 'bleu_clair'], ['bordeaux', 'rose'], ['jaune', 'bordeaux'], ['rouge', 'bleu_clair'], ['rouge', 'bleu'], ['vert', 'fuchsia'], ['rose', 'violet']],
     // Une règle s'applique quand chaque groupe trouve une pièce de la tenue (id de type ou de sous-type).
     combos: [
-      { all: [['pull', 'col_roule', 'gilet'], ['chemise'], ['pantalon', 'jean']], w: 9, why: 'chemise sous le pull' },
-      { all: [['tshirt', 'debardeur', 'body', 'top_ml'], ['jean', 'pantalon']], w: 5, why: 'haut près du corps, bas ample' },
-      { all: [['foulard', 'ceinture'], ['jean', 'pantalon', 'jupe', 'short']], w: 6, why: 'taille marquée' },
-      { all: [['jupe', 'short', 'robe_courte', 'robe_pull'], ['bottes']], w: 7, why: 'court avec des bottes hautes' },
-      { all: [['blazer', 'manteau', 'trench'], ['jean', 'pantalon']], w: 4, why: 'manteau ou blazer structuré' },
+      { all: [['pull', 'col_roule', 'gilet'], ['chemise'], ['pantalon', 'jean']], w: 9, why: 'shirt under the knit' },
+      { all: [['tshirt', 'debardeur', 'body', 'top_ml'], ['jean', 'pantalon']], w: 5, why: 'fitted top, loose bottom' },
+      { all: [['foulard', 'ceinture'], ['jean', 'pantalon', 'jupe', 'short']], w: 6, why: 'defined waist' },
+      { all: [['jupe', 'short', 'robe_courte', 'robe_pull'], ['bottes']], w: 7, why: 'short with high boots' },
+      { all: [['blazer', 'manteau', 'trench'], ['jean', 'pantalon']], w: 4, why: 'structured coat or blazer' },
       { all: [['jean'], ['talons', 'baskets', 'bottines']], w: 3, why: '' },
-      { all: [['robe_longue', 'combi'], ['talons', 'sandales']], w: 5, why: 'longue silhouette' }
+      { all: [['robe_longue', 'combi'], ['talons', 'sandales']], w: 5, why: 'long silhouette' }
     ],
     avoid: [
       { all: [['jogging', 'legging'], ['talons', 'ballerines', 'mocassins', 'blazer']], w: 10 },

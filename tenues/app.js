@@ -13,11 +13,11 @@
   function render() {
     var items = S.all(), todo = items.filter(function (i) { return !C.isComplete(i); }).length;
     sig = JSON.stringify(items);
-    $('count').textContent = items.length ? plural(items.length, 'pièce') + (todo ? ', ' + todo + ' à compléter' : '') : '';
+    $('count').textContent = items.length ? plural(items.length, 'piece') + (todo ? ', ' + todo + ' to complete' : '') : '';
     renderNotice();
 
-    var tabs = [['all', 'Tout', items.length]];
-    if (todo) tabs.push(['todo', 'À compléter', todo]);
+    var tabs = [['all', 'All', items.length]];
+    if (todo) tabs.push(['todo', 'To complete', todo]);
     C.CATS.forEach(function (c) {
       var n = items.filter(function (i) { return i.cat === c.id; }).length;
       if (n) tabs.push([c.id, c.label, n]);
@@ -29,14 +29,14 @@
     }).join('');
 
     if (!items.length) {
-      $('grid').innerHTML = '<div class="empty"><h2>Ajoute tes premiers vêtements</h2><p>Une photo par pièce, plusieurs d’un coup si tu veux. Le type, la couleur et le fond sont gérés pour toi.</p><button class="btn" data-act="camera">Prendre en photo</button> <button class="btn ghost" data-act="pick">Choisir des photos</button></div>';
+      $('grid').innerHTML = '<div class="empty"><h2>Add your first clothes</h2><p>One photo per piece, several at once if you like. The type, the colour and the background are done for you.</p><button class="btn" data-act="camera">Take a photo</button> <button class="btn ghost" data-act="pick">Choose photos</button></div>';
       return;
     }
     var list = items.filter(function (i) { return filter === 'all' || (filter === 'todo' ? !C.isComplete(i) : i.cat === filter); });
     $('grid').innerHTML = '<div class="grid">' + list.map(function (i) {
       var warm = C.WARM.filter(function (w) { return w[0] === i.warm; })[0];
-      var sub = !C.isComplete(i) ? '<span class="todo">' + (progress && !i.tried && !i.cat ? 'En cours' : 'À compléter') + '</span>'
-        : '<span class="sub">' + (i.out ? 'Pas dispo' : [warm && warm[1], i.rain && 'pluie'].filter(Boolean).join(', ')) + '</span>';
+      var sub = !C.isComplete(i) ? '<span class="todo">' + (progress && !i.tried && !i.cat ? 'In progress' : 'To complete') + '</span>'
+        : '<span class="sub">' + (i.out ? 'Not available' : [warm && warm[1], i.rain && 'rain'].filter(Boolean).join(', ')) + '</span>';
       return '<button class="item' + (i.out ? ' out' : '') + '" data-act="open" data-v="' + i.id + '">' + photoBox(i) + '<b>' + esc(C.title(i)) + '</b>' + sub + '</button>';
     }).join('') + '</div>';
     loadPhotos($('grid'));
@@ -47,8 +47,8 @@
     var boxes = [].slice.call(root.querySelectorAll('[data-photo]')), n = 0;
     function next() {
       var b = boxes[n++]; if (!b) return;
-      if (!b.dataset.photo) { b.textContent = 'Pas de photo'; return next(); }
-      P.url(b.dataset.photo, b.dataset.whole).then(function (u) { b.classList.toggle('cut', P.isCut(b.dataset.photo) && !b.dataset.whole); b.innerHTML = '<img alt="" src="' + u + '">'; }, function () { b.textContent = 'Photo pas encore disponible ici'; }).then(next);
+      if (!b.dataset.photo) { b.textContent = 'No photo'; return next(); }
+      P.url(b.dataset.photo, b.dataset.whole).then(function (u) { b.classList.toggle('cut', P.isCut(b.dataset.photo) && !b.dataset.whole); b.innerHTML = '<img alt="" src="' + u + '">'; }, function () { b.textContent = 'Photo not here yet'; }).then(next);
     }
     for (var k = 0; k < 4; k++) next();
   }
@@ -56,13 +56,13 @@
   function renderNotice() {
     var h = message ? '<div class="notice">' + esc(message) + '</div>' : '', st = P.state;
     if (st.pending && st.error) {
-      h += '<div class="notice warn">' + (st.pending > 1 ? st.pending + ' photos sont gardées' : '1 photo est gardée') + ' sur cet appareil seulement. ' +
-        (/bucket/i.test(st.error) ? 'L’espace photo en ligne n’est pas encore créé dans Supabase.' : st.error === 'hors ligne' ? 'L’envoi reprendra dès que tu seras connectée.' : 'L’envoi va être retenté (' + esc(st.error) + ').') + '</div>';
+      h += '<div class="notice warn">' + (st.pending > 1 ? st.pending + ' photos are kept' : '1 photo is kept') + ' on this device only. ' +
+        (/bucket/i.test(st.error) ? 'The online photo space does not exist yet in Supabase.' : st.error === 'hors ligne' ? 'They will be sent as soon as you are online.' : 'Sending will be tried again (' + esc(st.error) + ').') + '</div>';
     }
-    if (progress) h += '<div class="notice busy">' + (progress.pct ? 'Téléchargement de l’outil (une seule fois) : ' + progress.pct + ' %' : (progress.step.id === 'cut' ? 'J’efface le fond' : 'Je reconnais les pièces') + (progress.left > 1 ? ', encore ' + progress.left + ' photos' : '')) + '</div>';
-    if (stuck) h += '<div class="notice warn">L’analyse des photos s’est arrêtée (' + esc(stuck) + '). Elles sont bien enregistrées. <button class="link" data-act="retry">Réessayer</button></div>';
+    if (progress) h += '<div class="notice busy">' + (progress.pct ? 'Downloading the tool (only once): ' + progress.pct + ' %' : (progress.step.id === 'cut' ? 'Removing the background' : 'Recognising the pieces') + (progress.left > 1 ? ', ' + progress.left + ' photos left' : '')) + '</div>';
+    if (stuck) h += '<div class="notice warn">The photo analysis stopped (' + esc(stuck) + '). Your photos are saved. <button class="link" data-act="retry">Try again</button></div>';
     var ck = progress ? 0 : toCheck().length;
-    if (ck) h += '<div class="notice row"><span>' + (ck > 1 ? ck + ' pièces rangées' : '1 pièce rangée') + '</span><button class="btn" data-act="review">Vérifier</button></div>';
+    if (ck) h += '<div class="notice row"><span>' + (ck > 1 ? ck + ' pieces sorted' : '1 piece sorted') + '</span><button class="btn" data-act="review">Check</button></div>';
     $('notice').innerHTML = h;
   }
 
@@ -71,7 +71,7 @@
   // L'état est sur la fiche (cut, tried) : si la page se ferme, le travail reprend à la prochaine ouverture,
   // sur cet appareil ou un autre. « sb- » : clé non synchronisée, le blocage ne concerne que cet appareil.
   var STEPS = [
-    { id: 'cut', text: 'Fond effacé', todo: function (i) { return !i.cut && !P.isCut(i.photo); }, run: function (i) {
+    { id: 'cut', text: 'Background removed', todo: function (i) { return !i.cut && !P.isCut(i.photo); }, run: function (i) {
       return P.cut(i.photo).then(function (r) {
         var now = S.get(i.id);
         if (!now || now.photo !== i.photo) return r.id && P.remove(r.id); // changée ou supprimée entre-temps
@@ -82,7 +82,7 @@
         if (r.id) return P.remove(i.photo);
       });
     } },
-    { id: 'tag', text: 'Pièces reconnues', todo: function (i) { return !i.tried && !i.cat; }, run: function (i) {
+    { id: 'tag', text: 'Pieces recognised', todo: function (i) { return !i.tried && !i.cat; }, run: function (i) {
       return P.tag(i.photo).then(function (t) {
         var now = S.get(i.id); if (!now) return;
         var up = { tried: true, check: true };
@@ -98,7 +98,7 @@
     if (force) { skip = {}; stuck = ''; STEPS.forEach(function (s) { tries(s.id, 0); }); }
     if (stuck) return;
     var s = STEPS.filter(function (x) { return left(x).length && tries(x.id) < 3; })[0];
-    if (!s) { var b = STEPS.filter(function (x) { return left(x).length; })[0]; progress = ''; if (b) stuck = 'cet appareil n’y arrive pas'; else window.DressVision.rest(); renderNotice(); return; }
+    if (!s) { var b = STEPS.filter(function (x) { return left(x).length; })[0]; progress = ''; if (b) stuck = 'this device cannot do it'; else window.DressVision.rest(); renderNotice(); return; }
     // Compté avant, remis à zéro après : si l'analyse fait planter la page, on n'insiste pas sans fin.
     working = true; tries(s.id, tries(s.id) + 1);
     var i = left(s)[0], total = left(s).length;
@@ -118,7 +118,7 @@
     files.reduce(function (p, f) {
       return p.then(function () { return P.add(f); }).then(function (id) { S.add({ photo: id }); refresh(); work(); }, function () { failed++; });
     }, Promise.resolve()).then(function () {
-      message = failed ? plural(failed, 'photo') + ' impossible' + (failed > 1 ? 's' : '') + ' à lire. Essaie en JPEG ou PNG, ou hors navigation privée.' : '';
+      message = failed ? plural(failed, 'photo') + ' could not be read. Try JPEG or PNG, or outside private browsing.' : '';
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       renderNotice(); P.sync(); work();
     });
@@ -131,12 +131,12 @@
     var el = $('sheet'), body = el.querySelector('.sheet-body'), y = body ? body.scrollTop : 0;
     var a = document.activeElement, back = a && a.dataset && a.dataset.act === 'rwarm' ? '[data-act="rwarm"][data-v="' + a.dataset.v + '"]' : '';
     var list = reviewIds.map(S.get).filter(Boolean);
-    el.innerHTML = '<div class="sheet-top"><span>' + (list.length > 1 ? list.length + ' pièces rangées' : 'Pièce rangée') + '</span><button data-act="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<div class="sheet-body"><div class="col"><p class="hint">Dis juste si c’est léger ou chaud. Touche une pièce pour corriger le reste.</p><ul class="rows">' + list.map(function (i) {
+    el.innerHTML = '<div class="sheet-top"><span>' + (list.length > 1 ? list.length + ' pieces sorted' : 'Piece sorted') + '</span><button data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="sheet-body"><div class="col"><p class="hint">Just say if it is light or warm. Tap a piece to correct the rest.</p><ul class="rows">' + list.map(function (i) {
         var c = C.cat(i.cat);
-        return '<li class="rev"><button class="revp" data-act="fix" data-v="' + i.id + '">' + photoBox(i) + '<span class="t"><b>' + esc(C.title(i)) + '</b><small' + (!i.cat || i.unsure ? ' class="doubt"' : '') + '>' + (!i.cat ? 'Type à choisir' : i.unsure ? 'Pas sûr, vérifie le type' : c.one) + '</small></span></button>' +
+        return '<li class="rev"><button class="revp" data-act="fix" data-v="' + i.id + '">' + photoBox(i) + '<span class="t"><b>' + esc(C.title(i)) + '</b><small' + (!i.cat || i.unsure ? ' class="doubt"' : '') + '>' + (!i.cat ? 'Choose the type' : i.unsure ? 'Not sure, check the type' : c.one) + '</small></span></button>' +
           (c && !c.noWarm ? '<span class="opts">' + C.WARM.map(function (w) { return chip('rwarm', i.id + ':' + w[0], w[1], i.warm === w[0]); }).join('') + '</span>' : '') + '</li>';
-      }).join('') + '</ul></div></div><div class="sheet-foot"><button class="btn" data-act="close">C’est bon</button></div>';
+      }).join('') + '</ul></div></div><div class="sheet-foot"><button class="btn" data-act="close">All good</button></div>';
     loadPhotos(el); el.querySelector('.sheet-body').scrollTop = y;
     var f = back && el.querySelector(back); if (f) f.focus({ preventScroll: true });
   }
@@ -164,15 +164,15 @@
   function renderForm(i) {
     var c = C.cat(i.cat);
     var h = field('Type', '<div class="opts">' + C.CATS.map(function (x) { return chip('cat', x.id, x.one, i.cat === x.id); }).join('') + '</div>');
-    if (c) h += field('Plus précisément', '<div class="opts">' + c.subs.map(function (s) { return chip('sub', s[0], s[1], i.sub === s[0]); }).join('') + '</div>');
-    h += field('Couleurs', '<div class="sw">' + C.COLORS.map(function (x) {
+    if (c) h += field('More precisely', '<div class="opts">' + c.subs.map(function (s) { return chip('sub', s[0], s[1], i.sub === s[0]); }).join('') + '</div>');
+    h += field('Colours', '<div class="sw">' + C.COLORS.map(function (x) {
       return '<button type="button" data-act="color" data-v="' + x.id + '" aria-pressed="' + (i.colors.indexOf(x.id) !== -1) + '"><i style="background:' + x.hex + '"></i>' + x.label + '</button>';
-    }).join('') + '</div>', i.guess ? 'Couleur devinée d’après la photo, corrige-la si besoin.' : 'La première choisie compte comme couleur principale.');
-    h += field('Motif', '<div class="opts">' + chip('pattern', '0', 'Uni', !i.pattern) + chip('pattern', '1', 'À motif', i.pattern) + '</div>');
-    if (c && !c.noWarm) h += field('Chaleur', '<div class="opts">' + C.WARM.map(function (w) { return chip('warm', w[0], w[1], i.warm === w[0]); }).join('') + '</div>');
-    if (c && c.wet) h += field('Sous la pluie', '<div class="opts">' + chip('rain', '1', 'Ça va', i.rain) + chip('rain', '0', 'À éviter', !i.rain) + '</div>');
-    h += field('Pour quelles occasions', '<div class="opts">' + C.STYLES.map(function (s) { return chip('style', s[0], s[1], i.styles.indexOf(s[0]) !== -1); }).join('') + '</div>');
-    h += field('Disponible', '<div class="opts">' + chip('out', '0', 'Oui', !i.out) + chip('out', '1', 'Non, au lavage ou prêté', i.out) + '</div>');
+    }).join('') + '</div>', i.guess ? 'Colour guessed from the photo, correct it if needed.' : 'The first one you choose is the main colour.');
+    h += field('Pattern', '<div class="opts">' + chip('pattern', '0', 'Plain', !i.pattern) + chip('pattern', '1', 'Patterned', i.pattern) + '</div>');
+    if (c && !c.noWarm) h += field('Warmth', '<div class="opts">' + C.WARM.map(function (w) { return chip('warm', w[0], w[1], i.warm === w[0]); }).join('') + '</div>');
+    if (c && c.wet) h += field('In the rain', '<div class="opts">' + chip('rain', '1', 'Fine', i.rain) + chip('rain', '0', 'Avoid', !i.rain) + '</div>');
+    h += field('For which occasions', '<div class="opts">' + C.STYLES.map(function (s) { return chip('style', s[0], s[1], i.styles.indexOf(s[0]) !== -1); }).join('') + '</div>');
+    h += field('Available', '<div class="opts">' + chip('out', '0', 'Yes', !i.out) + chip('out', '1', 'No, in the wash or lent', i.out) + '</div>');
     return h;
   }
 
@@ -180,9 +180,9 @@
     var i = S.get(openId); if (!i) return close();
     var el = $('sheet');
     if (!el.firstChild) {
-      el.innerHTML = '<div class="sheet-top"><span>Fiche</span><button data-act="close" aria-label="Fermer la fiche"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-        '<div class="sheet-body"><div class="sheet-in"><div class="photo">' + photoBox(i) + '<button class="btn ghost" data-act="photo">Changer la photo</button>' + (P.isCut(i.photo) ? '<button class="btn ghost" data-act="whole">' + (i.whole ? 'Effacer le fond' : 'Remettre le fond') + '</button>' : '') + '</div>' +
-        '<div><div id="form"></div><div class="f"><label class="l" for="name">Petit nom (facultatif)</label><input class="text" id="name" maxlength="60" autocomplete="off" placeholder="Mon jean préféré" value="' + esc(i.name) + '"></div><div id="del"></div></div>' +
+      el.innerHTML = '<div class="sheet-top"><span>Details</span><button data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+        '<div class="sheet-body"><div class="sheet-in"><div class="photo">' + photoBox(i) + '<button class="btn ghost" data-act="photo">Change the photo</button>' + (P.isCut(i.photo) ? '<button class="btn ghost" data-act="whole">' + (i.whole ? 'Remove the background' : 'Put the background back') + '</button>' : '') + '</div>' +
+        '<div><div id="form"></div><div class="f"><label class="l" for="name">Nickname (optional)</label><input class="text" id="name" maxlength="60" autocomplete="off" placeholder="My favourite jeans" value="' + esc(i.name) + '"></div><div id="del"></div></div>' +
         '</div></div><div class="sheet-foot" id="foot"></div>';
       loadPhotos(el);
     }
@@ -191,10 +191,10 @@
     var back = a && a.closest && a.closest('#form') ? '[data-act="' + a.dataset.act + '"][data-v="' + a.dataset.v + '"]' : '';
     $('form').innerHTML = renderForm(i);
     $('del').innerHTML = confirmDel
-      ? '<p>Supprimer cette pièce et sa photo ? C’est définitif.</p><button class="btn danger" data-act="del-yes">Oui, supprimer</button><button class="btn ghost" data-act="del-no">Garder</button>'
-      : '<button class="btn danger" data-act="del">Supprimer cette pièce</button>';
+      ? '<p>Delete this piece and its photo? It cannot be undone.</p><button class="btn danger" data-act="del-yes">Yes, delete</button><button class="btn ghost" data-act="del-no">Keep</button>'
+      : '<button class="btn danger" data-act="del">Delete this piece</button>';
     var next = reviewIds ? [] : incomplete().filter(function (x) { return x.id !== i.id; });
-    $('foot').innerHTML = next.length ? '<button class="btn" data-act="next">Pièce suivante (' + next.length + ' à compléter)</button>' : '<button class="btn" data-act="close">Terminé</button>';
+    $('foot').innerHTML = next.length ? '<button class="btn" data-act="next">Next piece (' + next.length + ' to complete)</button>' : '<button class="btn" data-act="close">Done</button>';
     body.scrollTop = y;
     var f = back && $('form').querySelector(back); if (f) f.focus({ preventScroll: true });
   }
@@ -249,7 +249,7 @@
       if (openId === id) { $('sheet').innerHTML = ''; renderSheet(); }
       if (old) P.remove(old); else P.sync();
       work();
-    }).catch(function () { message = 'Cette photo n’a pas pu être lue. Essaie en JPEG ou PNG.'; if (openId === id) close(); renderNotice(); });
+    }).catch(function () { message = 'This photo could not be read. Try JPEG or PNG.'; if (openId === id) close(); renderNotice(); });
   });
 
   window.DressUI = { loadPhotos: loadPhotos };

@@ -164,6 +164,50 @@
   function addDate(d, text) { edit('month', d.slice(0, 7), function (r) { (r.dates = r.dates || []).push({ id: uid(), d: d, t: text }); }); }
   function removeDate(m, id) { edit('month', m, function (r) { r.dates = (r.dates || []).filter(function (x) { return x.id !== id; }); }); }
 
+  // ---- To-do list and projects, seen from a day. Nothing is copied: ticking here ticks there.
+  // [{ kind: todo | step, id, d (its day), text, sub, done, at (day it was ticked) }]; a step's id is project|list|position.
+  var LISTS = ['steps', 'keySteps', 'mainSteps', 'milestones'], DAY = /^\d{4}-\d\d-\d\d$/, OVER = ['Done', 'Terminé'];
+  function projects() {
+    var l = get('projects', []), n = 0; l.forEach(function (p) { if (p && !p.id) { p.id = 'proj_' + uid(); n++; } }); if (n) set('projects', l); return l;
+  }
+  function stepOver(k, s) { return k === 'milestones' ? s.status === 'Terminé' : !!s.done; }
+  function dayOf(x) { return x ? iso(new Date(x)) : ''; }
+  function tasks(today) {
+    var o = [], ev = {}; get('planner_events', []).forEach(function (e) { if (e && e.id) ev[e.id] = e; });
+    get('todo_tasks', []).forEach(function (t) {
+      var d = t.scheduledScope === 'day' ? t.scheduledKey : t.dueDate, e = ev[t.scheduledEventId]; if (!t.title) return;
+      // On the calendar with its own line, unless that day went by without it.
+      if (e && (e.done || !today || iso(new Date(e.date)) >= today)) return;
+      if (e) d = iso(new Date(e.date));
+      if (DAY.test(d || '')) o.push({ kind: 'todo', id: t.id, d: d, text: t.title, sub: 'To-do', done: !!t.done, at: t.done ? dayOf(t.updatedAt) : '' });
+      else if (t.scheduledScope === 'week' && t.scheduledKey) o.push({ kind: 'todo', id: t.id, week: t.scheduledKey, text: t.title, sub: 'To-do', done: !!t.done });
+    });
+    projects().forEach(function (p) {
+      LISTS.forEach(function (k) { (p[k] || []).forEach(function (s, i) {
+        var d = k === 'milestones' ? s.date : s.dueDate, done = stepOver(k, s); if (!s.name || !DAY.test(d || '') || (OVER.indexOf(p.status) >= 0 && !done)) return;
+        o.push({ kind: 'step', id: p.id + '|' + k + '|' + i, d: d, text: s.name, sub: p.name || 'Project', done: done, at: s.doneAt || '', dur: parseInt(s.duration, 10) || '' });
+      }); });
+    });
+    return o;
+  }
+  // Planned that day, or older and ticked that day.
+  function tasksOn(d, today, l) { return (l || tasks(today)).filter(function (t) { return t.d === d || (t.done && t.d && t.d < d && t.at === d); }); }
+  function lateTasks(today) { return tasks(today).filter(function (t) { return t.d && t.d < today && !t.done; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; }); }
+  function onStep(id, fn) {
+    var a = id.split('|'), l = projects(), p = l.filter(function (x) { return x.id === a[0]; })[0], s = p && (p[a[1]] || [])[+a[2]]; if (!s) return 0;
+    var r = fn(s, a[1], p); set('projects', l); return r || 0;
+  }
+  function stepDone(id, on, today) {
+    var t = onStep(id, function (s, k) { if (k === 'milestones') s.status = on ? 'Terminé' : 'À venir'; else s.done = on; if (on) s.doneAt = today; else delete s.doneAt; return (k === 'milestones' ? 'milestone:' : 'step:') + id.split('|')[0] + '|' + s.name; });
+    return t ? reward(t, on, t.split('|').slice(1).join('|')) : 0;
+  }
+  // to = '' takes the date off: the task stays in its list.
+  function moveTask(kind, id, to) {
+    if (kind === 'step') return onStep(id, function (s, k) { s[k === 'milestones' ? 'date' : 'dueDate'] = to; });
+    var l = get('todo_tasks', []); l.forEach(function (t) { if (t.id !== id) return; t.dueDate = to || null; t.scheduledScope = t.scheduledKey = t.scheduledEventId = null; t.updatedAt = new Date().toISOString(); }); set('todo_tasks', l);
+  }
+  function deadlines(d) { return projects().filter(function (p) { return p.deadline === d && OVER.indexOf(p.status) < 0; }).map(function (p) { return 'Deadline: ' + p.name; }); }
+
   // ---- Quarters
   function goalsOfQuarter(y, q) {
     var seen = {}, o = []; [q * 3 - 2, q * 3 - 1, q * 3].forEach(function (n) { goalsOfMonth(y + '-' + p2(n)).forEach(function (g) { if (!seen[g.id]) { seen[g.id] = 1; o.push(goal(g.id) || g); } }); }); return o;
@@ -323,14 +367,33 @@
     }
     return s;
   }
-  // Sport sessions are ticked in the Sport pages too: bring the jar in line with them.
+  // Meals, sport and content are ticked in their own pages too: bring the jar in line with them.
+  function syncMeals(since) {
+    var n = 0, m = get('repas_manges', {}); Object.keys(m).forEach(function (k) { var d = k.slice(0, 10); if (d >= since) n += reward('meal:' + k, true, 'Meal', d); });
+    jar().forEach(function (e) { if (e.id.indexOf('meal:') === 0 && !m[e.id.slice(5)]) n += reward(e.id, false); }); return n;
+  }
+  function syncContent(since) {
+    var n = 0, had = {}; jar().forEach(function (e) { had[e.id] = 1; });
+    get('contentos_workspaces', []).forEach(function (w) {
+      function each(k, pre, over, when) { get('contentos_ws_' + w.id + '_' + k, []).forEach(function (x) {
+        var id = pre + x.id, on = over(x), d = on && dayOf(when(x)); if (on && !had[id] && d >= since) n += reward(id, true, x.title, d); else if (!on && had[id]) n += reward(id, false); }); }
+      each('ideas', 'content:', function (x) { return x.status === 'done'; }, function (x) { return x.updatedAt; });
+      each('videos', 'video:', function (x) { return x.stage === 'published'; }, function (x) { return x.publishedDate ? x.publishedDate + 'T12:00:00' : x.updatedAt; });
+    });
+    return n;
+  }
   function syncSport() {
-    var n = 0, since = get('life_setup', {}).since; if (!root.Sport || !since) return 0;
+    var n = 0, since = get('life_setup', {}).since; if (!since) return 0;
+    n = syncMeals(since) + syncContent(since); if (!root.Sport) return n;
     root.Sport.historique().forEach(function (o) { if (o.fini && o.date >= since) n += reward('sport:' + o.cle, true, 'Sport: ' + o.seance.t, o.date); });
     jar().forEach(function (e) { if (e.id.indexOf('sport:') !== 0) return; var o = root.Sport.occ(e.id.slice(6)); if (!o || !o.fini) n += reward(e.id, false); }); return n;
   }
 
-  root.Life = { moveGoal: moveGoal, moveItem: moveItem, openBefore: openBefore, goalDays: goalDays, datesOf: datesOf, addDate: addDate, removeDate: removeDate, goalsOfQuarter: goalsOfQuarter, uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
+  // ---- Treats she promises herself, reached with the piggy bank
+  function treats() { var t = get('life_treats', {}); return Object.keys(t).map(function (id) { return Object.assign({ id: id }, t[id]); }).sort(function (a, b) { return a.at - b.at; }); }
+  function saveTreat(id, f) { var t = get('life_treats', {}); id = id || uid(); if (f) t[id] = Object.assign(t[id] || {}, f); else delete t[id]; set('life_treats', t); return id; }
+
+  root.Life = { tasks: tasks, tasksOn: tasksOn, lateTasks: lateTasks, stepDone: stepDone, moveTask: moveTask, deadlines: deadlines, treats: treats, saveTreat: saveTreat, moveGoal: moveGoal, moveItem: moveItem, openBefore: openBefore, goalDays: goalDays, datesOf: datesOf, addDate: addDate, removeDate: removeDate, goalsOfQuarter: goalsOfQuarter, uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
     iso: iso, date: date, add: add, monday: monday, days: days, addMonth: addMonth, monthOf: monthOf, weeksOf: weeksOf, rec: rec, edit: edit, read: read, write: write,
     book: book, books: books, saveBook: saveBook, goal: goal, goals: goals, saveGoal: saveGoal, removeGoal: removeGoal, goalsOfMonth: goalsOfMonth, goalsOfYear: goalsOfYear, outcome: outcome,
     inMonth: inMonth, closeGoal: closeGoal, reopenGoal: reopenGoal, items: items, addItem: addItem, editItem: editItem, removeItem: removeItem, itemDay: itemDay, itemDone: itemDone, itemsOn: itemsOn, overview: overview,

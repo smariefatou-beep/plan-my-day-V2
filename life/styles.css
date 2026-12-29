@@ -327,3 +327,65 @@ a.lf-go { text-decoration: none; color: var(--navy); }
 .lf-slot + .lf-slot { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
 .lf-slot .btn, .lf-slot .chips-row { margin-top: 8px; }
 .lf-dish:focus-visible, .lf-sq:focus-visible, .lf-go:focus-visible { outline: 2px solid #5B8DD9; outline-offset: 2px; }
+
+/* Calendar, a summary: --k is the colour of a part of life, the four colours of the painting */
+.k-Date, .k-Day { --k: #E0A86A; } .k-Calendar, .k-Goals, .k-Project { --k: #1D2A62; } .k-School, .k-Content { --k: #4A6FA5; } .k-Sport { --k: #6F8F86; } .k-Meals, .k-Outfit { --k: #C9785C; }
+#page-calendar, #page-garden, #page-jar { background: #E3EAF1; }
+#cal-body { padding: 0 16px 28px; }
+.cl-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; }
+.cl-head h2 { font-size: 20px; font-weight: 800; text-align: center; }
+.cl-goals { display: flex; flex-wrap: wrap; gap: 4px 14px; background: #1D2A62; color: #fff; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; font-size: 14px; }
+.cl-goals b { width: 100%; font-size: 13px; }
+.cl-goals span { min-width: 0; overflow-wrap: anywhere; }
+.cl-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 12px; font-weight: 700; color: #4B5575; padding-bottom: 6px; }
+.cl-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cl-cell { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 3px; min-height: 58px; min-width: 0; background: #FAFBFD; border: 2px solid transparent; border-radius: 12px; padding: 5px 3px; font-family: inherit; color: var(--navy); cursor: pointer; }
+.cl-cell.out { background: none; cursor: default; }
+.cl-cell > b { width: 100%; font-size: 14px; line-height: 1.3; }
+.cl-cell.now { border-color: #4A6FA5; }
+.cl-cell.on { border-color: #1D2A62; background: #DCE5F0; }
+.cl-cell i, .cl-line i { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--k); }
+.cl-cell span { display: flex; align-items: center; gap: 5px; }
+.cl-cell em { display: none; }
+.cl-cell small { font-size: 11px; font-weight: 700; color: #4B5575; line-height: 8px; }
+.cl-title { font-size: 18px; font-weight: 800; margin: 22px 0 10px; }
+.cl-line { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 32px; padding: 6px 0; background: none; border: none; text-align: left; font-family: inherit; font-size: 14px; line-height: 1.35; color: var(--navy); cursor: pointer; }
+.cl-line span { min-width: 0; overflow-wrap: anywhere; }
+.cl-line small { font-size: 12px; color: #4B5575; }
+.cl-line.done span, .cl-cell .done em { text-decoration: line-through; opacity: .65; }
+.cl-none { font-size: 14px; color: #4B5575; padding: 6px 0; }
+.cl-week, .cl-year { display: grid; gap: 10px; }
+.cl-col { background: #FAFBFD; border-radius: 18px; padding: 10px 14px; min-width: 0; border: 2px solid transparent; }
+.cl-col.now { border-color: #4A6FA5; }
+.cl-day { display: block; width: 100%; min-height: 36px; background: none; border: none; text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--navy); cursor: pointer; }
+.cl-date { display: flex; gap: 10px; font-size: 14px; padding: 4px 0; }
+.cl-date span { min-width: 0; overflow-wrap: anywhere; }
+.cl-cell:focus-visible, .cl-line:focus-visible, .cl-day:focus-visible, .gd-day:focus-visible, #home-plant:focus-visible { outline: 2px solid #1D2A62; outline-offset: 2px; }
+@media (min-width: 900px) {
+  #cal-body { padding: 0 28px 28px; }
+  .cl-week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .cl-week .cl-col { padding: 10px 10px 14px; min-height: 420px; } .cl-week .cl-line { font-size: 13px; padding: 4px 0; }
+  .cl-year { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cl-cell { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; min-height: 128px; padding: 6px 8px; text-align: left; } .cl-cell em { display: block; font-style: normal; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .cl-cell small { line-height: 1.3; }
+  .cl-groups { columns: 2; column-gap: 12px; }
+}
+
+/* Morning: the plant that grows, and yesterday */
+.mf-plant { display: flex; align-items: flex-end; gap: 16px; background: linear-gradient(#C9DDEE 0 78%, #EFDFC9 78%); border-radius: 20px; padding: 12px 18px 8px; margin-bottom: 20px; }
+.lf-pot { width: 52px; flex-shrink: 0; } .lf-pot svg { display: block; width: 100%; overflow: visible; }
+.mf-plant > div:last-child { padding-bottom: 30px; } .mf-plant b { display: block; font-size: 17px; font-weight: 800; } .mf-plant span { font-size: 13px; font-weight: 600; color: #35426E; }
+.lf-recap { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 14px; }
+.lf-pad { margin-top: 16px; }
+
+#morning-modal { background: #E3EAF1; }
+#morning-modal .step-dot:not(.active):not(.done) { background: #B9C6D8; }
+#morning-body > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+#morning-body .lf-score .rating-dot:not(.active), #morning-body .input, #morning-body .textarea { background: #FAFBFD; }
+
+/* Garden and treats */
+.gd-top { margin-bottom: 14px; }
+.gd-week, .gd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
+.gd-week { font-size: 12px; font-weight: 700; color: #4B5575; margin-bottom: 6px; }
+.gd-day { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; aspect-ratio: 5 / 9; max-height: 170px; width: 100%; min-width: 0; padding: 4px 2px; border: 2px solid transparent; border-radius: 12px; background: linear-gradient(#D5E4F0 0 76%, #EFDFC9 76%); font-family: inherit; color: var(--navy); cursor: pointer; }
+.gd-day svg { display: block; width: 78%; max-width: 62px; min-height: 0; flex: 0 1 auto; overflow: visible; }
+.gd-day.now { border-color: #1D2A62; } .gd-day b { font-size: 12px; font-weight: 700; } .gd-day i { width: 46%; max-width: 34px; height: 7px; border-radius: 50%; background: #C9A987; margin-bottom: 6px; }
+.lf-treat { padding: 8px 0; } .lf-treat small { display: block; font-size: 12px; color: #4B5575; } .lf-treat .progress-bar { margin-top: 6px; }

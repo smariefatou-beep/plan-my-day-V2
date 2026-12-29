@@ -16,7 +16,7 @@ async function vision() {
 const cutter = once(() => T.AutoModel.from_pretrained(CUT, { config: { model_type: 'custom' }, dtype: 'fp32', progress_callback }));
 const tagger = once(async () => {
   const [labels, proc, model] = await Promise.all([
-    fetch('vision-labels.json?v=2').then((r) => { if (!r.ok) throw new Error('étiquettes'); return r.json(); }),
+    fetch('vision-labels.json?v=2').then((r) => { if (!r.ok) throw new Error('labels'); return r.json(); }),
     T.AutoProcessor.from_pretrained(TAG), vision()]);
   return { labels, proc, model };
 });

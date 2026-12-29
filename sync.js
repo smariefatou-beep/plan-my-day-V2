@@ -25,7 +25,7 @@
     document.querySelectorAll('.co-sync-status').forEach(function (el) { el.textContent = text; });
   }
   function fmtTime() {
-    return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
 
   function loadScript(src) {
@@ -45,25 +45,25 @@
 
   function errorHtml(msg) {
     return '<div style="max-width:340px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">' +
-      '<div style="font-size:14px;font-weight:700;color:#111;margin-bottom:8px;">Connexion impossible</div>' +
+      '<div style="font-size:14px;font-weight:700;color:#111;margin-bottom:8px;">Cannot connect</div>' +
       '<div style="font-size:12.5px;color:#666;line-height:1.6;margin-bottom:16px;">' + msg + '</div>' +
-      '<button onclick="location.reload()" style="background:#111;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;">Réessayer</button>' +
+      '<button onclick="location.reload()" style="background:#111;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;">Try again</button>' +
       '</div>';
   }
 
   function loginHtml(mode, errorMsg, notice) {
     var isSignup = mode === 'signup';
     return '<div style="width:320px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">' +
-      '<div style="font-size:17px;font-weight:800;color:#111;margin-bottom:4px;">' + (isSignup ? 'Créer un compte' : 'Connexion') + '</div>' +
-      '<div style="font-size:12.5px;color:#666;margin-bottom:20px;">Tes données te suivent sur tous tes appareils.</div>' +
+      '<div style="font-size:17px;font-weight:800;color:#111;margin-bottom:4px;">' + (isSignup ? 'Create an account' : 'Sign in') + '</div>' +
+      '<div style="font-size:12.5px;color:#666;margin-bottom:20px;">Your data follows you on all your devices.</div>' +
       (errorMsg ? '<div style="background:#FCEBEB;color:#B33;font-size:12px;padding:9px 12px;border-radius:8px;margin-bottom:14px;">' + errorMsg + '</div>' : '') +
       (notice ? '<div style="background:#EEF4FC;color:#2F5FA0;font-size:12px;padding:9px 12px;border-radius:8px;margin-bottom:14px;">' + notice + '</div>' : '') +
       '<input id="sync-email" type="email" placeholder="Email" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #DEDEDE;border-radius:9px;font-size:13.5px;margin-bottom:10px;outline:none;">' +
-      '<input id="sync-password" type="password" placeholder="Mot de passe" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #DEDEDE;border-radius:9px;font-size:13.5px;margin-bottom:16px;outline:none;">' +
-      '<button id="sync-submit" style="width:100%;background:#E37DA6;color:#fff;border:none;border-radius:9px;padding:11px;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:12px;">' + (isSignup ? 'Créer mon compte' : 'Se connecter') + '</button>' +
+      '<input id="sync-password" type="password" placeholder="Password" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #DEDEDE;border-radius:9px;font-size:13.5px;margin-bottom:16px;outline:none;">' +
+      '<button id="sync-submit" style="width:100%;background:#E37DA6;color:#fff;border:none;border-radius:9px;padding:11px;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:12px;">' + (isSignup ? 'Create my account' : 'Sign in') + '</button>' +
       '<div style="text-align:center;font-size:12.5px;color:#666;">' +
-      (isSignup ? 'Déjà un compte ? ' : "Pas encore de compte ? ") +
-      '<a id="sync-toggle" href="#" style="color:#E37DA6;font-weight:600;text-decoration:none;">' + (isSignup ? 'Se connecter' : 'Créer un compte') + '</a>' +
+      (isSignup ? 'Already have an account? ' : "No account yet? ") +
+      '<a id="sync-toggle" href="#" style="color:#E37DA6;font-weight:600;text-decoration:none;">' + (isSignup ? 'Sign in' : 'Create an account') + '</a>' +
       '</div></div>';
   }
 
@@ -82,8 +82,8 @@
   function submit(client, mode) {
     var email = document.getElementById('sync-email').value.trim();
     var password = document.getElementById('sync-password').value;
-    if (!email || !password) { wireLoginForm(client, mode, 'Email et mot de passe obligatoires.'); return; }
-    setGateHtml(loadingHtml('Un instant…'));
+    if (!email || !password) { wireLoginForm(client, mode, 'Email and password are both needed.'); return; }
+    setGateHtml(loadingHtml('One moment…'));
 
     var action = mode === 'signup'
       ? client.auth.signUp({ email: email, password: password })
@@ -93,12 +93,12 @@
       if (res.error) { wireLoginForm(client, mode, res.error.message); return; }
       if (mode === 'signup' && !res.data.session) {
         // Email confirmation is required on the Supabase project — no session yet.
-        wireLoginForm(client, 'signin', null, 'Compte créé ! Vérifie ta boîte mail pour confirmer, puis connecte-toi.');
+        wireLoginForm(client, 'signin', null, 'Account created. Check your inbox to confirm, then sign in.');
         return;
       }
       afterAuth(client, res.data.session);
     }).catch(function (err) {
-      wireLoginForm(client, mode, (err && err.message) || 'Une erreur inattendue est survenue.');
+      wireLoginForm(client, mode, (err && err.message) || 'Something unexpected went wrong.');
     });
   }
 
@@ -162,7 +162,7 @@
   function afterAuth(client, session) {
     var hydrated = sessionStorage.getItem(HYDRATED_FLAG) === '1';
     if (!hydrated) {
-      setGateHtml(loadingHtml('Synchronisation de tes données…'));
+      setGateHtml(loadingHtml('Syncing your data…'));
       // Pull whatever's genuinely newer from the cloud, then push the
       // (now up-to-date) local state back up so both sides converge.
       mergeFromCloud(client, session.user.id)
@@ -173,7 +173,7 @@
         })
         .catch(function (err) {
           if (!hasLocalData()) {
-            setGateHtml(errorHtml('Impossible de joindre la base de données. Vérifie que la table "kv_store" existe bien dans ton projet Supabase (voir supabase-setup.sql).<br><br><span style="color:#999;">' + (err && err.message ? err.message : '') + '</span>'));
+            setGateHtml(errorHtml('The database cannot be reached. Check that the table "kv_store" exists in your Supabase project (see supabase-setup.sql).<br><br><span style="color:#999;">' + (err && err.message ? err.message : '') + '</span>'));
             return;
           }
           // The service is unreachable (project paused/down), but this device
@@ -189,7 +189,7 @@
       return;
     }
     revealApp(session);
-    setSyncStatus('En attente de modifications');
+    setSyncStatus('Up to date');
     enableLiveSync(client, session.user.id);
   }
 
@@ -255,20 +255,20 @@
             client.auth.refreshSession().then(function () { pushWithRetry(rows, false); });
           } else {
             console.error('sync push failed', res.error);
-            setSyncStatus('Erreur de synchro (' + fmtTime() + ') : ' + res.error.message);
+            setSyncStatus('Sync error (' + fmtTime() + ') : ' + res.error.message);
           }
         } else {
-          setSyncStatus('Synchronisé à ' + fmtTime());
+          setSyncStatus('Synced at ' + fmtTime());
         }
       }).catch(function (err) {
         pushInFlight = false;
         if (allowRetry) {
           client.auth.refreshSession().then(function () { pushWithRetry(rows, false); }).catch(function () {
-            setSyncStatus('Erreur réseau (' + fmtTime() + ') : ' + ((err && err.message) || 'inconnue'));
+            setSyncStatus('Network error (' + fmtTime() + ') : ' + ((err && err.message) || 'unknown'));
           });
         } else {
           console.error('sync push failed', err);
-          setSyncStatus('Erreur réseau (' + fmtTime() + ') : ' + ((err && err.message) || 'inconnue'));
+          setSyncStatus('Network error (' + fmtTime() + ') : ' + ((err && err.message) || 'unknown'));
         }
       });
     }
@@ -294,7 +294,7 @@
         // Refresh the snapshot so the sweep doesn't immediately push the
         // pulled values back up with new (wrong) timestamps.
         lastSnapshot = takeSnapshot();
-        setSyncStatus('Synchronisé à ' + fmtTime());
+        setSyncStatus('Synced at ' + fmtTime());
         // The app's UI reads localStorage only at startup, so reload to show
         // the fresh data — but only on the return-to-tab transition, never
         // under the user's feet while they're working.
@@ -330,7 +330,7 @@
         // With an expired token and an unreachable service, getSession keeps
         // retrying the refresh for a very long time: cap the wait.
         var timeout = new Promise(function (_, reject) {
-          setTimeout(function () { reject(new Error('le service ne répond pas')); }, 10000);
+          setTimeout(function () { reject(new Error('the service does not answer')); }, 10000);
         });
         return Promise.race([client.auth.getSession(), timeout]).then(function (res) {
           if (res.error) throw res.error;
@@ -347,10 +347,10 @@
           // and are merged on the next successful hydration (the hydrated
           // flag is deliberately left unset).
           revealApp({ user: cached });
-          setSyncStatus('Hors ligne : service injoignable (' + ((err && err.message) || 'inconnue') + '). Tes modifs restent sur cet appareil.');
+          setSyncStatus('Offline, the service cannot be reached (' + ((err && err.message) || 'unknown') + '). Your changes stay on this device.');
           return;
         }
-        setGateHtml(errorHtml('La connexion au service a échoué.<br><br><span style="color:#999;">' + (err && err.message ? err.message : '') + '</span>'));
+        setGateHtml(errorHtml('The connection to the service failed.<br><br><span style="color:#999;">' + (err && err.message ? err.message : '') + '</span>'));
       });
   }
 

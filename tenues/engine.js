@@ -43,9 +43,9 @@
     });
     var v = Object.keys(vivid), pair = function (a, b) { return st.pairs.some(function (p) { return (p[0] === a && p[1] === b) || (p[1] === a && p[0] === b); }); };
     if (v.length === 1) { s += 4; if (st.likes.indexOf(v[0]) !== -1) s += 2; }
-    else if (v.length === 2) { if (pair(v[0], v[1])) { s += 6; why.push([6, 'mélange de couleurs de ton board']); } else s -= 6; }
+    else if (v.length === 2) { if (pair(v[0], v[1])) { s += 6; why.push([6, 'a colour mix from your board']); } else s -= 6; }
     else if (v.length > 2) s -= 7 * v.length;
-    if (v.length <= 2 && [f.sac, f.chaussures].some(function (p) { return p && st.accents.indexOf(p.colors[0]) !== -1; })) { s += 3; why.push([3, 'touche bordeaux ou rouge']); }
+    if (v.length <= 2 && [f.sac, f.chaussures].some(function (p) { return p && st.accents.indexOf(p.colors[0]) !== -1; })) { s += 3; why.push([3, 'a touch of burgundy or red']); }
     var pat = ps.filter(function (p) { return p.pattern; }).length;
     if (pat > 1) s -= 8 * (pat - 1);
     why.sort(function (a, b) { return b[0] - a[0]; });
@@ -65,8 +65,8 @@
   function bySlot(items) { var g = {}; SLOTS.forEach(function (s) { g[s] = items.filter(function (i) { return i.cat === catOf(s); }); }); return g; }
   function missing(items) {
     var g = bySlot(items), m = [];
-    if (!g.robe.length) { if (!g.haut.length && !g.pull.length) m.push('un haut'); if (!g.bas.length) m.push('un bas'); }
-    if (!g.chaussures.length) m.push('une paire de chaussures');
+    if (!g.robe.length) { if (!g.haut.length && !g.pull.length) m.push('a top'); if (!g.bas.length) m.push('a bottom'); }
+    if (!g.chaussures.length) m.push('a pair of shoes');
     return m;
   }
 
@@ -137,15 +137,15 @@
   // Ce qui cloche avec la météo ou la disponibilité, en clair.
   function warnings(f, w) {
     var out = [];
-    pieces(f).forEach(function (p) { if (p.out) out.push({ slot: p.cat, text: 'Cette pièce n’est pas disponible' }); });
-    if (!f.robe && !f.bas) out.push({ slot: 'bas', text: 'Il manque un bas' });
-    if (!f.chaussures) out.push({ slot: 'chaussures', text: 'Il manque des chaussures' });
+    pieces(f).forEach(function (p) { if (p.out) out.push({ slot: p.cat, text: 'This piece is not available' }); });
+    if (!f.robe && !f.bas) out.push({ slot: 'bas', text: 'A bottom is missing' });
+    if (!f.chaussures) out.push({ slot: 'chaussures', text: 'Shoes are missing' });
     if (!w) return out;
-    if (f.chaussures && OPEN.indexOf(f.chaussures.sub) !== -1 && w.feel < 12) out.push({ slot: 'chaussures', text: 'Il fait froid pour ces chaussures' });
-    if (w.rain && f.chaussures && !f.chaussures.rain) out.push({ slot: 'chaussures', text: 'Pluie prévue : ces chaussures craignent l’eau' });
+    if (f.chaussures && OPEN.indexOf(f.chaussures.sub) !== -1 && w.feel < 12) out.push({ slot: 'chaussures', text: 'It is cold for these shoes' });
+    if (w.rain && f.chaussures && !f.chaussures.rain) out.push({ slot: 'chaussures', text: 'Rain expected, these shoes do not like water' });
     var d = warmth(f) - target(w.feel);
-    if (d < -2.5) out.push({ slot: f.veste ? (f.robe ? 'veste' : 'pull') : 'veste', text: 'Un peu léger pour ce temps' });
-    if (d > 3) out.push({ slot: f.veste ? 'veste' : 'pull', text: 'Un peu chaud pour ce temps' });
+    if (d < -2.5) out.push({ slot: f.veste ? (f.robe ? 'veste' : 'pull') : 'veste', text: 'A little light for this weather' });
+    if (d > 3) out.push({ slot: f.veste ? 'veste' : 'pull', text: 'A little warm for this weather' });
     return out;
   }
   root.DressEngine = { SLOTS: SLOTS, generate: generate, alternatives: alternatives, warnings: warnings, resolve: resolve, score: score, missing: missing, usable: usable, suits: suits, warmth: warmth, target: target };

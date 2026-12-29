@@ -15,17 +15,17 @@
   function jour(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function plus(s, n) { var d = date(s); d.setDate(d.getDate() + n); return jour(d); }
   function lundi(s) { return plus(s, -((date(s).getDay() + 6) % 7)); }
-  function format(s) { return date(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+  function format(s) { return date(s).toLocaleDateString('en-US', { day: 'numeric', month: 'long' }); }
 
   function norme(n) { return n.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(function (m) { return m.replace(/[sx]$/, ''); }).join(' '); }
   // Un nom tapé à la main retrouve l'ingrédient connu (« carotte » = « Carottes »), sinon il devient un ingrédient libre.
-  function code(n) { var x = norme(n); return Object.keys(I).filter(function (k) { return norme(I[k][0]) === x || k === x; })[0] || 'p:' + x; }
+  function code(n) { var x = norme(n); return Object.keys(I).filter(function (k) { return norme(I[k][0]) === x || norme(I[k][2]) === x || k === x; })[0] || 'p:' + x; }
 
   function recette(id) {
     var r = D.RECETTES.filter(function (x) { return x.id === id; })[0]; if (!r) return null;
     var m = lire('repas_recettes')[id] || {}, moins = m.moins || [];
     var x = r.x.map(function (l) { return { k: l[0], nom: I[l[0]][0], q: l[1] || '', note: l[2] || '', rayon: I[l[0]][1] }; }).filter(function (l) { return moins.indexOf(l.k) < 0; })
-      .concat((m.plus || []).map(function (p) { var k = code(p.n); return { k: k, nom: I[k] ? I[k][0] : p.n, q: p.q || '', note: '', rayon: I[k] ? I[k][1] : 'Autres', ajout: true }; }));
+      .concat((m.plus || []).map(function (p) { var k = code(p.n); return { k: k, nom: I[k] ? I[k][0] : p.n, q: p.q || '', note: '', rayon: I[k] ? I[k][1] : 'Other', ajout: true }; }));
     return { id: id, t: r.t, x: x, prepa: m.prepa || '', modifiee: moins.length > 0 || (m.plus || []).length > 0 };
   }
   function recettes() { return D.RECETTES.map(function (r) { return recette(r.id); }); }
@@ -86,7 +86,7 @@
     var u = null, s = 0;
     for (var i = 0; i < qs.length; i++) {
       var m = /^(\d+(?:[.,]\d+)?)(?:\s+(.*))?$/.exec(qs[i]), w = m && (m[2] || '');
-      if (!m || /^(à|\+|ou) ?/.test(w) || /\+/.test(w) || (u !== null && u !== w)) return qs.length === 1 ? qs[0] : '';
+      if (!m || /^(à|to|\+|ou|or) ?/.test(w) || /\+/.test(w) || (u !== null && u !== w)) return qs.length === 1 ? qs[0] : '';
       u = w; s += parseFloat(m[1].replace(',', '.'));
     }
     return qs.length ? (String(Math.round(s * 100) / 100).replace('.', ',') + ' ' + u).trim() : '';

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tenues</title>
+<title>Outfits</title>
 <meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -14,41 +14,41 @@
 
 <div id="sync-gate" style="position:fixed;inset:0;background:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;"></div>
 <script>window.__coNoReload = true; // cette page se met à jour seule ; un rechargement couperait l’analyse des photos</script>
-<script src="../sync.js?v=11"></script>
+<script src="../sync.js?v=12"></script>
 
 <div class="app">
   <header class="top">
-    <a class="back" href="../index.html" aria-label="Retour à Plan the Day"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
-    <h1>Tenues</h1>
-    <nav class="tabs" aria-label="Écrans"><button data-tab="week">Semaine</button><button data-tab="dressing">Dressing</button></nav>
+    <a class="back" href="../index.html" aria-label="Back to my planner"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1>Outfits</h1>
+    <nav class="tabs" aria-label="Screens"><button data-tab="week">Week</button><button data-tab="dressing">Wardrobe</button></nav>
   </header>
   <section id="week" hidden></section>
   <section id="dressing" hidden>
-    <div class="bar"><p id="count"></p><span class="adds"><button class="btn ghost" data-act="pick">Importer</button><button class="btn" data-act="camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button></span></div>
+    <div class="bar"><p id="count"></p><span class="adds"><button class="btn ghost" data-act="pick">Import</button><button class="btn" data-act="camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</button></span></div>
     <div id="notice" role="status"></div>
-    <nav class="filters" id="filters" aria-label="Filtrer par type"></nav>
+    <nav class="filters" id="filters" aria-label="Filter by type"></nav>
     <main id="grid"></main>
   </section>
   <p class="sync-line"><span class="co-account-email"></span> · <span class="co-sync-status">…</span></p>
 </div>
 
-<div id="wsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Tenue" hidden></div>
-<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Fiche du vêtement" hidden></div>
+<div id="wsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Outfit" hidden></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Details of the piece" hidden></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="file-cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="file-one" accept="image/*" hidden>
 
-<script src="catalogue.js?v=3"></script>
+<script src="catalogue.js?v=4"></script>
 <script src="store.js?v=1"></script>
 <script src="vision.js?v=2"></script>
-<script src="photos.js?v=3"></script>
-<script src="style.js?v=1"></script>
-<script src="weather.js?v=1"></script>
-<script src="engine.js?v=2"></script>
+<script src="photos.js?v=4"></script>
+<script src="style.js?v=2"></script>
+<script src="weather.js?v=2"></script>
+<script src="engine.js?v=3"></script>
 <script src="board.js?v=1"></script>
-<script src="camera.js?v=1"></script>
+<script src="camera.js?v=2"></script>
 <script src="planning.js?v=1"></script>
-<script src="app.js?v=4"></script>
-<script src="week.js?v=2"></script>
+<script src="app.js?v=5"></script>
+<script src="week.js?v=3"></script>
 </body>
 </html>

@@ -38,11 +38,11 @@
   }
 
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function toBlob(c, type, q) { return new Promise(function (ok, ko) { c.toBlob(function (b) { b ? ok(b) : ko(new Error('photo illisible')); }, type, q); }); }
+  function toBlob(c, type, q) { return new Promise(function (ok, ko) { c.toBlob(function (b) { b ? ok(b) : ko(new Error('unreadable photo')); }, type, q); }); }
   function image(blob) {
     return new Promise(function (ok, ko) {
       var u = URL.createObjectURL(blob), img = new Image();
-      img.onerror = function () { URL.revokeObjectURL(u); ko(new Error('format non lisible')); };
+      img.onerror = function () { URL.revokeObjectURL(u); ko(new Error('unreadable format')); };
       img.onload = function () { URL.revokeObjectURL(u); ok(img); };
       img.src = u;
     });

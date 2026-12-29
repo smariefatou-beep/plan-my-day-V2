@@ -115,5 +115,26 @@
     eq([L.focusSum('2030-01-07', '2030-01-13'), L.focusSum('2030-02-01', '2030-02-03')], [240, null]);
     L.write('day', '2030-01-08', 'deep.h', ''); L.write('day', '2030-01-08', 'deep.m', ''); eq(L.focus('2030-01-08'), 25);
   });
+  t('to-dos, project steps and milestones show on their day, are ticked there and pay once', function () {
+    L.set('todo_tasks', [{ id: 'a', title: 'Call', dueDate: '2031-03-05' }, { id: 'b', title: 'Old', dueDate: '2031-03-01' }, { id: 'c', title: 'No date' }, { id: 'w', title: 'Week', scheduledScope: 'week', scheduledKey: '2031-03-03' }, { id: 'e', title: 'On calendar', dueDate: '2031-03-05', scheduledEventId: 'ev' }]);
+    L.set('planner_events', [{ id: 'ev', name: 'On calendar', date: '2031-03-05T12:00:00' }]);
+    L.set('projects', [{ id: 'p', name: 'Site', status: 'Active', deadline: '2031-03-20', steps: [{ name: 'Draft', dueDate: '2031-03-05', duration: '30' }], milestones: [{ name: 'Online', date: '2031-03-05', status: 'À venir' }] }, { id: 'q', name: 'Over', status: 'Done', steps: [{ name: 'Left', dueDate: '2031-03-01' }] }]);
+    var d = '2031-03-05', names = function (l) { return l.map(function (x) { return x.text; }); };
+    eq([names(L.tasksOn(d, d)), names(L.lateTasks(d)), L.tasks(d).filter(function (x) { return x.week; }).length, L.deadlines('2031-03-20')], [['Call', 'Draft', 'Online'], ['Old'], 1, ['Deadline: Site']]);
+    eq([L.stepDone('p|steps|0', true, d), L.stepDone('p|steps|0', true, d), L.stepDone('p|milestones|0', true, d), L.jar().length], [1, 0, 1, 2]);
+    eq([L.get('projects')[0].milestones[0].status, L.stepDone('p|milestones|0', false, d), L.get('projects')[0].milestones[0].status], ['Terminé', -1, 'À venir']);
+    L.moveTask('todo', 'b', d); L.moveTask('step', 'p|steps|0', '2031-03-09'); eq([names(L.tasksOn(d, d)), L.lateTasks(d).length, L.get('projects')[0].steps[0].dueDate], [['Call', 'Old', 'Online'], 0, '2031-03-09']);
+    L.moveTask('todo', 'a', ''); eq([L.get('todo_tasks').length, names(L.tasksOn(d, d))], [5, ['Old', 'Online']]);
+  });
+  t('meals and content ticked in their own pages reach the jar once, and leave it when unticked', function () {
+    L.set('life_setup', { since: '2031-03-01' }); L.set('repas_manges', { '2031-03-02|d': 'x', '2031-02-02|d': 'x' });
+    L.set('contentos_workspaces', [{ id: 'w' }]); L.set('contentos_ws_w_ideas', [{ id: 'i', title: 'Idea', status: 'done', updatedAt: '2031-03-02T10:00:00' }, { id: 'j', title: 'No', status: 'todo' }]);
+    L.set('contentos_ws_w_videos', [{ id: 'v', title: 'Video', stage: 'published', publishedDate: '2031-03-03' }]);
+    eq([L.syncSport(), L.syncSport(), L.jar().length], [3, 0, 3]); L.set('repas_manges', {}); eq([L.syncSport(), L.jar().length], [-1, 2]);
+  });
+  t('treats: kept in order of amount, marked when enjoyed, removed', function () {
+    var a = L.saveTreat(null, { t: 'Brunch', at: 100 }), b = L.saveTreat(null, { t: 'Book', at: 50 }); L.saveTreat(b, { got: '2031-03-02' });
+    eq(L.treats().map(function (x) { return x.t + (x.got || ''); }), ['Book2031-03-02', 'Brunch']); L.saveTreat(a, null); eq(L.treats().length, 1);
+  });
   out(ok + ' ok, ' + ko + ' failed');
 })();

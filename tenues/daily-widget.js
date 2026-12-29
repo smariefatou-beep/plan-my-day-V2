@@ -9,8 +9,8 @@
     if (!items.length || (!fit && past)) { el.innerHTML = ''; el.style.display = 'none'; return; }
     el.style.display = ''; el.dataset.date = date;
     var f = fit ? E.resolve(fit, items) : {}, ps = E.SLOTS.filter(function (s) { return f[s]; });
-    el.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div class="section-title" style="margin-bottom:0;">Tenue</div>' +
-      '<a href="tenues/index.html" style="color:var(--navy);font-size:12px;font-weight:700;text-decoration:none;">' + (ps.length ? 'Modifier' : 'Choisir une tenue') + ' →</a></div>' +
+    el.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div class="section-title" style="margin-bottom:0;">Outfit</div>' +
+      '<a href="tenues/index.html" style="color:var(--navy);font-size:12px;font-weight:700;text-decoration:none;">' + (ps.length ? 'Change' : 'Choose an outfit') + ' →</a></div>' +
       (ps.length ? '<a href="tenues/index.html" style="display:flex;align-items:center;gap:18px;color:var(--navy);text-decoration:none;"><span style="flex:0 0 132px;">' + window.DressBoard.html(f) + '</span><span style="font-size:13px;line-height:1.7;">' + ps.map(function (s) { return esc(C.title(f[s])); }).join('<br>') + '</span></a>' : '') +
       '<div data-ow style="font-size:12px;color:#7A5410;font-weight:600;margin-top:4px;"></div>';
     window.DressBoard.load(el);

@@ -17,9 +17,9 @@
         S.format(j, { weekday: 'short' }).replace('.', '') + '<br><b style="font-size:15px;">' + (+j.slice(8)) + '</b></button>';
     }
     return h + '</div><div style="display:flex;gap:8px;margin-top:10px;"><label style="' + LABEL + '">Date<input type="date" data-date value="' + o.date + '" style="' + CHAMP + '"></label>' +
-      '<label style="' + LABEL + '">Heure<input type="time" data-heure value="' + (o.heure || S.heureHabituelle()) + '" style="' + CHAMP + '"></label></div>' +
-      '<button type="button" data-planifier style="' + BASE + 'var(--navy);background:var(--navy);color:var(--white);cursor:pointer;width:100%;margin-top:10px;font-size:14px;font-weight:700;">' + (o.calendrier ? 'Enregistrer' : 'Mettre dans mon calendrier') + '</button>' +
-      (o.calendrier ? '<button type="button" data-retirer style="' + BASE + 'transparent;background:none;color:var(--gray);cursor:pointer;width:100%;font-size:14px;font-weight:600;">Retirer du calendrier</button>' : '') + '</div>';
+      '<label style="' + LABEL + '">Time<input type="time" data-heure value="' + (o.heure || S.heureHabituelle()) + '" style="' + CHAMP + '"></label></div>' +
+      '<button type="button" data-planifier style="' + BASE + 'var(--navy);background:var(--navy);color:var(--white);cursor:pointer;width:100%;margin-top:10px;font-size:14px;font-weight:700;">' + (o.calendrier ? 'Save' : 'Put in my calendar') + '</button>' +
+      (o.calendrier ? '<button type="button" data-retirer style="' + BASE + 'transparent;background:none;color:var(--gray);cursor:pointer;width:100%;font-size:14px;font-weight:600;">Take off the calendar</button>' : '') + '</div>';
   }
   function brancher(el, cle, apres) {
     var d = el.querySelector('[data-date]'), t = el.querySelector('[data-heure]'), bs = el.querySelectorAll('[data-vers]');
