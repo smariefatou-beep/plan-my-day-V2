@@ -1,4 +1,4 @@
-// From life/: jsc store.js steps.js tests.js   (the storage is replaced by a plain object)
+// From life/: jsc ../meal-prep/recettes.js ../meal-prep/store.js store.js steps.js tests.js   (the storage is replaced by a plain object)
 (function () {
   var out = typeof print === 'function' ? print : console.log, L = globalThis.Life, ok = 0, ko = 0, mem = {};
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { get length() { return Object.keys(mem).length; }, key: function (i) { return Object.keys(mem)[i]; },
@@ -79,6 +79,12 @@
     var S = globalThis.LifeSteps; eq(S.week('2027-01-04').map(function (s) { return s.id; }), ['r-general', 'r-meal', 'r-out', 'r-work', 'r-projects', 'r-school', 'r-sport', 'r-sleep', 'out', 'meal', 'outfits', 'work', 'projects', 'school', 'sport', 'sleep', 'finance', 'overview']);
     L.saveBook(null, { title: 'B', month: '2027-01' }); eq(S.week('2027-01-04').length, 19); eq(S.next('week', '2027-01-04').id, 'r-general');
     L.write('week', '2027-01-04', 'ok.r-general', true); eq(S.next('week', '2027-01-04').id, 'r-meal'); eq(S.month('2027-01').length, 15);
+  });
+  t('meals: planned meals claim portions, eaten ones leave the freezer', function () {
+    var M = globalThis.Meal, w = '2026-12-28'; M.choisir(w, 'fajitas'); M.prevoir(w, 'fajitas', 3); eq(L.portionsFree('fajitas', w, w), 3);
+    L.setMeal('2026-12-29', 'd', 'fajitas'); eq(L.portionsFree('fajitas', w, w), 2); M.cuisiner(w, 'fajitas', true); eq([L.portionsFree('fajitas', w, w), M.reste('fajitas')], [2, 3]);
+    M.manger('2026-12-29', 'd', 'fajitas', true); eq([L.portionsFree('fajitas', w, w), M.reste('fajitas'), L.mealsOf('2026-12-29')[0].eaten], [2, 2, true]);
+    eq(L.portionsFree('fajitas', '2027-01-04', '2026-12-30'), 2); L.setMeal('2026-12-29', 'd', '', 'Soup'); eq(L.mealsOf('2026-12-29')[0].text, 'Soup');
   });
   out(ok + ' ok, ' + ko + ' failed');
 })();

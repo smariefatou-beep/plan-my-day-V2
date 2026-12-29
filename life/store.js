@@ -133,14 +133,31 @@
   function itemDone(mon, id, d, on) { var t; editItem(mon, id, function (i) { t = i.text; if (on) i.done[d] = true; else delete i.done[d]; }); return reward('item:' + id + '@' + d, on, t); }
   function itemsOn(d) { return items(monday(d)).filter(function (i) { return i.days.indexOf(d) >= 0; }); }
 
+  // ---- Meals of a day: l = lunch, d = dinner; li / di = the recipe chosen in Meal prep, lw = where lunch is eaten.
+  function mealsOf(d) {
+    var m = (rec('week', monday(d)).meals || {})[d] || {}, M = root.Meal;
+    return [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']].map(function (x) {
+      var k = x[0], id = m[k + 'i'], r = id && M && M.recette(id), w = k === 'l' ? m.lw : '';
+      return { k: k, name: w === 'School' ? 'Lunch at school' : w === 'Home' ? 'Lunch at home' : x[1], dish: r ? id : '', text: r ? r.t : m[k] || '', where: w || '', eaten: !!(M && M.mange && M.mange(d, k)) };
+    }).filter(function (x) { return x.text || x.where; });
+  }
+  function setMeal(d, k, id, text) { edit('week', monday(d), function (w) { var a = w.meals = w.meals || {}, m = a[d] = a[d] || {}; delete m[k]; delete m[k + 'i']; if (id) m[k + 'i'] = id; else if (text) m[k] = text; if (!Object.keys(m).length) delete a[d]; }); }
+  // Portions nobody has claimed yet: in the freezer, plus what will be cooked that week, minus the meals already planned.
+  function portionsFree(id, mon, today) {
+    var M = root.Meal, n = M.reste(id), s = M.semaine(mon); if (s.plats.indexOf(id) >= 0 && !M.cuisine(mon, id)) n += M.prevu(mon, id);
+    var from = monday(today) < mon ? monday(today) : mon;
+    for (var d = from; d <= add(mon, 6); d = add(d, 1)) if (d >= today) mealsOf(d).forEach(function (x) { if (x.dish === id && !x.eaten) n--; });
+    return Math.max(0, n);
+  }
+
   // extra(date) adds what other modules already planned: [{cat, text, done}]
   function overview(mon, extra) {
     var w = rec('week', mon), plan = w.plan || {}, order = CATS.map(function (c) { return c.id; });
     function group(l) { return order.map(function (c) { return { cat: c, lines: l.filter(function (x) { return x.cat === c; }) }; }).filter(function (g) { return g.lines.length; }); }
     return {
       days: days(mon).map(function (d) {
-        var l = (extra ? extra(d) : []).slice(), m = (w.meals || {})[d] || {}, s = ((plan.sleep || {}).times || {})[d] || {};
-        [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']].forEach(function (x) { if (m[x[0]]) l.push({ cat: 'meal', text: x[1] + ': ' + m[x[0]] }); });
+        var l = (extra ? extra(d) : []).slice(), s = ((plan.sleep || {}).times || {})[d] || {};
+        mealsOf(d).forEach(function (x) { l.push({ cat: 'meal', text: x.name + (x.text ? ': ' + x.text : ''), done: x.eaten }); });
         items(mon).forEach(function (i) { if (i.days.indexOf(d) >= 0) l.push({ cat: i.cat, text: i.text, item: i.id, done: !!i.done[d] }); });
         ((plan.work || {}).days || []).forEach(function (x) { if (x === d && !l.some(function (y) { return y.cat === 'work'; })) l.push({ cat: 'work', text: 'Work day' }); });
         if (s.bed || s.wake) l.push({ cat: 'sleep', text: [s.wake && 'up at ' + s.wake, s.bed && 'in bed at ' + s.bed].filter(Boolean).join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) });
@@ -248,7 +265,7 @@
     jar().forEach(function (e) { if (e.id.indexOf('sport:') !== 0) return; var o = root.Sport.occ(e.id.slice(6)); if (!o || !o.fini) n += reward(e.id, false); }); return n;
   }
 
-  root.Life = { CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
+  root.Life = { uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
     iso: iso, date: date, add: add, monday: monday, days: days, addMonth: addMonth, monthOf: monthOf, weeksOf: weeksOf, rec: rec, edit: edit, read: read, write: write,
     book: book, books: books, saveBook: saveBook, goal: goal, goals: goals, saveGoal: saveGoal, removeGoal: removeGoal, goalsOfMonth: goalsOfMonth, goalsOfYear: goalsOfYear, outcome: outcome,
     inMonth: inMonth, closeGoal: closeGoal, reopenGoal: reopenGoal, items: items, addItem: addItem, editItem: editItem, removeItem: removeItem, itemDay: itemDay, itemDone: itemDone, itemsOn: itemsOn, overview: overview,

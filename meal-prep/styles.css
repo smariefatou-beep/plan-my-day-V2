@@ -32,3 +32,11 @@ label.lig { cursor: pointer; }
 .champ, textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface); color: var(--navy); font: 500 16px/1.5 'Urbanist', sans-serif; }
 .champ:focus, textarea:focus { outline: none; border-color: var(--navy); background: var(--white); }
 textarea { min-height: 160px; resize: vertical; }
+.mini { width: 64px; flex-shrink: 0; }
+.lig .mini .dessin { width: 100%; }
+.compte { display: flex; align-items: center; flex: 0 0 auto !important; }
+.compte b { min-width: 22px; text-align: center; font-weight: 800; }
+.lig .compte button { margin: 0; width: 40px; color: var(--navy); font-weight: 700; }
+.lig .fait { width: auto; height: auto; min-height: 40px; margin: 0; padding: 8px 12px; font-size: 13px; background: var(--surface); color: var(--navy); }
+.lig .fait[aria-pressed="true"] { background: var(--navy); color: var(--white); }
+@media (max-width: 480px) { .lig:has(.fait) { flex-wrap: wrap; } .lig:has(.fait) > div:not(.compte) { flex: 1 1 80px; } .lig .fait { flex: 1 0 100%; } }

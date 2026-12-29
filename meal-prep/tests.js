@@ -28,5 +28,12 @@
   M.enlever('bolognaise', 'carotte'); ok('retiré à nouveau', !M.recette('bolognaise').x.some(function (x) { return x.k === 'carotte'; }));
   M.noter('bolognaise', 'Faire revenir'); M.origine('bolognaise');
   ok('recette d\'origine, préparation gardée', M.recette('bolognaise').x.length === 5 && M.recette('bolognaise').prepa === 'Faire revenir');
+  M.prevoir(S, 'teriyaki', 4); ok('prévu, pas encore au congélateur', M.prevu(S, 'teriyaki') === 4 && M.reste('teriyaki') === 0);
+  M.cuisiner(S, 'teriyaki', true); M.cuisiner(S, 'teriyaki', true); ok('cuisiné une seule fois', M.reste('teriyaki') === 4);
+  M.manger('2026-12-29', 'd', 'teriyaki', true); M.manger('2026-12-30', 'd', 'teriyaki', true); ok('mangé deux fois', M.reste('teriyaki') === 2 && M.congelateur().length === 1);
+  M.manger('2026-12-29', 'd', 'teriyaki', false); ok('décoché, la portion revient', M.reste('teriyaki') === 3);
+  M.choisir(S, 'teriyaki'); ok('retiré de la semaine, toujours au congélateur', M.reste('teriyaki') === 3 && M.semaine(S).plats.indexOf('teriyaki') < 0);
+  M.manger('2026-12-31', 'd', 'salade', true); ok('sans stock, rien à décompter', M.reste('salade') === 0); M.corriger('salade', 2); ok('correction', M.reste('salade') === 2);
+  M.corriger('salade', -1); M.corriger('salade', -1); M.corriger('salade', -1); M.corriger('salade', 1); ok('jamais sous zéro', M.reste('salade') === 1);
   print(n - ko + '/' + n + ' tests réussis');
 })();

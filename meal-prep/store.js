@@ -1,5 +1,9 @@
 // Meal prep — données. Tout passe par localStorage, que sync.js synchronise entre les appareils.
 //   repas_semaines : { '2026-12-28': { plats: ['fajitas'], pris: ['oignon'] } }   clé = lundi de la semaine
+//                     portions: { fajitas: 4 } = ce que je prévois de cuisiner
+//   repas_cuisines : { '2026-12-28|fajitas': 4 }   portions cuisinées cette semaine-là : elles entrent au congélateur
+//   repas_manges   : { '2026-12-29|d': { id: 'fajitas', c: true } }   repas mangés ; c = pris au congélateur
+//   repas_ajuste   : { fajitas: 2 }   corrections à la main (déjà là avant, donné, mangé en plus…)
 //   repas_recettes : { fajitas: { plus: [{ n: 'Riz', q: '' }], moins: ['mais'], prepa: '…' } }   changements faits dans l'appli
 (function (root) {
   'use strict';
@@ -50,14 +54,30 @@
   function origine(id) { changer(id, function (m) { delete m.plus; delete m.moins; }); }
   function noter(id, t) { changer(id, function (m) { if (t.trim()) m.prepa = t; else delete m.prepa; }); }
 
-  function semaine(l) { var s = lire('repas_semaines')[l] || {}; return { plats: (s.plats || []).filter(recette), pris: s.pris || [] }; }
+  function semaine(l) { var s = lire('repas_semaines')[l] || {}; return { plats: (s.plats || []).filter(recette), pris: s.pris || [], portions: s.portions || {} }; }
   function garder(l, s) { var t = lire('repas_semaines'); if (s.plats.length) t[l] = s; else delete t[l]; ecrire('repas_semaines', t); }
   function choisir(l, id) {
     var s = semaine(l), i = s.plats.indexOf(id);
-    if (i >= 0) s.plats.splice(i, 1);
+    if (i >= 0) { s.plats.splice(i, 1); delete s.portions[id]; }
     else { s.plats.push(id); var ks = recette(id).x.map(function (x) { return x.k; }); s.pris = s.pris.filter(function (k) { return ks.indexOf(k) < 0; }); } // il en faut peut-être plus : à revérifier
     garder(l, s);
   }
+  // ---- Portions. Ce qui reste = cuisiné + corrections - mangé : rien n'est compté deux fois, et décocher remet la portion.
+  function prevu(l, id) { return semaine(l).portions[id] || 1; }
+  function prevoir(l, id, n) { var s = semaine(l); if (s.plats.indexOf(id) < 0) return; s.portions[id] = Math.max(1, Math.min(30, n)); garder(l, s); if (cuisine(l, id)) cuisiner(l, id, true); }
+  function cuisine(l, id) { return lire('repas_cuisines')[l + '|' + id] || 0; }
+  function cuisiner(l, id, on) { var c = lire('repas_cuisines'); if (on) c[l + '|' + id] = prevu(l, id); else delete c[l + '|' + id]; ecrire('repas_cuisines', c); }
+  function reste(id) {
+    var c = lire('repas_cuisines'), m = lire('repas_manges'), n = lire('repas_ajuste')[id] || 0;
+    Object.keys(c).forEach(function (k) { if (k.split('|')[1] === id) n += c[k]; });
+    Object.keys(m).forEach(function (k) { if (m[k].id === id && m[k].c) n--; });
+    return Math.max(0, n);
+  }
+  function mange(j, r) { return lire('repas_manges')[j + '|' + r] || null; }
+  function manger(j, r, id, on) { var c = id && reste(id) > 0, m = lire('repas_manges'); if (on) m[j + '|' + r] = { id: id || '', c: !!c }; else delete m[j + '|' + r]; ecrire('repas_manges', m); }
+  function corriger(id, n) { if (n < 0 && !reste(id)) return; var a = lire('repas_ajuste'); a[id] = (a[id] || 0) + n; if (!a[id]) delete a[id]; ecrire('repas_ajuste', a); }
+  function congelateur() { return D.RECETTES.map(function (r) { return { id: r.id, t: r.t, n: reste(r.id) }; }).filter(function (x) { return x.n; }); }
+
   function prendre(l, k, on) { var s = semaine(l); s.pris = s.pris.filter(function (x) { return x !== k; }); if (on) s.pris.push(k); garder(l, s); }
   function recocher(k) { var t = lire('repas_semaines'); Object.keys(t).forEach(function (l) { t[l].pris = (t[l].pris || []).filter(function (x) { return x !== k; }); }); ecrire('repas_semaines', t); }
 
@@ -82,5 +102,6 @@
   }
 
   root.Meal = { jour: jour, plus: plus, lundi: lundi, format: format, recette: recette, recettes: recettes, ajouter: ajouter, enlever: enlever, origine: origine,
-    noter: noter, semaine: semaine, choisir: choisir, prendre: prendre, courses: courses };
+    noter: noter, semaine: semaine, choisir: choisir, prendre: prendre, courses: courses,
+    prevu: prevu, prevoir: prevoir, cuisine: cuisine, cuisiner: cuisiner, reste: reste, mange: mange, manger: manger, corriger: corriger, congelateur: congelateur };
 })(typeof window !== 'undefined' ? window : globalThis);

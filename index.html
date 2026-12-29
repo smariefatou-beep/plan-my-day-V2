@@ -343,6 +343,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
   .nav-label { font-size: 14px; }
   .nav-item-extra { display: flex; }
+  .nav-item-sub { padding: 7px 16px 7px 50px; }
   .nav-item-more { display: none; }
   .nav-sidebar-divider { display: block; height: 1px; background: var(--border); margin: 10px 8px; }
   .page { height: 100vh; }
@@ -359,7 +360,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
-<link rel="stylesheet" href="life/styles.css?v=1">
+<link rel="stylesheet" href="life/styles.css?v=2">
 </head>
 <body>
 
@@ -422,11 +423,11 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         </div>
       </div>
 
-      <!-- Money jar and shortcuts to the plans (life/app.js) -->
+      <!-- Goals for Today, with school, content, sport, meals, reading and outfit (life/app.js) -->
       <div id="life-dash"></div>
 
       <!-- Today's planner mini -->
-      <div class="section-title">Today's Plan</div>
+      <div class="section-title" id="dash-mini-title">In my calendar today</div>
       <div id="dash-mini-planner"></div>
 
       <!-- Next in Project — surfaces the next actionable project step, so you never wonder "what now?" -->
@@ -713,9 +714,10 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-plan-hub')">
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke="var(--navy)" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><div style="font-weight:700;">Plan My Life</div><div style="font-size:12px;color:var(--gray);">Year → Quarter → Month → Week → Day</div></div>
+          <div><div style="font-weight:700;">Planning</div><div style="font-size:12px;color:var(--gray);">Year → Quarter → Month → Week → Day</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
+        <div class="chips-row" style="margin:12px 0 0 46px;"><button type="button" class="chip lf-chip" onclick="event.stopPropagation();showPage('page-weekly-planning')">Week</button><button type="button" class="chip lf-chip" onclick="event.stopPropagation();showPage('page-monthly-planning')">Month</button><button type="button" class="chip lf-chip" onclick="event.stopPropagation();showPage('page-annual-planning')">Year</button></div>
       </div>
       <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-reading')">
         <div style="display:flex;align-items:center;gap:14px;">
@@ -1150,7 +1152,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   <div class="page" id="page-plan-hub">
     <div class="page-header">
       <button class="back-btn" onclick="goBack()"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 18l-6-6 6-6"/></svg>Back</button>
-      <div style="text-align:right;"><div class="page-title">Plan My Life</div></div>
+      <div style="text-align:right;"><div class="page-title">Planning</div></div>
     </div>
     <div class="page-scroll">
       <div class="card" id="plan-hub-hero" style="background:var(--navy);color:white;cursor:pointer;" onclick="showPage('page-annual-planning')">
@@ -1175,12 +1177,13 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </div>
     </div>
     <div class="page-scroll">
+      <!-- 12-month vision (life/app.js) -->
+      <div id="life-year" style="margin-bottom:8px;"></div>
+
       <!-- Goals for the year (life/app.js) -->
       <div class="section-title" style="margin-top:8px;">Goals for the Year</div>
       <div id="ap-pillars-list"></div>
 
-      <!-- 12-month vision and reading (life/app.js) -->
-      <div id="life-year" style="margin-bottom:8px;"></div>
 
       <!-- 1. Previous Year Review -->
       <div class="card">
@@ -2030,7 +2033,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
     <div class="modal-title" id="modal-title">Add</div>
     <div id="modal-body"></div>
     <div style="display:flex;gap:10px;margin-top:20px;">
-      <button class="btn btn-outline btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-outline btn-full" id="modal-cancel-btn" onclick="closeModal()">Cancel</button>
       <button class="btn btn-primary btn-full" id="modal-save-btn" onclick="saveModal()">Save</button>
     </div>
   </div>
@@ -2287,6 +2290,8 @@ function planGo(id) {
   pageHistory = pageHistory.filter(p => p !== 'page-life-flow');
   while (pageHistory[pageHistory.length - 1] === id) pageHistory.pop();
 }
+// Moving between Year, Quarter, Month and Week stays inside Planning: Back leaves it in one step.
+function planTab(id) { if (id === currentPage) return; showPage(id); pageHistory.pop(); }
 function weeklyPlanGo(d) { weeklyPlanMonday = mondayOfDate(d); planGo('page-weekly-planning'); }
 function monthlyPlanGo(y, m) { monthPlanYear = y; monthPlanM = m; planGo('page-monthly-planning'); }
 
@@ -2326,11 +2331,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 // there's no need to drill into More separately. Pure CSS (.nav-item-extra)
 // decides visibility — mobile keeps the exact same 5-tab bar + More page.
 const MORE_NAV_ITEMS = [
+  { page: 'page-plan-hub', label: 'Planning', icon: '<rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { page: 'page-weekly-planning', label: 'Week', sub: true },
+  { page: 'page-monthly-planning', label: 'Month', sub: true },
+  { page: 'page-annual-planning', label: 'Year', sub: true },
+  { page: 'page-reading', label: 'Reading List', icon: '<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'tenues/index.html', label: 'Tenues', icon: '<path d="M12 8a2 2 0 10-2-2M12 8v2.5L3.6 16A1.5 1.5 0 004.5 19h15a1.5 1.5 0 00.9-3L12 10.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'sport/index.html', label: 'Sport', icon: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'meal-prep/index.html', label: 'Meal prep', icon: '<path d="M4 11h16v5a4 4 0 01-4 4H8a4 4 0 01-4-4v-5zM2 11h20M9 7c-1-1.5 1-2.5 0-4M14 7c-1-1.5 1-2.5 0-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
-  { page: 'page-plan-hub', label: 'Plan My Life', icon: '<rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
-  { page: 'page-reading', label: 'Reading List', icon: '<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-jar', label: 'My Money Jar', icon: '<path d="M7 3h10M8 3v3C6 6.800 5 8.400 5 10.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3M9 13h6M9 16.500h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-life-history', label: 'History', icon: '<path d="M3 12a9 9 0 109-9 9 9 0 00-7.500 4M4 3v4h4M12 8v4l3 2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-roadmap', label: 'Life Roadmap', icon: '<path d="M9 20l-5.5-2V4l5.5 2m0 14l6-2m-6 2V6m6 12l5.5 2V6L15 4m0 14V4m0 0L9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
@@ -2352,8 +2360,8 @@ function renderDesktopSidebarExtras() {
   const nav = document.getElementById('bottom-nav');
   if (!nav || document.getElementById('nav-item-more-hub')) return;
   nav.insertAdjacentHTML('beforeend', MORE_NAV_ITEMS.map((item,i) => `
-    <div class="nav-item nav-item-extra" ${i===0?'id="nav-item-more-hub"':''} ${item.href ? `onclick="window.location.href='${item.href}'"` : `onclick="showPage('${item.page}',this)" data-page="${item.page}"`}>
-      <svg fill="none" viewBox="0 0 24 24">${item.icon}</svg>
+    <div class="nav-item nav-item-extra${item.sub ? ' nav-item-sub' : ''}" ${i===0?'id="nav-item-more-hub"':''} ${item.href ? `onclick="window.location.href='${item.href}'"` : `onclick="showPage('${item.page}',this)" data-page="${item.page}"`}>
+      ${item.sub ? '' : `<svg fill="none" viewBox="0 0 24 24">${item.icon}</svg>`}
       <span class="nav-label">${item.label}</span>
     </div>`).join(''));
   // Sign-out is an action, not a page navigation, so it's kept out of
@@ -2447,7 +2455,7 @@ function refreshDashboard() {
   const totalEvents = todayEvents.length;
 
   // Main focus card — calculate pct from planner events
-  if (plan && plan.mainGoal) {
+  if (plan && plan.mainGoal && Life.rec('day', Life.iso(new Date())).flow) {
     noPlan.style.display = 'none';
     mainFocus.style.display = 'block';
     document.getElementById('focus-goal-text').textContent = plan.mainGoal;
@@ -2477,7 +2485,7 @@ function refreshDashboard() {
       }
     }
   } else {
-    noPlan.style.display = 'block';
+    noPlan.style.display = Life.rec('day', Life.iso(new Date())).flow ? 'none' : 'block';
     mainFocus.style.display = 'none';
   }
 
@@ -2526,17 +2534,21 @@ function refreshDashboard() {
   // Mini planner
   const miniPl = document.getElementById('dash-mini-planner');
   if (!miniPl) return;
-  const sorted = todayEvents.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  // Sport sessions and morning goals are already in Goals for Today, just above.
+  const calendarEvents = todayEvents.filter(e => !e.sportKey && !e.goal);
+  document.getElementById('dash-mini-title').style.display = miniPl.style.display = calendarEvents.length ? '' : 'none';
+  const miniDone = calendarEvents.filter(e => e.done).length, miniPct = calendarEvents.length ? Math.round(miniDone / calendarEvents.length * 100) : 0;
+  const sorted = calendarEvents.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   if (sorted.length === 0) {
     miniPl.innerHTML = `<div style="font-size:13px;color:var(--gray);text-align:center;padding:12px;">Aucun événement planifié. <span style="color:var(--navy);cursor:pointer;" onclick="showPage('page-myday')">Ajouter →</span></div>`;
   } else {
     miniPl.innerHTML =
       `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--gray);">${doneEvents.length}/${sorted.length} terminées</div>
+        <div style="font-size:12px;color:var(--gray);">${miniDone}/${sorted.length} terminées</div>
         <div style="height:6px;flex:1;margin:0 10px;background:var(--border);border-radius:3px;overflow:hidden;">
-          <div style="height:100%;width:${totalEvents>0?Math.round(doneEvents.length/totalEvents*100):0}%;background:${doneEvents.length===totalEvents&&totalEvents>0?'var(--success)':'var(--navy)'};border-radius:3px;transition:width 0.4s;"></div>
+          <div style="height:100%;width:${miniPct}%;background:${miniPct===100?'var(--success)':'var(--navy)'};border-radius:3px;transition:width 0.4s;"></div>
         </div>
-        <div style="font-size:12px;font-weight:700;color:${doneEvents.length===totalEvents&&totalEvents>0?'var(--success)':'var(--navy)'};">${totalEvents>0?Math.round(doneEvents.length/totalEvents*100):0}%</div>
+        <div style="font-size:12px;font-weight:700;color:${miniPct===100?'var(--success)':'var(--navy)'};">${miniPct}%</div>
       </div>` +
       sorted.slice(0, 5).map(e => {
         const safeDate = (e.date||'').replace(/'/g, '');
@@ -2560,6 +2572,7 @@ function refreshDashboard() {
 
   renderDashNextTask();
   renderDashCategoryBreakdown();
+  LifeUI.dash();
 }
 
 // Surfaces the next unfinished step across active projects, so there's
@@ -4457,7 +4470,9 @@ function calWeekGridPointerDown(e, dayIso, hour, colId) {
 let morningSteps = [];
 
 function startMorningFlow() {
-  morningData = { mode: 'productive' };
+  // Opened again the same day: what was already written is there to edit.
+  morningData = Life.rec('day', Life.iso(new Date())).flow ? { ...getData('today_plan', {}) } : {};
+  delete morningData.mode; delete morningData.plannerSlots;
   morningStep = 0;
   buildMorningSteps();
   document.getElementById('morning-modal').classList.add('open');
@@ -4570,13 +4585,9 @@ function mfRemoveExtraTask(idx) {
   }
 }
 
+// One normal plan for everyone, every day. The mode choice and "Plan your hours" are switched off for now: their pages stay below, unused.
 function buildMorningSteps() {
-  morningSteps = ['mode', 'sleep-log', 'evening-habits', 'habits', 'reminders', 'goals', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
-  if (morningData.mode === 'chaos') {
-    morningSteps = ['mode', 'sleep-log', 'evening-habits', 'habits', 'reminders', 'chaos-goals', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
-  } else if (morningData.mode === 'balanced') {
-    morningSteps = ['mode', 'sleep-log', 'evening-habits', 'habits', 'reminders', 'balanced-goals', 'creative', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
-  }
+  morningSteps = ['sleep-log', 'evening-habits', 'habits', 'reminders', 'goals', 'rejection', 'quote', 'motivation', 'contract'];
 }
 
 // Duration helpers
@@ -5219,7 +5230,6 @@ function morningNext() {
     return;
   }
   morningStep++;
-  if (morningStep === 1) buildMorningSteps(); // rebuild after mode select
   renderMorningStep();
 }
 
@@ -5287,19 +5297,6 @@ function finishMorningFlow() {
   if (morningSteps.length === 1) { closeMorningFlow(); showPage(currentPage); return; }
   setData('today_plan', morningData);
   LifeUI.saveMorning(morningData);
-  // Save planner slots
-  if (morningData.plannerSlots) {
-    const existing = getData('planner_events', []);
-    const todayKey = plannerCurrentDate.toDateString();
-    // Only what an earlier run of this flow created is replaced: everything else planned today stays.
-    const mine = existing.filter(e => new Date(e.date).toDateString() === todayKey && e.fromMorning);
-    const other = existing.filter(e => !mine.includes(e));
-    const newSlots = morningData.plannerSlots.filter(s => s.task).map(s => {
-      const old = mine.find(e => e.name === s.task) || {};
-      return { ...old, id: old.id || newEventId(), name: s.task, time: s.time, duration: parseInt(s.duration)||45, type: 'focus', date: plannerCurrentDate.toISOString(), fromMorning: true, goal: !!s.id && s.id !== 'creative' };
-    });
-    if (newSlots.length) setData('planner_events', [...other, ...newSlots]);
-  }
   closeMorningFlow();
   showPage('page-dashboard');
 }
@@ -11311,7 +11308,10 @@ function openModal(title, bodyHtml, saveCallback) {
   saveBtn.style.background = '';
   saveBtn.textContent = 'Enregistrer';
   modalSaveCallback = saveCallback;
+  document.getElementById('modal-cancel-btn').textContent = saveCallback ? 'Cancel' : 'Close';
   document.getElementById('generic-modal').classList.add('open');
+  document.querySelector('#generic-modal .modal-sheet').scrollTop = 0;
+  if (!saveCallback) return; // something to look at or pick from: no keyboard over it
   // Auto-focus first input
   setTimeout(()=>{
     const first = document.querySelector('#modal-body input, #modal-body textarea, #modal-body select');
@@ -11410,9 +11410,10 @@ document.addEventListener('keydown', function(e) {
 <script src="sport/deplacer.js?v=2"></script>
 <script src="sport/daily-widget.js?v=2"></script>
 <script src="meal-prep/recettes.js?v=1"></script>
-<script src="meal-prep/store.js?v=1"></script>
-<script src="life/store.js?v=1"></script>
-<script src="life/steps.js?v=1"></script>
-<script src="life/app.js?v=1"></script>
+<script src="meal-prep/dessins.js?v=1"></script>
+<script src="meal-prep/store.js?v=2"></script>
+<script src="life/store.js?v=2"></script>
+<script src="life/steps.js?v=2"></script>
+<script src="life/app.js?v=2"></script>
 </body>
 </html>
