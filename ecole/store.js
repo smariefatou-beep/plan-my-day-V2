@@ -10,7 +10,9 @@
 (function (root) {
   'use strict';
   var E = root.SchoolEngine, CUR = root.SCHOOL_CURRICULUM;
-  var KEYS = { state: 'school_state', settings: 'school_settings', plan: 'school_plan', history: 'school_history' };
+  // Semestre 1 : school_* · semestre 2 : school2_* (préfixe donné par le curriculum affiché).
+  var P = CUR.storage || 'school';
+  var KEYS = { state: P + '_state', settings: P + '_settings', plan: P + '_plan', history: P + '_history' };
 
   // `__schoolStorage` permet aux tests de travailler sur un stockage isolé, jamais sur tes vraies données.
   function ls() { return root.__schoolStorage || root.localStorage; }

@@ -8,7 +8,8 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link href="https://fonts.cdnfonts.com/css/lemon-milk" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles-s2.css?v=1">
 </head>
 <body>
 
@@ -21,9 +22,13 @@
       <span id="brand-art"></span>
       <div>
         <div class="brand-name">École OS</div>
-        <div class="brand-tag">ESCP · B1 automne 2026 · dans Plan the Day</div>
+        <div class="brand-tag" id="brand-tag">ESCP · B1 · dans Plan the Day</div>
       </div>
     </div>
+    <nav class="semesters" aria-label="Semestre">
+      <a href="index.html?semestre=1&amp;view=subjects" data-sem="1">Semestre 1</a>
+      <a href="index.html" data-sem="2">Semestre 2</a>
+    </nav>
     <a class="chip-btn" href="../index.html">← Plan the Day</a>
   </header>
   <div class="sync-line"><span class="co-account-email"></span> · <span class="co-sync-status">…</span> · <a href="#" onclick="window.__coSignOut && window.__coSignOut();return false;">Déconnexion</a></div>
@@ -40,12 +45,14 @@
 </div>
 
 <script src="curriculum.js?v=13"></script>
-<script src="engine.js?v=12"></script>
-<script src="store.js?v=4"></script>
-<script src="art.js?v=7"></script>
+<script src="curriculum-s2.js?v=1"></script>
+<script src="engine.js?v=13"></script>
+<script src="store.js?v=5"></script>
+<script src="art.js?v=8"></script>
+<script src="art-s2.js?v=1"></script>
 <script src="revisions/plan.js?v=4"></script>
 <script src="solo-plan.js?v=1"></script>
 <script src="solo.js?v=2"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

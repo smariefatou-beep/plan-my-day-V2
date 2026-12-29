@@ -1,0 +1,65 @@
+/* École OS — semestre 2 : la forêt de fées, la nuit. Tout est limité à html.s2 (posé par art-s2.js),
+   le semestre 1 n'est pas concerné. */
+html.s2 {
+  color-scheme: dark;
+  --pink-bg: #0B1026; --land: #121A38; --land-2: #212C54; --card: #182144; --edge: #35437A;
+  --ink: #F1F4FD; --ink-2: #C3CDE8; --ink-3: #9FABCE; --brown: #8C9CCB;
+  --rose: #DCC8F7; --rose-2: #8D7BC9; --rose-soft: #332F62;
+  --sage: #6FCDB2; --sage-soft: #1C4048; --sky: #7FB8E6; --sky-soft: #1F3B62;
+  --cobble: #5FCFC2; --honey: #F6D689; --honey-soft: #3B3650; --peach: #F7A97B; --peach-soft: #4A3850; --lilac-soft: #37336A;
+}
+html.s2 body { background: #0B1026 !important; }
+html.s2 .forest { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+html.s2 .app { background-color: rgba(12, 17, 42, .58); border-color: rgba(141, 123, 201, .45); box-shadow: 0 0 60px rgba(95, 207, 194, .12); }
+html.s2 .tabs { box-shadow: 0 8px 28px rgba(4, 8, 24, .6); }
+html.s2 .sheet-bg { background: rgba(5, 8, 24, .68); }
+
+/* Boutons : la lumière turquoise des champignons */
+html.s2 .btn { background: #8FF0E0; color: #0B1F2E; }
+html.s2 .btn:hover { background: #B4F7EC; }
+html.s2 .btn.soft { background: var(--land-2); color: var(--ink); }
+html.s2 .btn-link, html.s2 a { color: #A6EFE3; }
+html.s2 .chip-btn { color: var(--ink-2); }
+html.s2 .semesters a { color: var(--ink-2); }
+html.s2 .semesters a.on { color: var(--ink); }
+html.s2 .toast { background: #E9E4FB; color: #17193F; }
+html.s2 .toast button { color: #6A2F6E !important; }
+
+/* Textes foncés du semestre 1 → versions claires */
+html.s2 .flag, html.s2 .pill.money, html.s2 .reward, html.s2 .hist .m, html.s2 .rw-budget, html.s2 .level.got { color: #F8DE9F; }
+html.s2 .pill.k-deadline, html.s2 .pill.k-removed, html.s2 .wk.dead, html.s2 .w-del:hover, html.s2 .status.attention { background: #54304F; color: #FFC2CF; }
+html.s2 .pill.k-catchup, html.s2 .wk.catch, html.s2 .status.watch { color: #FFCFAE; }
+html.s2 .pill.k-current, html.s2 .tag.blue, html.s2 .status.routine { color: #BCDDFA; }
+html.s2 .pill.k-seminar, html.s2 .wk.sem, html.s2 .tag { color: #D9CCFA; }
+html.s2 .pill.k-optional, html.s2 .pill.k-mine, html.s2 .wk.mine, html.s2 .status.on-track, html.s2 .pill.restore, html.s2 .rw-state.ok, html.s2 .sprout.done .g-name { color: #B6F0DC; }
+html.s2 [style*="#B35A6E"] { color: #FFB3C3 !important; }
+html.s2 .gentle, html.s2 .level.got, html.s2 .rw.big { border-color: #6B6288; }
+html.s2 .gentle h4 { color: #F8DE9F; }
+html.s2 .sprout.done, html.s2 .wchip.full { background: #1C4048; border-color: #4C9A8C; }
+html.s2 .sprout.done { box-shadow: 0 0 18px rgba(143, 240, 224, .22); }
+html.s2 .wday.today, html.s2 .drop-on { background: #252B5C; }
+html.s2 .pill.restore { border-color: #4C9A8C; }
+html.s2 .inp { color: var(--ink); background: #101836; }
+html.s2 .inp::placeholder { color: var(--ink-3); }
+
+/* Carte et chemin */
+html.s2 .map-wrap { background: #0C1230; border: 1.5px solid var(--edge); }
+html.s2 .map-label, html.s2 .map-pct, html.s2 .map-title { stroke: #0B1230; stroke-width: 4px; }
+html.s2 .map-label { fill: #FFFFFF; font-size: 10.5px; letter-spacing: .05em; }
+html.s2 .map-pct { fill: #D5DFF8; }
+html.s2 .stone { background: #223163; }
+html.s2 .stone.on, html.s2 .sprout.done .g-check { box-shadow: 0 0 12px var(--c, #8FF0E0); }
+html.s2 .stone.on svg path, html.s2 .sprout.done .g-check svg path { stroke: #0E1533; }
+html.s2 .week-card.meadow::before { opacity: 1; }
+
+/* La forêt respire doucement */
+@keyframes s2-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes s2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+html.s2 .ff { animation: s2-twinkle 5s ease-in-out infinite; }
+html.s2 .fairy { animation: s2-float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { html.s2 .ff, html.s2 .fairy { animation: none; } }
+html.s2 .btn:not(.soft) svg [stroke] { stroke: #0B1F2E; }
+/* Les halos débordent librement ; l'en-tête du village reste nocturne */
+html.s2 .brand svg, html.s2 .gplant, html.s2 .plant, html.s2 .pot, html.s2 .piggy { overflow: visible; }
+html.s2 .village-head { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 26%, #151D42), #151D42 75%); }
+html.s2 .vh-name h2 { color: var(--ci); }

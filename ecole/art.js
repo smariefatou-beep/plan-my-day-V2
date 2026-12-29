@@ -2,8 +2,10 @@
 // traits bruns arrondis, aplats pastel, pas d'emoji.
 (function (root) {
   'use strict';
-  var INK = '#8A6A5C';      // trait principal (brun doux)
-  var LEAF = '#9CC896', LEAF2 = '#7FB27E', TRUNK = '#9A7262', CREAM = '#FBF5EA';
+  // Au semestre 2 (forêt de nuit), icônes et symboles passent en traits clairs ; voir art-s2.js.
+  var NIGHT = !!root.SCHOOL_CURRICULUM && root.SCHOOL_CURRICULUM.semester === 2;
+  var INK = NIGHT ? '#E3EAFA' : '#8A6A5C';      // trait principal (brun doux)
+  var LEAF = '#9CC896', LEAF2 = '#7FB27E', TRUNK = '#9A7262', CREAM = NIGHT ? '#26315C' : '#FBF5EA';
 
   function svg(w, h, body, cls) {
     return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
@@ -47,11 +49,18 @@
   function icon(name, color, size) {
     var f = ICONS[name] || ICONS.mine;
     var s = size || 24;
+    if (NIGHT && !color) color = name === 'coin' ? '#B5822F' : '#6353A6';
     return '<svg class="ic" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + f(color || '#F6DCE5') + '</svg>';
   }
 
   // ---------------------------------------------------------------- symboles de matière (24×24)
   var SYMBOLS = {
+    ST11: function (c) { return '<path d="M3 19c4.5 0 5-12 9-12s4.5 12 9 12z" fill="' + c + '"/><path d="M3 19h18M12 7v12" stroke-width="1.2"/>'; },
+    LW11: function (c) { return '<path d="M3.5 9.5L12 4l8.5 5.5z" fill="' + c + '"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7M3.5 19.5h17"/>'; },
+    AC11: function (c) { return '<rect x="5" y="3.5" width="14" height="17" rx="2" fill="' + c + '"/><path d="M8 7.5h8M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16h.1M12 16h.1M15.5 16h.1" stroke-width="2"/>'; },
+    PS11: function (c) { return '<path d="M8 20.5v-3.5c-2.5-1-4-3.3-4-6a7 7 0 0 1 14-.5l2 3.5h-2v2.5a2 2 0 0 1-2 2h-2v2z" fill="' + c + '"/><path d="M8.5 11.5c0-3 4.5-3 4.5-.5 0 1.7-2 1.7-2 3.2" stroke-width="1.2"/>'; },
+    SE11: function (c) { return '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" fill="' + c + '"/><path d="M5 19c3-4 6-7 10-10"/>'; },
+    CO11: function (c) { return '<rect x="4.5" y="5" width="15" height="10.5" rx="1.8" fill="' + c + '"/><path d="M2.5 18.5h19l-1.2 1.5H3.7z"/>'; },
     MA11: function (c) { return '<path d="M4 20L20 20 4 4z" fill="' + c + '"/><path d="M8 16h4.5L8 11.5z" fill="' + CREAM + '"/><path d="M4 8h2M4 12h2" stroke-width="1.2"/>'; },
     EC11: function (c) { return '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="' + c + '"/><path d="M6.5 16.5l3.5-4 3 2.5 4.5-6"/><path d="M15 9h2.5v2.5"/>'; },
     IR11: function (c) { return '<circle cx="12" cy="12" r="8.5" fill="' + c + '"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/>'; },

@@ -30,7 +30,7 @@
   function defaultSettings(cur) {
     return {
       v: 1,
-      capacity: { 0: 330, 1: 300, 2: 270, 3: 270, 4: 360, 5: 360, 6: 360 },
+      capacity: JSON.parse(JSON.stringify(cur.capacity || { 0: 330, 1: 300, 2: 270, 3: 270, 4: 360, 5: 360, 6: 360 })),
       catchupShare: 0.6,      // part max de la capacité restante donnée au rattrapage quand il y a des cours à préparer
       catchupPerSubject: 120, // minutes max de rattrapage d'une même matière par jour
       horizon: 14,
@@ -64,7 +64,7 @@
   // Semaine académique contenant `date` (null avant S1, inBreak pendant une pause).
   function academicWeekOf(cur, date) {
     var best = null;
-    for (var n = 1; n <= 11; n++) {
+    for (var n = 1; cur.calendar.weeks[n]; n++) {
       var ws = cur.calendar.weeks[n];
       if (ws && ws <= date) best = n;
     }
@@ -130,6 +130,14 @@
         });
         if (a.classDate) { a.target = a.classDate; if (a.release > a.classDate) a.release = a.classDate; }
       }
+      // Séance datée (semestre 2) : le jour exact vient de l'agenda ESCP.
+      if (a.date) { a.classDate = a.target = a.date; a.release = null; }
+      if (a.availableFrom && o.release === undefined) a.release = a.availableFrom;
+      // Matière sans syllabus : l'étape reste cochable dans son village, sans être planifiée,
+      // sauf si tu l'as posée toi-même sur un jour.
+      if (subj.awaitingSyllabus && !a.inClass && !a.scheduled && !a.custom && !a.understood && !a.due && !(state.pins || {})[a.id]) {
+        a.waiting = true; a.target = null;
+      }
       out.push(a);
     }
     cur.subjects.forEach(function (subj) {
@@ -191,6 +199,8 @@
     if (a.inClass && s !== 'blocked' && (!a.target || a.target >= today)) return 'inclass';
     if (s === 'blocked' || (a.blocked && s !== 'doing')) return 'blocked';
     if (a.viaRoutine) return 'routine';
+    if (a.understood) return 'reminder'; // jamais planifiée : c'est le rappel de fin de semaine
+    if (a.waiting) return 'waiting';
     if (a.optional) return 'optional';
     if (a.due && a.due < today) return 'missed';
     if (!a.target) return 'open';
@@ -199,6 +209,15 @@
     if (d <= 7) return 'current';
     if (d <= 14) return 'upcoming';
     return 'future';
+  }
+
+  // Rappels « J'ai tout compris » : à partir du samedi de la semaine, tant que la case n'est pas cochée.
+  // La plus récente d'abord.
+  function understandReminders(cur, state, settings, today) {
+    return activities(cur, state, settings).filter(function (a) {
+      if (!a.understood || a.removed || statusOf(state, a.id) === 'done') return false;
+      return addDays(weekStart(cur, a.week), 5) <= today;
+    }).sort(function (x, y) { return y.week - x.week || x.seq - y.seq; });
   }
 
   // ---------------------------------------------------------------- Routines du jour
@@ -396,7 +415,7 @@
       acts.forEach(function (a) {
         if (placedOn[a.id] || a.removed) return;
         if (a.attend && a.classDate === day.date && cls[a.id] === 'inclass') {
-          put(a, day, 'seminar', 2, 'Ton cours de ' + subjOf(a).short + ' — semaine ' + a.week, { free: true });
+          put(a, day, 'seminar', 2, (a.start ? 'De ' + a.start.replace(':', ' h ') + ' à ' + a.end.replace(':', ' h ') + ' · ' : '') + 'Ton cours de ' + subjOf(a).short + ' — semaine ' + a.week, { free: true });
         } else if (a.fixedDate === day.date && isCandidate(a)) {
           put(a, day, 'current', 2, 'Ton rendez-vous de ' + subjOf(a).short + ' du ' + WD[day.weekday] + ' · semaine ' + a.week);
         }
@@ -405,7 +424,7 @@
 
     // 1c) Tâche à faire dans sa semaine, sans jour imposé : le jour le moins chargé de cette semaine.
     acts.filter(function (a) { return a.keepInWeek && !placedOn[a.id] && isCandidate(a) && a.target >= today; }).forEach(function (a) {
-      var win = windowDays(addDays(a.target, -6), a.target);
+      var win = windowDays(addDays(a.target, -6), a.target).filter(function (d) { return released(a, d.date); });
       if (!win.length) return;
       win.sort(function (x, y) { return x.load - y.load; });
       put(a, win[0], 'current', 2, 'À faire cette semaine · ' + subjOf(a).short + ' semaine ' + a.week);
@@ -488,7 +507,7 @@
 
     // 5) Facultatif : seulement s'il n'y a plus de rattrapage en attente et qu'il reste de la place.
     var backlogLeft = behind.some(function (a) { return !placedOn[a.id]; });
-    var opts = backlogLeft ? [] : acts.filter(function (a) { return cls[a.id] === 'optional' && remainingMins(a, state) > 0 && !placedOn[a.id]; });
+    var opts = backlogLeft ? [] : acts.filter(function (a) { return cls[a.id] === 'optional' && !a.attend && remainingMins(a, state) > 0 && !placedOn[a.id]; });
     days.forEach(function (day) {
       if (day.studyCap - day.load < 40) return;
       for (var i = 0; i < opts.length; i++) {
@@ -501,7 +520,7 @@
     // Ordre d'affichage dans la journée : échéances, séminaire, cours, rattrapage, facultatif.
     var KORD = { deadline: 0, seminar: 1, current: 2, catchup: 3, optional: 4 };
     days.forEach(function (d) {
-      d.items.sort(function (x, y) { return (KORD[x.kind] - KORD[y.kind]) || (x.tier - y.tier) || (byId[x.id].seq - byId[y.id].seq); });
+      d.items.sort(function (x, y) { return (KORD[x.kind] - KORD[y.kind]) || (x.tier - y.tier) || (byId[x.id].start && byId[y.id].start ? (byId[x.id].start < byId[y.id].start ? -1 : 1) : 0) || (byId[x.id].seq - byId[y.id].seq); });
       d.over = d.load > d.studyCap;
       delete d.catchBySubj;
     });
@@ -675,7 +694,7 @@
     defaultSettings: defaultSettings, withDefaults: withDefaults, emptyState: emptyState,
     weekStart: weekStart, academicWeekOf: academicWeekOf, subjectById: subjectById,
     activities: activities, statusOf: statusOf, remainingMins: remainingMins, classify: classify,
-    routinesFor: routinesFor, nextInSequence: nextInSequence,
+    routinesFor: routinesFor, understandReminders: understandReminders, nextInSequence: nextInSequence,
     buildPlan: buildPlan, detectMissed: detectMissed, progress: progress, setStatus: setStatus, TIER_LABEL: TIER_LABEL,
     wallet: wallet, reward: reward, weekIsPast: weekIsPast, rewardMins: rewardMins, levelReward: levelReward, extraRewards: extraRewards, newRewards: newRewards, examDate: examDate
   };

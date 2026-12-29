@@ -35,9 +35,12 @@
       h += '<div class="check-item ' + (done ? 'checked' : '') + '" data-school-act="' + esc(a.id) + '" style="border-left:3px solid ' + (s.color || '#1D2A62') + ';padding-left:10px;">' +
         '<div class="check-box"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>' +
         '<div style="flex:1;min-width:0;"><div class="check-label">' + esc(a.title) + '</div>' +
-        '<div style="font-size:11px;color:var(--gray);margin-top:2px;">' + esc(s.short || a.subject) + (a.week && a.week < 12 ? ' · S' + a.week : '') + ' · ' + it.mins + ' min · ' + (it.pinned ? 'Choisi par toi' : KIND[it.kind]) + '</div>' +
+        '<div style="font-size:11px;color:var(--gray);margin-top:2px;">' + esc(s.short || a.subject) + (a.week && C.calendar.weeks[a.week] ? ' · S' + a.week : '') + ' · ' + it.mins + ' min · ' + (it.pinned ? 'Choisi par toi' : KIND[it.kind]) + '</div>' +
         '<div style="font-size:11px;color:var(--gray-light);margin-top:1px;">' + esc(it.reason) + '</div></div></div>';
     });
+    // Fin de semaine : ce qui n'est pas encore coché « compris » (seulement sur la page d'aujourd'hui).
+    var rem = date === S.today() ? E.understandReminders(C, state, S.getSettings(), date) : [];
+    if (rem.length) h += '<div style="font-size:12px;color:var(--gray);padding:8px 0;">À vérifier : est-ce que tout est compris en ' + rem.slice(0, 3).map(function (a) { return esc(E.subjectById(C, a.subject).short) + ' (S' + a.week + ')'; }).join(', ') + (rem.length > 3 ? ' et ' + (rem.length - 3) + ' autres' : '') + ' ? <a href="ecole/index.html?view=today" style="color:var(--navy);font-weight:700;">Cocher</a></div>';
     if (routines.length) {
       // Repliées par défaut pour ne pas repousser la grille horaire du Daily.
       var rDone = routines.filter(function (r) { return rlog[r.id]; }).length;
