@@ -313,14 +313,14 @@
     if (ui.subject) return subjectDetail(subj(ui.subject));
     var pr = E.progress(C, state, settings, today);
     var h = '<h2 class="title">My course map</h2><div class="subtitle">Each house ' + (S2 ? 'in the forest ' : '') + 'is a subject. Tap it to enter its village, open its weeks and tick what you have done.</div>';
-    h += '<div class="grid-2"><div class="map-wrap grain"><svg viewBox="0 0 420 430" role="img" aria-label="Subject map">' + ART.mapScene(S2 ? C.subjects.map(function (s) { return { x: mapPos(s.id)[0], y: mapPos(s.id)[1], c: s.color }; }) : MAP_ROADS);
+    h += '<div class="grid-2"><div class="map-wrap grain"><svg viewBox="0 0 420 430" role="img" aria-label="Subject map">' + ART.mapScene(S2 ? C.subjects.map(function (s) { return { x: mapPos(s.id)[0], y: mapPos(s.id)[1], c: s.color, k: BUILDING[s.id] }; }) : MAP_ROADS);
     // S2 : un halo d'ombre très doux derrière chaque nom, pour l'écrire en ivoire sans contour.
     if (S2) h += '<defs>' + C.subjects.map(function (s) { return '<radialGradient id="lb' + s.id + '"><stop offset="0" stop-color="' + s.ink + '" stop-opacity=".88"/><stop offset=".5" stop-color="' + s.ink + '" stop-opacity=".62"/><stop offset="1" stop-color="' + s.ink + '" stop-opacity="0"/></radialGradient>'; }).join('') + '</defs>';
     C.subjects.forEach(function (s) {
       var p = mapPos(s.id), r = pr[s.id];
       // Un nom long (« International Relations ») passe sur deux lignes pour rester dans la carte.
       var words = s.short.split(' '), lines = s.short.length > 14 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [s.short];
-      h += '<g class="map-place" data-a="subject" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + esc(s.short) + '"><g class="bld"><g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (S2 ? '.8' : '.78') + ')">' + ART.building(BUILDING[s.id], 0, 0, s.color, s.soft) + '</g></g>' +
+      h += '<g class="map-place" data-a="subject" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + esc(s.short) + '">' + (S2 ? '<rect x="' + (p[0] - 42) + '" y="' + (p[1] - 60) + '" width="84" height="104" rx="20" fill="transparent"/>' : '<g class="bld"><g transform="translate(' + p[0] + ' ' + p[1] + ') scale(.78)">' + ART.building(BUILDING[s.id], 0, 0, s.color, s.soft) + '</g></g>') +
         (S2 ? mapName(s, p, lines, r) :
         '<text x="' + p[0] + '" y="' + (p[1] + 18) + '" text-anchor="middle" class="map-label">' + lines.map(function (l, i) { return '<tspan x="' + p[0] + '" dy="' + (i ? 11 : 0) + '">' + esc(l) + '</tspan>'; }).join('') + '</text>' +
         '<text x="' + p[0] + '" y="' + (p[1] + 30 + (lines.length - 1) * 11) + '" text-anchor="middle" class="map-pct">' + (s.noSyllabus ? 'routines' : s.finished ? 'exam done' : r.pct + '% done') + '</text>') + '</g>';
