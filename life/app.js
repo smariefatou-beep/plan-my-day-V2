@@ -1,0 +1,512 @@
+// Life planner: the screens. They live inside Plan the Day (index.html) and use its cards, buttons, chips and modal.
+// Every answer is saved as it is typed; nothing here keeps data of its own (see store.js).
+(function () {
+  'use strict';
+  var L = window.Life, S = window.LifeSteps; if (!L || !S) return;
+  var flow = null, mealDay = '', openAdd = '', year = 0, tab = 'days', draft = {}, open = {};
+  var WHY = ["Remember why you're doing all of this.", "You're building a life where money gives you freedom, not limitations. A life where you can take care of your children, support the people you love, help children who need opportunities, and contribute to the development of your country.",
+    "A life where you can travel, explore the world, create, paint all day if that's what your heart desires, and choose how you spend your time.", "You're working towards a life where you're free to do what you want, when you want, without having to ask for permission.",
+    "Keep going. Everything you're building today is bringing you closer to that life."];
+  var DL = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function today() { return L.iso(new Date()); }
+  function fmt(d, o) { return L.date(d).toLocaleDateString('en-US', o); }
+  function dayName(d) { return fmt(d, { weekday: 'long', month: 'short', day: 'numeric' }); }
+  function monthName(m) { return fmt(m + '-01', { month: 'long', year: 'numeric' }); }
+  function shortMonth(m) { return fmt(m + '-01', { month: 'short' }); }
+  function weekName(mon) { return window.weekLabel(L.date(mon)); }
+  function hours(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + 'h' + (m % 60 ? ('0' + m % 60).slice(-2) : ''); }
+  function cash(n) { return n == null ? 'Not recorded' : (Math.round(n * 100) / 100).toLocaleString('en-US') + ((window.getPurchaseSettings() || {}).currency || ' €'); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function svg(p, n) { return '<svg width="' + (n || 16) + '" height="' + (n || 16) + '" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  var I = { x: svg('<path d="M18 6L6 18M6 6l12 12"/>', 14), go: svg('<path d="M9 18l6-6-6-6"/>', 18), back: '<svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 18l-6-6 6-6"/></svg>', prev: svg('<path d="M15 18l-6-6 6-6"/>', 14), next: svg('<path d="M9 18l6-6-6-6"/>', 14),
+    jar: svg('<path d="M7 3h10M8 3v3c-2 .8-3 2.4-3 4.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3"/><path d="M12 10.500v6M14 11.500h-3a1 1 0 000 2h2a1 1 0 010 2h-3"/>', 18), book: svg('<path d="M4 19.500A2.500 2.500 0 016.500 17H20V2H6.500A2.500 2.500 0 004 4.500v15zM4 19.500A2.500 2.500 0 006.500 22H20v-5"/>', 18) };
+  function attrs(o) { return Object.keys(o || {}).map(function (k) { return o[k] == null ? '' : ' data-' + k + '="' + esc(o[k]) + '"'; }).join(''); }
+  function btn(txt, a, o, cls) { return '<button type="button" class="' + (cls || 'lf-link') + '" data-a="' + a + '"' + attrs(o) + '>' + txt + '</button>'; }
+  function chip(txt, on, a, o) { return '<button type="button" class="chip lf-chip' + (on ? ' selected' : '') + '" aria-pressed="' + !!on + '" data-a="' + a + '"' + attrs(o) + '>' + txt + '</button>'; }
+  function check(txt, on, a, o, sub, extra) {
+    return '<div class="check-item' + (on ? ' checked' : '') + '" role="checkbox" tabindex="0" aria-checked="' + !!on + '" data-a="' + a + '"' + attrs(o) + '><div class="check-box"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>' +
+      '<div style="flex:1;min-width:0;"><div class="check-label">' + esc(txt) + '</div>' + (sub ? '<div class="lf-sub">' + esc(sub) + '</div>' : '') + '</div>' + (extra || '') + '</div>';
+  }
+  function bar(p) { return '<div class="progress-bar" role="progressbar" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill' + (p >= 100 ? ' success' : '') + '" style="width:' + p + '%"></div></div>'; }
+  function title(t, right) { return '<div class="lf-head"><div class="section-title" style="margin:0;">' + t + '</div>' + (right || '') + '</div>'; }
+  function empty(t) { return '<div class="lf-empty">' + t + '</div>'; }
+  function adder(key, ctx, ph, label) {
+    return '<div class="lf-add"><input class="input" data-draft="' + esc(key) + '" data-c="' + esc(JSON.stringify(ctx)) + '" value="' + esc(draft[key] || '') + '" placeholder="' + esc(ph || '') + '" aria-label="' + esc(label || 'New entry') + '">' + btn('Add', 'add', null, 'btn btn-primary btn-sm') + '</div>';
+  }
+  function bound(kind, id, path, o) {
+    o = o || {}; var v = L.read(L.rec(kind, id), path); v = v == null ? '' : v;
+    var a = ' data-kind="' + kind + '" data-id="' + esc(id) + '" data-p="' + esc(path) + '" aria-label="' + esc(o.label || '') + '" placeholder="' + esc(o.ph || '') + '"';
+    if (o.type) return '<input class="input" type="' + o.type + '"' + (o.type === 'number' ? ' inputmode="decimal" min="0" step="any"' : '') + (o.list ? ' list="' + o.list + '"' : '') + a + ' value="' + esc(v) + '">';
+    return '<textarea class="input textarea lf-text" rows="2"' + a + '>' + esc(v) + '</textarea>';
+  }
+
+  // ---- Money jar feedback
+  function pay(n) {
+    if (n) {
+      var b = $('lf-coin') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'lf-coin' }));
+      b.setAttribute('role', 'status'); b.innerHTML = I.jar + '<span>' + (n > 0 ? '+$1' : '−$1') + ' · $' + L.jar().length + '</span>';
+      b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(b.t); b.t = setTimeout(function () { b.classList.remove('on'); }, 1800);
+    }
+    document.querySelectorAll('[data-jar]').forEach(function (e) { e.textContent = '$' + L.jar().length; });
+  }
+  function jarPill() { return '<button type="button" class="lf-pill" data-a="page" data-to="page-jar" aria-label="My Money Jar">' + I.jar + '<span data-jar>$' + L.jar().length + '</span></button>'; }
+
+  // ---- My Day
+  function habitList(d, part) { var r = L.rec('day', d)[part] || {}; return L.habits(part).map(function (h) { return check(h, r[h], 'habit', { d: d, part: part, name: h }); }).join('') || empty('No habits yet. Add them on the Habits page.'); }
+  function habitTally(d, part) { var r = L.rec('day', d)[part] || {}, l = L.habits(part); return l.filter(function (h) { return r[h]; }).length + '/' + l.length; }
+  function fold(key, name, right, body, first) { return '<details class="lf-fold" data-fold="' + key + '"' + ((key in open ? open[key] : first) ? ' open' : '') + '><summary><span>' + name + '</span><span class="lf-right">' + right + '</span></summary><div>' + body + '</div></details>'; }
+  function itemRow(mon, i, d) { return check(i.text, i.done[d], 'item-done', { mon: mon, id: i.id, d: d }, L.catName(i.cat)); }
+  function why() { return '<div class="quote-block lf-why">' + WHY.map(function (p, n) { return '<p' + (n ? '' : ' class="lf-why1"') + '>' + p + '</p>'; }).join('') + '</div>'; }
+  function renderToday(dateObj) {
+    var el = $('myday-life-wrap'); if (!el) return;
+    var d = L.iso(dateObj || new Date()), r = L.rec('day', d), mon = L.monday(d), y = L.add(d, -1), s = sleepOf(d);
+    var ev = L.get('planner_events', []).map(function (e, i) { return { e: e, i: i }; }).filter(function (x) { return x.e.goal && x.e.scheduled !== false && L.iso(new Date(x.e.date)) === d; });
+    var any = L.items(mon).filter(function (i) { return !i.days.length; });
+    el.innerHTML = title('Goals for ' + (d === today() ? 'Today' : fmt(d, { weekday: 'long' })), jarPill()) +
+      ev.map(function (x) { return check(x.e.name, x.e.done, 'event', { i: x.i }, 'Morning plan'); }).join('') +
+      (r.goals || []).map(function (g) { return check(g.text, g.done, 'day-goal', { d: d, id: g.id }, '', btn(I.x, 'day-goal-x', { d: d, id: g.id }, 'lf-x')); }).join('') +
+      L.itemsOn(d).map(function (i) { return itemRow(mon, i, d); }).join('') +
+      adder('day' + d, { t: 'day', d: d }, 'What do I want to accomplish?', 'New goal for the day') +
+      (any.length ? fold('any', 'Any day this week', any.filter(function (i) { return i.done.any; }).length + '/' + any.length, any.map(function (i) { return itemRow(mon, i, 'any'); }).join('')) : '') +
+      fold('night', 'Last night', s ? hours(s.hours) : 'Not recorded', (s ? '<div class="lf-note">' + [s.bed && 'In bed ' + s.bed, s.asleep && 'asleep ' + s.asleep, s.wake && 'up ' + s.wake].filter(Boolean).join(' · ') + (s.dreamType ? '<br>' + esc(s.dreamType) + (s.dreamText ? ': ' + esc(s.dreamText) : '') : '') + '</div>' : '') + (d === today() ? btn(s ? 'Edit my night' : 'Record my night', 'night', null, 'btn btn-outline btn-sm') : '')) +
+      fold('morning', 'Morning routine', habitTally(d, 'morning'), habitList(d, 'morning')) +
+      fold('evening', 'Evening habits, ' + (d === today() ? 'yesterday' : fmt(y, { weekday: 'long' })), habitTally(y, 'evening'), '<div class="lf-note">The evening routine starts at 9:30 PM.</div>' + habitList(y, 'evening')) +
+      fold('promise', 'My motivation and commitment', r.signedAt ? 'Signed' : '', '<label class="label">My Motivation for Today</label>' + bound('day', d, 'motivation', { label: 'My Motivation for Today', ph: "I'm doing this because…" }) +
+        '<label class="label" style="margin-top:12px;">I commit to following through today</label><div class="lf-add">' + bound('day', d, 'signature', { type: 'text', label: 'Signature', ph: 'Sign here…' }) + btn(r.signedAt ? 'Signed' : 'Sign', 'sign', { d: d }, 'btn btn-sm ' + (r.signedAt ? 'btn-success' : 'btn-primary')) + '</div>') +
+      fold('why', "Why I'm doing all of this", '', why(), d === today() && !r.flow);
+  }
+
+  // ---- Morning flow pieces (index.html keeps the flow itself)
+  function sleepOf(d) { return L.get('sleep_log', []).filter(function (e) { return String(e.date || '').slice(0, 10) === d; })[0]; }
+  var DREAMS = ['Dream', 'Nightmare', 'Neutral', 'No dream remembered'];
+  function sleepTop() {
+    var e = sleepOf(today()) || {};
+    function row(l, id, v) { return '<div class="mf-sl-row"><label class="mf-sl-label" for="' + id + '">' + l + '</label><input type="time" class="mf-sl-input" id="' + id + '" value="' + esc(v || '') + '" onchange="mfCalcSleep()"></div>'; }
+    return '<div class="card card-sm" style="margin-bottom:12px;">' + row('I went to bed at', 'mf-sl-bed', e.bed) + row('I fell asleep at', 'mf-sl-asleep', e.asleep) + row('I woke up at', 'mf-sl-wake', e.wake) +
+      '<div class="mf-sl-row"><span class="mf-sl-label">Time asleep</span><span id="mf-sl-hours" style="font-size:14px;font-weight:800;">—</span></div></div>' +
+      '<div class="card card-sm" style="margin-bottom:12px;"><div class="label">Did I have any dreams?</div><div class="chips-row" id="mf-dream">' + DREAMS.map(function (x) { return chip(x, e.dreamType === x, 'dream', { v: x }); }).join('') + '</div>' +
+      '<textarea class="input textarea lf-text" id="mf-dream-text" rows="3" style="margin-top:12px;' + (e.dreamType && e.dreamType !== DREAMS[3] ? '' : 'display:none;') + '" placeholder="Describe the dream…" aria-label="Describe the dream">' + esc(e.dreamText) + '</textarea></div>';
+  }
+  function sleepRead() { var c = document.querySelector('#mf-dream .selected'), t = c ? c.dataset.v : ''; return { asleep: $('mf-sl-asleep').value, dreamType: t, dreamText: t && t !== DREAMS[3] ? $('mf-dream-text').value : '' }; }
+  function eveningStep() {
+    var y = L.add(today(), -1);
+    return '<div style="margin-bottom:20px;"><div class="lf-h1">Yesterday evening</div><div class="lf-note">' + dayName(y) + '. The evening routine starts at 9:30 PM. Tick what you did.</div></div>' + habitList(y, 'evening');
+  }
+  function morningStepHtml() { return '<div style="margin-bottom:20px;"><div class="lf-h1">Morning routine</div><div class="lf-note">Tick what you have done so far. You can finish later in My Day.</div></div>' + habitList(today(), 'morning'); }
+  function weekCard() {
+    var l = L.itemsOn(today()); if (!l.length) return '';
+    return '<div class="card card-sm" style="margin-top:10px;"><div class="label">Already in my week for today</div>' + l.map(function (i) { return '<div class="lf-line">' + esc(i.text) + ' <span>' + L.catName(i.cat) + '</span></div>'; }).join('') + '</div>';
+  }
+  function saveMorning(m) {
+    L.edit('day', today(), function (r) {
+      r.flow = true; if (m.mode) r.mode = m.mode;
+      r.main = [m.mainGoal, m.nonNeg, m.smallTask, m.todo, m.obligation].filter(Boolean);
+      if (m.motivation) r.motivation = m.motivation; if (m.signature) { r.signature = m.signature; r.signedAt = r.signedAt || new Date().toISOString(); }
+    });
+  }
+
+  // ---- Goals
+  function goalCard(g, m, plain) {
+    var st = L.STATUS, sub = [L.catName(g.cat), g.priority + ' priority', m ? '' : g.months.map(shortMonth).join(', ')].filter(Boolean).join(' · ');
+    var frozen = m && (g.closed || {})[m];
+    return '<div class="card card-sm lf-goal"><button type="button" class="lf-open" data-a="goal" data-id="' + esc(g.id) + '"><span class="lf-strong">' + esc(g.name) + '</span><span class="lf-sub">' + esc(sub) + '</span>' + (g.why ? '<span class="lf-sub">Why: ' + esc(g.why) + '</span>' : '') + (g.expected ? '<span class="lf-sub">Expected: ' + esc(g.expected) + '</span>' : '') + '</button>' +
+      '<div class="lf-prog">' + bar(g.progress || 0) + '<span>' + (g.progress || 0) + '%</span></div>' +
+      (plain ? '' : frozen ? '<div class="lf-sub">' + L.outcome(g) + (g.decision === 'carry' ? ' · Carried over' : ' · Left in ' + shortMonth(m)) + '</div>' : '<div class="chips-row lf-tight">' + st.map(function (s) { return chip(s, g.status === s, 'goal-status', { id: g.id, v: s }); }).join('') + '</div>') + '</div>';
+  }
+  function goalList(l, m) {
+    return L.CATS.map(function (c) { var x = l.filter(function (g) { return g.cat === c.id; }); return x.length ? '<div class="lf-cat">' + c.name + '</div>' + x.map(function (g) { return goalCard(g, m); }).join('') : ''; }).join('');
+  }
+  function monthChips(on, y) { return '<div class="chips-row lf-tight">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { var m = y + '-' + ('0' + n).slice(-2); return chip(shortMonth(m), on.indexOf(m) >= 0, 'pick', { v: m }); }).join('') + '</div>'; }
+  function options(l, v) { return l.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
+  function field(l, h) { return '<div class="field"><label class="label">' + l + '</label>' + h + '</div>'; }
+  function input(id, v, ph, t) { return '<input class="input" id="' + id + '" type="' + (t || 'text') + '" value="' + esc(v) + '" placeholder="' + esc(ph || '') + '">'; }
+  function same(l) { return l.map(function (x) { return [x, x]; }); }
+  function modal(t, h, fn) { window.openModal(t, h, fn); $('modal-save-btn').textContent = 'Save'; }
+  function range(v) { return '<div class="lf-prog"><input type="range" id="lg-prog" min="0" max="100" step="5" value="' + v + '" aria-label="Progress" oninput="this.nextElementSibling.textContent=this.value+\'%\'"><span>' + v + '%</span></div>'; }
+  function openGoal(id, pre) {
+    if (id && id.indexOf('book:') === 0) return openBook(id.slice(5));
+    var g = id ? L.goal(id) : Object.assign({ cat: 'growth', name: '', why: '', expected: '', priority: 'Medium', status: 'Not Started', progress: 0, months: [], year: new Date().getFullYear(), yearly: false }, pre), y = g.year || +(g.months[0] || today()).slice(0, 4);
+    if (!g) return;
+    modal(id ? 'Edit goal' : 'New goal', field('Goal', input('lg-name', g.name, 'Run 5 km without stopping')) + field('Category', '<select class="input" id="lg-cat">' + options(L.CATS.filter(function (c) { return c.id !== 'reading' || g.cat === 'reading'; }).map(function (c) { return [c.id, c.name]; }), g.cat) + '</select>') +
+      field('Why this goal matters', input('lg-why', g.why)) + field('Expected result', input('lg-exp', g.expected)) + field('Priority', '<select class="input" id="lg-prio">' + options(same(['High', 'Medium', 'Low']), g.priority) + '</select>') +
+      field('Months of ' + y, '<div id="lg-months">' + monthChips(g.months, y) + '</div>') + (id ? field('Progress', range(g.progress)) : '') +
+      '<label class="lf-tick"><input type="checkbox" id="lg-year"' + (g.yearly ? ' checked' : '') + '> A goal for the whole year</label>' + (id ? btn('Delete this goal', 'goal-x', { id: id }, 'lf-danger') : '') + '<div class="lf-note">For a book, use the Reading List: it becomes a goal by itself.</div>', function () {
+      var n = $('lg-name').value.trim(); if (!n) return;
+      var f = { name: n, cat: $('lg-cat').value, why: $('lg-why').value.trim(), expected: $('lg-exp').value.trim(), priority: $('lg-prio').value, yearly: $('lg-year').checked, year: y,
+        months: g.months.filter(function (m) { return +m.slice(0, 4) !== y; }).concat([].map.call(document.querySelectorAll('#lg-months .selected'), function (c) { return c.dataset.v; })).sort() };
+      if (id) f.progress = +$('lg-prog').value; L.saveGoal(id || null, f); refresh();
+    });
+  }
+  function openBook(id, pre) {
+    var b = id ? L.book(id) : Object.assign({ title: '', author: '', notes: '', status: 'To Read', progress: 0, month: '', year: year || new Date().getFullYear() }, pre); if (!b) return;
+    var y = b.year || year || new Date().getFullYear(), ms = [['', 'No month yet']];
+    [y, y + 1].forEach(function (k) { for (var n = 1; n < 13; n++) { var m = k + '-' + ('0' + n).slice(-2); ms.push([m, monthName(m)]); } });
+    modal(id ? 'Edit book' : 'New book', field('Title', input('lb-title', b.title, 'Atomic Habits')) + field('Author', input('lb-author', b.author)) + field('Month', '<select class="input" id="lb-month">' + options(ms, b.month) + '</select>') +
+      '<label class="lf-tick"><input type="checkbox" id="lb-year"' + (b.year ? ' checked' : '') + '> I want to finish it before the end of ' + y + '</label>' + field('Status', '<select class="input" id="lb-status">' + options(same(L.BOOK_STATUS), b.status) + '</select>') + field('Progress', range(b.progress || 0)) +
+      field('Notes', '<textarea class="input textarea" id="lb-notes">' + esc(b.notes) + '</textarea>') + (id ? btn('Delete this book', 'goal-x', { id: 'book:' + id }, 'lf-danger') : ''), function () {
+      var t = $('lb-title').value.trim(); if (!t) return;
+      L.saveBook(id || null, { title: t, author: $('lb-author').value.trim(), notes: $('lb-notes').value.trim(), month: $('lb-month').value, year: $('lb-year').checked ? y : 0, status: $('lb-status').value, progress: +$('lg-prog').value }); refresh();
+    });
+  }
+
+  // ---- Weekly actions
+  function dayChips(sel, a, o, mon) { return '<div class="lf-days">' + L.days(mon).map(function (d, n) { var on = sel.indexOf(d) >= 0; return '<button type="button" class="lf-day' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + dayName(d) + '" data-a="' + a + '" data-v="' + d + '"' + attrs(o) + '>' + DL[n] + '</button>'; }).join('') + '</div>'; }
+  function actions(mon, l) { return l.map(function (i) { return '<div class="lf-item"><div class="lf-row"><span>' + esc(i.text) + '</span>' + btn(I.x, 'item-x', { mon: mon, id: i.id }, 'lf-x') + '</div>' + dayChips(i.days, 'item-day', { mon: mon, id: i.id }, mon) + '</div>'; }).join(''); }
+  function monthBlock(mon, cat) {
+    var gs = L.goalsOfMonth(L.monthOf(mon)).filter(function (g) { return (cat === 'month' ? S.LOOSE.indexOf(g.cat) >= 0 : g.cat === cat) && !(g.closed || {})[L.monthOf(mon)]; }), all = L.items(mon);
+    return gs.map(function (g) {
+      var l = all.filter(function (i) { return i.goal === g.id; });
+      return '<div class="card card-sm"><div class="lf-sub">Goal of ' + monthName(L.monthOf(mon)) + '</div><div class="lf-strong">' + esc(g.name) + '</div><div class="lf-prog">' + bar(g.progress) + '<span>' + g.progress + '%</span></div>' + actions(mon, l) +
+        (g.book && !l.length ? btn('Dedicate this week to it', 'read-week', { mon: mon, id: g.id }, 'btn btn-outline btn-sm') : '') + adder('g' + g.id + mon, { t: 'item', mon: mon, cat: g.cat, goal: g.id }, 'An action for this week', 'Action for ' + g.name) + '</div>';
+    }).join('');
+  }
+  function extra(d) { try { return window.Sport ? window.Sport.leJour(d).map(function (o) { return { cat: 'sport', text: o.seance.t, done: o.fini }; }) : []; } catch (e) { return []; } }
+  function overviewHtml(mon) {
+    var o = L.overview(mon, extra);
+    function lines(g, d) { return g.map(function (x) { return '<div class="lf-ov"><b>' + L.catName(x.cat) + '</b><div>' + x.lines.map(function (l) {
+      return l.item ? '<button type="button" class="lf-do' + (l.done ? ' on' : '') + '" role="checkbox" aria-checked="' + !!l.done + '" data-a="item-done" data-mon="' + mon + '" data-id="' + l.item + '" data-d="' + d + '"><i></i>' + esc(l.text) + '</button>' : '<div class="lf-plain' + (l.done ? ' on' : '') + '">' + esc(l.text) + '</div>'; }).join('') + '</div></div>'; }).join(''); }
+    return o.days.map(function (x) { return '<div class="card card-sm lf-dayc' + (x.date === today() ? ' now' : '') + '"><div class="lf-strong">' + dayName(x.date) + '</div>' + (lines(x.groups, x.date) || empty('Free')) + '</div>'; }).join('') +
+      (o.any.length ? '<div class="card card-sm lf-dayc"><div class="lf-strong">Any day this week</div>' + lines(o.any, 'any') + '</div>' : '');
+  }
+
+  // ---- Guided week and month
+  function where(st) { var w = flow.kind === 'week'; return st.from ? { id: w ? L.add(flow.id, -7) : L.addMonth(flow.id, -1), base: 'review.' + st.cat + '.' } : { id: flow.id, base: 'plan.' + st.cat + '.' }; }
+  function periodName(kind, id) { return kind === 'week' ? weekName(id) : monthName(id); }
+  function dishes(mon) { return window.Meal ? window.Meal.semaine(mon).plats.map(function (p) { return window.Meal.recette(p).t; }) : []; }
+  function facts(st, id) {
+    var o = [], w = flow.kind === 'week', from = w ? id : id + '-01', to = w ? L.add(id, 6) : L.add(L.addMonth(id, 1) + '-01', -1), x;
+    if (st.from) {
+      if (st.cat === 'sleep' && (x = L.sleepAvg(from, to)) != null) o.push('Average in your sleep log: ' + hours(x));
+      if (st.cat === 'sport' && (x = L.metrics(from, to).sport)) o.push(plural(x, 'session') + ' recorded');
+      if (st.cat === 'meal' && w && (x = dishes(id)).length) o.push('Dishes chosen: ' + x.join(', '));
+      if (st.cat === 'finance') { x = L.monthMoney(id); o.push('Earned: ' + cash(x.earned), 'Spent: ' + cash(x.spent)); }
+      if (w) L.items(id).filter(function (i) { return i.cat === st.cat; }).forEach(function (i) { o.push((Object.keys(i.done).length ? 'Done: ' : 'Planned: ') + i.text); });
+      else L.goalsOfMonth(id).filter(function (g) { return g.cat === st.cat; }).forEach(function (g) { o.push(L.outcome(g) + ': ' + g.name); });
+    } else if (w) {
+      if (st.cat === 'sport' && window.Sport) L.days(id).forEach(function (d) { extra(d).forEach(function (s) { o.push(fmt(d, { weekday: 'long' }) + ': ' + s.text); }); });
+      if (st.cat === 'meal' && (x = dishes(id)).length) o.push('Dishes chosen in Meal prep: ' + x.join(', '));
+      if (st.cat === 'school') exams(id).forEach(function (e) { o.push(e); });
+    }
+    return o.length ? '<div class="alert alert-info lf-facts"><div>' + o.map(esc).join('<br>') + '</div></div>' : '';
+  }
+  function exams(mon) {
+    try {
+      var C = window.SCHOOL_CURRICULUM, E = window.SchoolEngine, s = window.SchoolStore.getSettings();
+      return C.assessments.map(function (x) { return { d: E.examDate(s, x), x: x }; }).filter(function (e) { return e.d && e.d >= mon && e.d <= L.add(mon, 13); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; })
+        .map(function (e) { var u = E.subjectById(C, e.x.subject) || {}; return dayName(e.d) + ': ' + (u.short || '') + ' ' + (e.x.title || e.x.name || 'exam'); });
+    } catch (e) { return []; }
+  }
+  function auto(st, f, id) {
+    if (f.t !== 'num' || !st.from) return null;
+    if (st.cat === 'sleep') { var a = L.sleepAvg(id, L.add(id, 6)); return a == null ? null : Math.round(a * 10) / 10; }
+    if (st.cat === 'sport') return L.metrics(id, L.add(id, 6)).sport || null;
+    var n = 0; L.items(id).forEach(function (i) { if (i.cat === 'out') n += Object.keys(i.done).length; }); return n || null;
+  }
+  function fieldHtml(st, f) {
+    var w = where(st), path = w.base + f.k, k = flow.kind, v = f.k ? L.read(L.rec(k, w.id), path) : null, lab = f.l ? '<div class="lf-q">' + f.l + '</div>' : '', o = { kind: k, id: w.id, p: path };
+    switch (f.t) {
+      case 'score': return lab + '<div class="rating-row lf-score">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" class="rating-dot' + (n <= v ? ' active' : '') + '" aria-label="' + n + ' out of 10" data-a="set" data-v="' + n + '" data-n="1"' + attrs(o) + '>' + n + '</button>'; }).join('') + '</div>';
+      case 'choice': return lab + '<div class="chips-row">' + f.o.map(function (x) { return chip(x, v === x, 'set', Object.assign({ v: x }, o)); }).join('') + '</div>';
+      case 'num': return lab + bound(k, w.id, path, { type: 'number', label: f.l });
+      case 'list': return lab + [0, 1, 2].map(function (n) { return '<div class="lf-three"><span>' + (n + 1) + '</span>' + bound(k, w.id, path + '.' + n, { type: 'text', label: f.l + ' ' + (n + 1) }) + '</div>'; }).join('');
+      case 'items': var first = st.f.filter(function (x) { return x.t === 'items'; })[0] === f;
+        return lab + actions(flow.id, L.items(flow.id).filter(function (i) { return i.cat === st.cat && !i.goal && (i.q === f.k || (first && !i.q)); })) + adder(st.id + f.k, { t: 'item', mon: flow.id, cat: st.cat, q: f.k }, f.ph, f.l);
+      case 'days': return lab + dayChips(v || [], 'toggle', o, flow.id);
+      case 'projects': var all = L.get('projects', []).map(function (p) { return p.name; }).filter(Boolean); (v || []).forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); });
+        return lab + '<div class="chips-row">' + all.map(function (x) { return chip(esc(x), (v || []).indexOf(x) >= 0, 'toggle', Object.assign({ v: x }, o)); }).join('') + '</div>' + adder('proj', { t: 'proj', id: flow.id, p: path }, 'Another project', 'Another project');
+      case 'confirm': return '<div class="card" style="text-align:center;"><div class="lf-h1" style="margin-bottom:18px;">' + f.l + '</div>' + btn(v ? 'Yes, confirmed' : 'Yes, my outfits are planned', 'set', Object.assign({ v: v ? '' : 1, n: 1 }, o), 'btn btn-full ' + (v ? 'btn-success' : 'btn-primary')) + '<a class="lf-link" style="display:inline-block;margin-top:16px;" href="tenues/index.html">Open Tenues</a></div>';
+      case 'meals': return lab + meals();
+      case 'shopping': return lab + shopping();
+      case 'sleep': return lab + '<div class="lf-times"><span></span><b>Wake up</b><b>Bed time</b>' + L.days(flow.id).map(function (d) { var b = 'plan.sleep.times.' + d; return '<span>' + fmt(d, { weekday: 'long' }) + '</span>' + bound('week', flow.id, b + '.wake', { type: 'time', label: 'Wake up, ' + dayName(d) }) + bound('week', flow.id, b + '.bed', { type: 'time', label: 'Bed time, ' + dayName(d) }); }).join('') + '</div>' + btn("Use Monday's times every day", 'same-sleep', null, 'btn btn-outline btn-sm');
+      case 'money': return moneyFields(L.add(flow.id, -7));
+      case 'overview': return overviewHtml(flow.id);
+      case 'carry': return carry();
+      case 'goals': return monthGoals(flow.id);
+      case 'weeks': return spread(flow.id);
+      default: return lab + bound(k, w.id, path, { label: f.l, ph: f.ph });
+    }
+  }
+  function moneyFields(mon) {
+    return '<div class="lf-note" style="margin-bottom:14px;">Week of ' + weekName(mon) + '</div><div class="lf-q">How much money did I spend this week?</div>' + bound('week', mon, 'finance.spent', { type: 'number', label: 'Money spent' }) + '<div class="lf-q">How much money did I earn this week?</div>' + bound('week', mon, 'finance.earned', { type: 'number', label: 'Money earned' });
+  }
+  function meals() {
+    var ds = L.days(flow.id), m = L.rec('week', flow.id).meals || {}; if (ds.indexOf(mealDay) < 0) mealDay = ds[0];
+    var known = dishes(flow.id); ds.forEach(function (d) { ['b', 'l', 'd'].forEach(function (k) { var x = (m[d] || {})[k]; if (x && known.indexOf(x) < 0) known.push(x); }); });
+    return '<div class="lf-days">' + ds.map(function (d, n) { var full = Object.keys(m[d] || {}).length; return '<button type="button" class="lf-day' + (d === mealDay ? ' on' : '') + (full ? ' dot' : '') + '" aria-pressed="' + (d === mealDay) + '" aria-label="' + dayName(d) + (full ? ', ' + plural(full, 'meal') : '') + '" data-a="meal-day" data-v="' + d + '">' + DL[n] + '</button>'; }).join('') + '</div>' +
+      '<div class="card card-sm" style="margin-top:10px;"><div class="lf-strong" style="margin-bottom:10px;">' + dayName(mealDay) + '</div>' + [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']].map(function (x) { return '<div class="lf-meal"><span>' + x[1] + '</span>' + bound('week', flow.id, 'meals.' + mealDay + '.' + x[0], { type: 'text', label: x[1], list: 'lf-dishes' }) + '</div>'; }).join('') +
+      '</div><datalist id="lf-dishes">' + known.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+  }
+  function shopping() {
+    var auto = window.Meal ? [].concat.apply([], window.Meal.courses(flow.id).map(function (r) { return r.x; })) : [];
+    return (auto.length ? '<div class="lf-note">From the dishes chosen in Meal prep</div>' + auto.map(function (c) { return check(c.nom, c.pris, 'grocery', { k: c.k }, c.total); }).join('') : '') +
+      (L.rec('week', flow.id).shopping || []).map(function (s, n) { return check(s.text, s.done, 'shop', { n: n }, '', btn(I.x, 'shop-x', { n: n }, 'lf-x')); }).join('') + adder('shop', { t: 'shop' }, 'Add an item', 'Grocery item');
+  }
+  function toClose(m) { return L.goalsOfMonth(m).filter(function (g) { return g.status !== 'Completed' || g.decision; }); }
+  function carry() {
+    var p = L.addMonth(flow.id, -1), l = L.goalsOfMonth(p); if (!l.length) return empty('No goals were set for ' + monthName(p) + '.');
+    return ['Completed', 'Partially completed', 'Not completed'].map(function (o) {
+      var x = l.filter(function (g) { return L.outcome(g) === o; }); return x.length ? '<div class="lf-cat">' + o + '</div>' + x.map(function (g) {
+        return '<div class="card card-sm"><div class="lf-strong">' + esc(g.name) + '</div><div class="lf-prog">' + bar(g.progress) + '<span>' + g.progress + '%</span></div>' + (g.decision ? '<div class="lf-row"><span class="lf-sub">' + (g.decision === 'carry' ? 'Continues in ' + monthName(flow.id) : 'Stays in ' + monthName(p)) + '</span>' + btn('Change', 'reopen', { id: g.id, m: p }) + '</div>' :
+          o === 'Completed' ? '' : '<div class="lf-two">' + btn('Continue in ' + shortMonth(flow.id), 'close', { id: g.id, m: p, v: 1 }, 'btn btn-primary btn-sm') + btn('Leave it there', 'close', { id: g.id, m: p }, 'btn btn-outline btn-sm') + '</div>') + '</div>'; }).join('') : '';
+    }).join('');
+  }
+  function monthGoals(m) {
+    var y = +m.slice(0, 4), v = L.read(L.rec('year', String(y)), 'vision.' + m) || {}, l = L.goalsOfMonth(m), ids = l.map(function (g) { return g.id; });
+    var more = L.goalsOfYear(y).filter(function (g) { return ids.indexOf(g.id) < 0 && g.status !== 'Completed'; }), bk = L.books().filter(function (b) { return !b.month && b.status !== 'Completed'; });
+    return (v.experience || v.focus ? '<div class="alert alert-info lf-facts"><div>' + [v.experience && 'To experience: ' + esc(v.experience), v.focus && 'Focus: ' + esc(v.focus)].filter(Boolean).join('<br>') + '</div></div>' : '') +
+      (goalList(l, m) || empty('No goals yet for ' + monthName(m) + '.')) + btn('Add a goal', 'goal-new', { m: m }, 'btn btn-primary btn-full lf-gap') +
+      (more.length ? '<div class="lf-cat">From your year plan</div><div class="chips-row">' + more.map(function (g) { return chip('+ ' + esc(g.name), false, 'in-month', { id: g.id, m: m }); }).join('') + '</div>' : '') +
+      (bk.length ? '<div class="lf-cat">Books without a month</div><div class="chips-row">' + bk.map(function (b) { return chip('+ ' + esc(b.title), false, 'in-month', { id: 'book:' + b.id, m: m }); }).join('') + '</div>' : '');
+  }
+  function spread(m) {
+    var l = L.goalsOfMonth(m).filter(function (g) { return !(g.closed || {})[m] && g.status !== 'Completed'; }); if (!l.length) return empty('Add goals for the month first, on the page before.');
+    return l.map(function (g) {
+      return '<div class="card card-sm"><div class="lf-strong" style="margin-bottom:6px;">' + esc(g.name) + '</div>' + L.weeksOf(m).map(function (w) {
+        var k = g.id + w, x = L.items(w).filter(function (i) { return i.goal === g.id; });
+        return '<div class="lf-wk"><div class="lf-row"><span class="lf-sub">' + weekName(w) + '</span>' + btn(openAdd === k ? 'Close' : '+ Action', 'open-add', { v: k }) + '</div>' + x.map(function (i) { return '<div class="lf-row"><span>' + esc(i.text) + '</span>' + btn(I.x, 'item-x', { mon: w, id: i.id }, 'lf-x') + '</div>'; }).join('') + (openAdd === k ? adder('s' + k, { t: 'item', mon: w, cat: g.cat, goal: g.id }, g.book ? 'Read 3 chapters' : 'One concrete action', 'Action for the week of ' + weekName(w)) : '') + '</div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  function any(v) { return v && typeof v === 'object' ? Object.keys(v).some(function (k) { return any(v[k]); }) : v != null && v !== ''; }
+  function filled(st) {
+    if (st.f.some(function (f) { return ['overview', 'carry', 'goals', 'weeks', 'money'].indexOf(f.t) >= 0; }) || st.id === 'month') return true;
+    var w = where(st), r = L.rec(flow.kind, w.id), v = L.read(r, w.base.slice(0, -1));
+    return any(v) || L.items(flow.id).some(function (i) { return !st.from && i.cat === st.cat; }) || (st.id === 'meal' && !!(r.meals || (r.shopping || []).length)) || Object.keys(draft).some(function (k) { return draft[k]; });
+  }
+  function openFlow(kind, id, step) { flow = { kind: kind, id: id, step: step || (S.next(kind, id) || S.all(kind, id)[0]).id }; draft = {}; window.showPage('page-life-flow'); }
+  function renderFlow(top) {
+    if (!flow) return window.showPage('page-plan-hub');
+    var l = S.all(flow.kind, flow.id), n = Math.max(0, l.map(function (s) { return s.id; }).indexOf(flow.step)), st = l[n], ok = L.rec(flow.kind, flow.id).ok || {}, w = st.cat ? where(st) : { id: flow.id }; flow.step = st.id;
+    st.f.forEach(function (f) { if (!f.k || ok[st.id]) return; var a = auto(st, f, w.id); if (a != null && L.read(L.rec(flow.kind, w.id), w.base + f.k) == null) L.write(flow.kind, w.id, w.base + f.k, a); });
+    var done = l.filter(function (s) { return ok[s.id]; }).length, reach = S.next(flow.kind, flow.id), max = reach ? l.indexOf(reach) : l.length;
+    var act = document.activeElement, key = act && act.dataset && act.dataset.draft;
+    $('lf-title').textContent = flow.kind === 'week' ? 'Weekly Planning' : 'Monthly Planning'; $('lf-period').textContent = periodName(flow.kind, flow.id);
+    $('lf-body').innerHTML = '<div class="lf-prog">' + bar(Math.round(100 * done / l.length)) + '<span>' + done + '/' + l.length + '</span></div>' +
+      '<details class="lf-steps"><summary>Step ' + (n + 1) + ' of ' + l.length + ' · ' + st.part + '</summary><div>' + l.map(function (s, i) { return '<button type="button" data-a="step" data-v="' + s.id + '"' + (i > max ? ' disabled' : '') + (i === n ? ' aria-current="step"' : '') + '><i class="' + (ok[s.id] ? 'on' : '') + '"></i>' + (s.from ? 'Review: ' : '') + s.title + '</button>'; }).join('') + '</div></details>' +
+      '<div class="lf-h1">' + st.title + '</div><div class="lf-note" style="margin-bottom:16px;">' + [st.from ? periodName(flow.kind, w.id) : '', st.sub].filter(Boolean).join(' · ') + '</div>' + (st.cat ? facts(st, w.id) : '') +
+      st.f.map(function (f) { return '<div class="lf-field">' + fieldHtml(st, f) + '</div>'; }).join('') + (flow.kind === 'week' && st.part === 'Plan' && st.id !== 'outfits' && st.id !== 'finance' ? monthBlock(flow.id, st.cat) : '');
+    $('lf-prev').style.visibility = n ? 'visible' : 'hidden'; nextLabel(st); $('lf-hint').textContent = '';
+    if (top) $('lf-body').scrollTop = 0;
+    if (key) { var e = document.querySelector('#lf-body [data-draft="' + CSS.escape(key) + '"]'); if (e) e.focus({ preventScroll: true }); }
+  }
+  function nextLabel(st) { $('lf-next').textContent = st.last ? 'Finish' : filled(st) || st.f.some(function (f) { return f.need; }) ? 'Validate and continue' : 'Nothing to add, continue'; }
+  function step() { return S.all(flow.kind, flow.id).filter(function (s) { return s.id === flow.step; })[0]; }
+  function validate() {
+    document.querySelectorAll('#lf-body [data-draft]').forEach(commit); draft = {};
+    var st = step(), w = st.cat ? where(st) : null, miss = st.f.filter(function (f) { return f.need && !L.read(L.rec(flow.kind, w.id), w.base + f.k); })[0], hint = '';
+    if (miss) hint = miss.t === 'confirm' ? 'Confirm your outfits first: they are planned in Tenues.' : 'Choose a score out of 10 to continue.';
+    if (st.id === 'carry' && toClose(L.addMonth(flow.id, -1)).some(function (g) { return !g.decision; })) hint = 'Choose what happens to each unfinished goal.';
+    if (hint) { renderFlow(); $('lf-hint').textContent = hint; return; }
+    L.write(flow.kind, flow.id, 'ok.' + st.id, true);
+    if (st.last) {
+      var left = S.next(flow.kind, flow.id); if (left) { flow.step = left.id; renderFlow(true); $('lf-hint').textContent = 'One page is still waiting: ' + left.title + '.'; return; }
+      return leave();
+    }
+    var l = S.all(flow.kind, flow.id); flow.step = l[l.map(function (s) { return s.id; }).indexOf(st.id) + 1].id; renderFlow(true);
+  }
+  function leave() { var k = flow.kind; draft = {}; if (k === 'week') window.weeklyPlanGo(L.date(flow.id)); else window.monthlyPlanGo(+flow.id.slice(0, 4), +flow.id.slice(5)); }
+
+  // ---- Weekly, monthly and yearly pages
+  function hero(kind, id, sub) {
+    var c = S.count(kind, id), p = Math.round(100 * c[0] / c[1]), nx = S.next(kind, id);
+    return '<div class="card lf-hero"><div class="lf-sub">' + sub + '</div><div class="lf-h1">' + (c[0] === c[1] ? 'Your ' + kind + ' is planned' : c[0] ? 'Next: ' + (nx.from ? 'review, ' : '') + nx.title : 'Plan your ' + kind + ', one page at a time') + '</div><div class="lf-prog">' + bar(p) + '<span>' + c[0] + '/' + c[1] + '</span></div>' +
+      btn(c[0] === c[1] ? 'Review or edit' : c[0] ? 'Continue' : 'Start', 'flow', { kind: kind, id: id, step: c[0] === c[1] ? S.all(kind, id)[0].id : '' }, 'btn btn-white lf-white') + '</div>';
+  }
+  function renderWeek() {
+    var el = $('life-week'); if (!el) return; var mon = L.iso(window.weeklyPlanDate()), now = L.monday(today()), c = S.count('week', mon), dow = L.date(today()).getDay();
+    el.innerHTML = hero('week', mon, weekName(mon)) + (mon === now && (dow === 0 || dow === 6) ? btn('Plan next week, ' + weekName(L.add(now, 7)), 'week-go', { v: L.add(now, 7) }, 'btn btn-outline btn-full lf-gap') : '') +
+      (c[0] === c[1] || L.items(mon).length ? '<div class="section-title">Monday to Sunday' + (c[0] === c[1] ? '' : ', so far') + '</div>' + overviewHtml(mon) : '') +
+      '<div class="card">' + title('Weekly Finance', btn('Month', 'page', { to: 'page-monthly-planning' })) + moneyFields(mon) + '</div>';
+    var p = L.get('weekly_plans', {})[mon] || {}; $('wp-more').open = !!(p.focus || (p.big3 || []).length || (p.todos || []).length);
+  }
+  function tile(v, l, was) { return '<div class="stat-card" style="text-align:center;"><div class="stat-value">' + v + '</div><div class="stat-label">' + l + '</div>' + (was ? '<div class="lf-sub">' + was + '</div>' : '') + '</div>'; }
+  // One or two series of bars, with every value written: series = [{ name, color, v:[…] }]
+  function chart(name, labels, series, f) {
+    var max = Math.max.apply(null, [0].concat.apply([0], series.map(function (s) { return s.v.map(function (x) { return x || 0; }); })));
+    if (!max) return '';
+    return '<div class="lf-chart" role="group" aria-label="' + esc(name) + '"><div class="lf-ct">' + name + '</div>' + (series.length > 1 ? '<div class="lf-legend">' + series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + s.name + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="lf-bars">' + labels.map(function (l, n) { return '<div class="lf-col" tabindex="0" title="' + esc(l + ': ' + series.map(function (s) { return (series.length > 1 ? s.name + ' ' : '') + (s.v[n] == null ? 'no data' : f(s.v[n])); }).join(', ')) + '"><div class="lf-plot">' + series.map(function (s) { var v = s.v[n]; return '<div class="lf-b"><em>' + (v == null ? '' : f(v)) + '</em><i style="height:' + Math.round(76 * (v || 0) / max) + 'px;background:' + s.color + '"></i></div>'; }).join('') + '</div><span>' + l + '</span></div>'; }).join('') + '</div></div>';
+  }
+  var A = '#1D2A62', B = '#5B8DD9';
+  function round(n) { return n >= 1000 ? Math.round(n / 100) / 10 + 'k' : String(Math.round(n)); }
+  function lastMonths(m, n) { var o = []; for (var i = n - 1; i >= 0; i--) o.push(L.addMonth(m, -i)); return o; }
+  function moneyChart(m) { var ms = lastMonths(m, 6), x = ms.map(L.monthMoney); return chart('Income and spending', ms.map(shortMonth), [{ name: 'Earned', color: A, v: x.map(function (y) { return y.earned; }) }, { name: 'Spent', color: B, v: x.map(function (y) { return y.spent; }) }], round); }
+  function renderMonth() {
+    var el = $('life-month'); if (!el) return; var m = window.monthPlanKey(), k = L.monthMetrics(m), pm = L.addMonth(m, -1), q = L.monthMetrics(pm), x = L.monthMoney(m), px = L.monthMoney(pm), o = (L.rec('month', m).plan || {}).overview || {}, P = shortMonth(pm) + ': ';
+    var lines = [['dates', 'Dates and deadlines'], ['events', 'Important events'], ['forward', 'Looking forward to'], ['intention', 'My intention']].filter(function (z) { return o[z[0]]; }), pr = Object.keys(o.prio || {}).map(function (n) { return o.prio[n]; });
+    el.innerHTML = hero('month', m, monthName(m)) + (lines.length || pr.length ? '<div class="card">' + title('Monthly Overview', btn('Edit', 'flow', { kind: 'month', id: m, step: 'overview' })) + (pr.length ? '<ol class="lf-ol">' + pr.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ol>' : '') + lines.map(function (z) { return '<div class="label" style="margin:12px 0 2px;">' + z[1] + '</div><div class="lf-body">' + esc(o[z[0]]) + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="section-title">Key figures</div><div class="grid-2">' + tile(k.sleep == null ? '—' : hours(k.sleep), 'Average sleep', q.sleep == null ? '' : P + hours(q.sleep)) + tile(k.sport, 'Sport sessions', P + q.sport) + tile(k.habits, 'Habits completed', P + q.habits) + tile(k.goals, 'Goals achieved', P + q.goals) +
+      tile(x.earned == null ? '—' : cash(x.earned), 'Earned this month', px.earned == null ? '' : P + cash(px.earned)) + tile(x.spent == null ? '—' : cash(x.spent), 'Spent this month', px.spent == null ? '' : P + cash(px.spent)) + '</div>' +
+      '<div class="lf-note" style="margin:8px 0 16px;">Money comes from your weekly records. A week counts in the month that holds most of its days.</div>' + (function (c) { return c ? '<div class="card">' + c + '</div>' : ''; })(moneyChart(m));
+    var p = L.get('monthly_plans', {})[m.slice(0, 4) + '-M' + +m.slice(5)] || {}; $('mp-more').open = !!(p.theme || (p.bigWins || []).length || (p.todos || []).length);
+    var g = $('mp-pillars-list'); if (g) g.innerHTML = monthGoals(m) + (L.goalsOfMonth(m).length ? btn('Spread them over the weeks', 'flow', { kind: 'month', id: m, step: 'weeks' }, 'btn btn-outline btn-full lf-gap') : '');
+  }
+  function reading(y) { var l = L.books().filter(function (b) { return b.year === y; }), d = l.filter(function (b) { return b.status === 'Completed'; }).length; return { all: l, done: d, pct: l.length ? Math.round(l.reduce(function (s, b) { return s + (b.progress || 0); }, 0) / l.length) : 0 }; }
+  function renderYear() {
+    var y = window.annualPlanGet(), el = $('ap-pillars-list'), v = $('life-year'); if (!el || !v) return;
+    el.innerHTML = (goalList(L.goalsOfYear(y)) || empty('No goals yet for ' + y + '.')) + btn('Add a goal for ' + y, 'goal-new', { y: y }, 'btn btn-primary btn-full lf-gap');
+    var r = reading(y), now = today().slice(0, 7);
+    v.innerHTML = '<div class="section-title">12-Month Vision</div><div class="lf-note" style="margin-bottom:12px;">What you want to achieve in a month becomes a goal of that month by itself.</div>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) {
+      var m = y + '-' + ('0' + n).slice(-2), x = L.read(L.rec('year', String(y)), 'vision.' + m) || {}, g = L.goalsOfMonth(m), c = g.length + (x.experience ? 1 : 0) + (x.focus ? 1 : 0);
+      return fold('v' + m, monthName(m), c ? plural(g.length, 'goal') : '', '<div class="lf-q">I want to achieve</div>' + g.map(function (z) { return '<button type="button" class="lf-open lf-vg" data-a="goal" data-id="' + esc(z.id) + '"><span>' + esc(z.name) + '</span><span class="lf-sub">' + z.status + '</span></button>'; }).join('') + btn('Add a goal', 'goal-new', { m: m, y: y }) +
+        '<div class="lf-q">I want to experience</div>' + bound('year', String(y), 'vision.' + m + '.experience', { label: 'I want to experience' }) + '<div class="lf-q">I want to focus on</div>' + bound('year', String(y), 'vision.' + m + '.focus', { label: 'I want to focus on' }), m === now);
+    }).join('') + '<div class="card lf-gap">' + title('Reading in ' + y, btn('Reading List', 'page', { to: 'page-reading' })) + (r.all.length ? '<div class="lf-body">' + r.done + ' of ' + plural(r.all.length, 'book') + ' finished</div><div class="lf-prog">' + bar(r.pct) + '<span>' + r.pct + '%</span></div>' : empty('No books planned yet.')) + '</div>';
+  }
+  function renderQuarter(key) {
+    var el = $('qp-pillars-list'); if (!el) return; var p = key.split('-Q'), q = +p[1];
+    el.innerHTML = [q * 3 - 2, q * 3 - 1, q * 3].map(function (n) { var m = p[0] + '-' + ('0' + n).slice(-2), l = L.goalsOfMonth(m); return '<div class="lf-cat">' + monthName(m) + '</div>' + (l.map(function (g) { return goalCard(g, m); }).join('') || empty('No goals yet.')) + btn('Add a goal', 'goal-new', { m: m }); }).join('') + '<div style="height:16px;"></div>';
+  }
+
+  // ---- Reading List
+  function bookRow(b) { return '<div class="card card-sm lf-goal"><button type="button" class="lf-open" data-a="goal" data-id="book:' + b.id + '"><span class="lf-strong">' + esc(b.title) + '</span><span class="lf-sub">' + esc([b.author, b.month && monthName(b.month)].filter(Boolean).join(' · ')) + '</span>' + (b.notes ? '<span class="lf-sub">' + esc(b.notes) + '</span>' : '') + '</button><div class="lf-prog">' + bar(b.progress || 0) + '<span>' + (b.progress || 0) + '%</span></div><div class="chips-row lf-tight">' + L.BOOK_STATUS.map(function (s) { return chip(s, b.status === s, 'book-status', { id: b.id, v: s }); }).join('') + '</div></div>'; }
+  function renderReading() {
+    var y = year = year || new Date().getFullYear(), r = reading(y), all = L.books(); $('lf-ry').textContent = y;
+    $('lf-reading').innerHTML = '<div class="card lf-hero"><div class="lf-sub">Books to finish before the end of ' + y + '</div><div class="lf-h1">' + (r.all.length ? r.done + ' of ' + r.all.length + ' finished' : 'Choose your first book') + '</div><div class="lf-prog">' + bar(r.pct) + '<span>' + r.pct + '%</span></div>' + btn('Add a book', 'book-new', null, 'btn btn-white lf-white') + '</div>' +
+      '<div class="section-title">Monthly reading plan</div><div class="card card-sm">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) {
+        var m = y + '-' + ('0' + n).slice(-2), l = all.filter(function (b) { return b.month === m; }); return '<div class="lf-mrow"><b>' + shortMonth(m) + '</b><div>' + l.map(function (b) { return '<div class="lf-row"><button type="button" class="lf-open" data-a="goal" data-id="book:' + b.id + '">' + esc(b.title) + '</button>' + btn(I.x, 'book-month', { id: b.id, v: '' }, 'lf-x') + '</div>'; }).join('') +
+          '<select class="lf-sel" data-m="' + m + '" aria-label="Assign a book to ' + monthName(m) + '"><option value="">' + (l.length ? 'Add another book' : 'Choose a book') + '</option>' + all.filter(function (b) { return b.month !== m && b.status !== 'Completed'; }).map(function (b) { return '<option value="' + b.id + '">' + esc(b.title) + (b.month ? ' (now in ' + shortMonth(b.month) + ')' : '') + '</option>'; }).join('') + '</select></div></div>'; }).join('') + '</div>' +
+      ['Currently Reading', 'To Read', 'Completed'].map(function (s) { var l = all.filter(function (b) { return b.status === s; }); return l.length ? '<div class="section-title">' + s + '</div>' + l.map(bookRow).join('') : ''; }).join('');
+  }
+
+  // ---- My Money Jar
+  function jarArt(n) {
+    var c = '', k = Math.min(n, 84); for (var i = 0; i < k; i++) { var row = Math.floor(i / 7), col = i % 7; c += '<ellipse cx="' + (43 + col * 15.500 + (row % 2 ? 4 : -1)) + '" cy="' + (164 - row * 9) + '" rx="9.500" ry="5.500" fill="' + ['#F2C14E', '#EDB63C', '#F7CF6B'][(i * 5 + row) % 3] + '" stroke="#C98F1E" stroke-width="1"/>'; }
+    return '<svg viewBox="0 0 180 190" width="170" height="180" role="img" aria-label="A jar with ' + n + ' dollars"><path d="M52 34c-20 8-28 20-28 40v84c0 13 8 20 20 20h92c12 0 20-7 20-20V74c0-20-8-32-28-40z" fill="rgba(91,141,217,.08)"/>' + c + '<path d="M52 34c-20 8-28 20-28 40v84c0 13 8 20 20 20h92c12 0 20-7 20-20V74c0-20-8-32-28-40z" fill="none" stroke="#1D2A62" stroke-width="3"/><rect x="44" y="14" width="92" height="20" rx="7" fill="#1D2A62"/><path d="M38 84v52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>';
+  }
+  function renderJar() {
+    var s = L.jarStats(today()), ms = lastMonths(today().slice(0, 7), 6), school = null;
+    try { school = window.SchoolEngine.wallet(window.SCHOOL_CURRICULUM, window.SchoolStore.getState(), window.SchoolStore.getSettings()).total; } catch (e) {}
+    $('lf-jar').innerHTML = '<div class="card" style="text-align:center;">' + jarArt(s.total) + '<div class="lf-big" data-jar>$' + s.total + '</div><div class="lf-note">Each completed task or habit adds $1.</div></div>' +
+      '<div class="grid-3" style="margin-bottom:16px;">' + tile('$' + s.today, 'Today') + tile('$' + s.week, 'This week') + tile('$' + s.month, 'This month') + '</div>' +
+      (function (c) { return c ? '<div class="card">' + c + '</div>' : ''; })(chart('Earned each month', ms.map(shortMonth), [{ name: 'Earned', color: A, v: ms.map(function (m) { return s.byMonth[m] || null; }) }], function (v) { return '$' + v; })) +
+      (school == null ? '' : '<a class="card card-sm lf-row lf-a" href="ecole/index.html"><span>School piggy bank, in École OS</span><b>$' + school + '</b></a>') +
+      '<div class="section-title">Latest</div>' + (s.list.slice(0, 30).map(function (e) { return '<div class="lf-line">' + esc(e.t || 'Task') + ' <span>' + fmt(e.date, { month: 'short', day: 'numeric' }) + '</span></div>'; }).join('') || empty('Your first dollar comes with your next tick.'));
+  }
+
+  // ---- History
+  function renderHistory() {
+    $('lf-tabs').innerHTML = [['days', 'Days'], ['weeks', 'Weeks'], ['months', 'Months'], ['done', 'Goals and habits']].map(function (t) { return '<button type="button" class="tab' + (tab === t[0] ? ' active' : '') + '" aria-pressed="' + (tab === t[0]) + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    var h = '', now = L.monday(today()), ws = [], i; for (i = 7; i >= 0; i--) ws.push(L.add(now, -7 * i));
+    function wl(w) { return fmt(w, { month: 'short', day: 'numeric' }); }
+    function box(c) { c = c.filter(Boolean).join(''); return c ? '<div class="card">' + c + '</div>' : ''; }
+    function row(a, o, t, s) { return '<button type="button" class="card card-sm lf-open lf-row lf-hist" data-a="' + a + '"' + attrs(o) + '><span><span class="lf-strong">' + t + '</span><span class="lf-sub">' + esc(s) + '</span></span>' + I.go + '</button>'; }
+    if (tab === 'days') {
+      var ds = L.keys('life_day_').map(function (k) { return k.slice(9); }).concat(L.get('sleep_log', []).map(function (e) { return String(e.date || '').slice(0, 10); })).filter(function (d, n, l) { return /^\d{4}-\d\d-\d\d$/.test(d) && l.indexOf(d) === n; }).sort().reverse().slice(0, 90);
+      h = box([chart('Habits completed per week', ws.map(wl), [{ name: 'Habits', color: A, v: ws.map(function (w) { return L.metrics(w, L.add(w, 6)).habits || null; }) }], String)]) + ds.map(function (d) { var r = L.rec('day', d), s = sleepOf(d); return row('day-detail', { v: d }, dayName(d), [s && s.hours && hours(s.hours) + ' of sleep', plural(L.habitCount(d), 'habit'), r.signedAt && 'Signed'].filter(Boolean).join(' · ')); }).join('');
+    } else if (tab === 'weeks') {
+      h = box([chart('Energy, out of 10', ws.map(wl), [{ name: 'Energy', color: A, v: ws.map(function (w) { return L.read(L.rec('week', w), 'review.general.energy') || null; }) }], String), chart('Average sleep, in hours', ws.map(wl), [{ name: 'Sleep', color: A, v: ws.map(function (w) { return L.sleepAvg(w, L.add(w, 6)); }) }], function (v) { return v.toFixed(1); })]) +
+        L.keys('life_week_').reverse().map(function (k) { var w = k.slice(10), e = L.read(L.rec('week', w), 'review.general.energy'), l = L.items(w); return row('week-detail', { v: w }, weekName(w) + ', ' + w.slice(0, 4), [e && 'Energy ' + e + '/10', l.length && l.filter(function (x) { return Object.keys(x.done).length; }).length + '/' + l.length + ' actions done'].filter(Boolean).join(' · ')); }).join('');
+    } else if (tab === 'months') {
+      var ms = lastMonths(today().slice(0, 7), 6);
+      h = box([chart('Month score, out of 10', ms.map(shortMonth), [{ name: 'Score', color: A, v: ms.map(function (m) { return L.read(L.rec('month', m), 'review.general.score') || null; }) }], String), chart('Sport sessions', ms.map(shortMonth), [{ name: 'Sessions', color: A, v: ms.map(function (m) { return L.monthMetrics(m).sport || null; }) }], String), moneyChart(ms[5])]) +
+        L.keys('life_month_').reverse().map(function (k) { var m = k.slice(11), g = L.goalsOfMonth(m), s = L.read(L.rec('month', m), 'review.general.score'); return row('month-detail', { v: m }, monthName(m), [s && 'Score ' + s + '/10', g.length && g.filter(function (x) { return x.status === 'Completed'; }).length + '/' + g.length + ' goals completed'].filter(Boolean).join(' · ')); }).join('');
+    } else {
+      var gd = L.goals().filter(function (g) { return g.completedAt; }).sort(function (a, b) { return a.completedAt < b.completedAt ? 1 : -1; }), from = L.add(today(), -29), cnt = {};
+      L.keys('life_day_').forEach(function (k) { if (k.slice(9) < from) return; var r = L.get(k, {}); ['morning', 'evening'].forEach(function (p) { Object.keys(r[p] || {}).forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); }); });
+      h = '<div class="section-title">Goals completed</div>' + (gd.map(function (g) { return '<div class="lf-line">' + esc(g.name) + ' <span>' + new Date(g.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span></div>'; }).join('') || empty('Your completed goals will be kept here.')) +
+        '<div class="section-title" style="margin-top:20px;">Habits, last 30 days</div>' + (Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (n) { return '<div class="lf-hb"><div class="lf-row"><span>' + esc(n) + '</span><b>' + plural(cnt[n], 'day') + '</b></div>' + bar(Math.round(cnt[n] / .3)) + '</div>'; }).join('') || empty('Your habits will be counted here.'));
+    }
+    $('lf-hist').innerHTML = h || empty('Nothing recorded yet. It fills up as you plan.');
+  }
+  function show(t, h) { window.openModal(t, h, null); $('modal-save-btn').style.display = 'none'; }
+  function qa(l, v) { return v == null || v === '' ? '' : '<div class="label" style="margin:14px 0 2px;">' + l + '</div><div class="lf-body">' + v + '</div>'; }
+  function answers(kind, id, part) {
+    var r = L.rec(kind, id)[part] || {};
+    return S.all(kind, id).filter(function (s) { return s.cat && (part === 'review') === !!s.from; }).map(function (s) {
+      var b = s.f.map(function (f) { var v = (r[s.cat] || {})[f.k]; if (v == null || f.t === 'sleep' || f.t === 'confirm') return ''; if (f.t === 'days') v = v.map(function (d) { return fmt(d, { weekday: 'long' }); }).join(', '); else if (typeof v === 'object') v = Object.keys(v).map(function (k) { return v[k]; }).join(', '); return qa(f.l, esc(v) + (f.t === 'score' ? '/10' : '')); }).join('');
+      return b ? '<div class="lf-cat">' + s.title + '</div>' + b : '';
+    }).join('');
+  }
+  function weekDetail(w) { var m = L.money(w); show(weekName(w), (answers('week', w, 'review') || empty('No review for this week.')) + qa('Money', m.earned == null && m.spent == null ? '' : 'Earned ' + cash(m.earned) + ', spent ' + cash(m.spent)) + answers('week', w, 'plan') + '<div class="lf-two lf-gap">' + btn('Open the plan', 'week-go', { v: w }, 'btn btn-primary btn-sm') + btn('Edit the review', 'flow', { kind: 'week', id: L.add(w, 7), step: 'r-general' }, 'btn btn-outline btn-sm') + '</div>'); }
+  function monthDetail(m) { show(monthName(m), (answers('month', m, 'review') || empty('No review for this month.')) + answers('month', m, 'plan') + '<div class="lf-two lf-gap">' + btn('Open the month', 'month-go', { v: m }, 'btn btn-primary btn-sm') + btn('Edit the review', 'flow', { kind: 'month', id: L.addMonth(m, 1), step: 'r-general' }, 'btn btn-outline btn-sm') + '</div>'); }
+  function dayDetail(d) {
+    var r = L.rec('day', d), s = sleepOf(d); function hb(p) { return Object.keys(r[p] || {}).map(esc).join('<br>'); }
+    show(dayName(d), (s ? qa('Night', [s.bed && 'In bed ' + s.bed, s.asleep && 'asleep ' + s.asleep, s.wake && 'up ' + s.wake, s.hours && hours(s.hours)].filter(Boolean).join(' · ')) + qa(s.dreamType || 'Dream', esc(s.dreamText)) : '') + qa('Goals', (r.main || []).map(esc).concat((r.goals || []).map(function (g) { return esc(g.text) + (g.done ? ' (done)' : ''); }), L.itemsOn(d).map(function (i) { return esc(i.text) + (i.done[d] ? ' (done)' : ''); })).join('<br>')) + qa('Morning routine', hb('morning')) + qa('Evening habits', hb('evening')) + qa('Motivation', esc(r.motivation)) + qa('Signed', r.signedAt && esc(r.signature)) || empty('Nothing recorded.'));
+  }
+
+  // ---- Dashboard, hub, pages
+  function renderDash() {
+    var el = $('life-dash'); if (!el) return; var s = L.jarStats(today()), c = S.count('week', L.monday(today()));
+    function q(t, to, p) { return '<button type="button" class="quick-action-btn" data-a="page" data-to="' + to + '"><span class="quick-action-icon">' + svg(p, 18) + '</span><span class="quick-action-label">' + t + '</span></button>'; }
+    el.innerHTML = '<button type="button" class="card card-sm lf-open lf-row" data-a="page" data-to="page-jar" style="flex-direction:row;"><span class="lf-row" style="gap:12px;justify-content:flex-start;"><span class="lf-ico">' + I.jar + '</span><span><span class="lf-strong">My Money Jar</span><span class="lf-sub">' + (s.today ? '+$' + s.today + ' today' : '$1 for each task or habit') + '</span></span></span><span class="lf-mid" data-jar>$' + s.total + '</span></button>' +
+      '<div class="quick-actions" style="margin-bottom:16px;">' + q('Week ' + c[0] + '/' + c[1], 'page-weekly-planning', '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>') + q('Month', 'page-monthly-planning', '<path d="M18 20V10M12 20V4M6 20v-6"/>') + q('Year', 'page-annual-planning', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>') + q('Reading', 'page-reading', '<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>') + '</div>';
+  }
+  function renderHub() {
+    var el = $('life-hub'); if (!el) return; var r = reading(new Date().getFullYear());
+    function c(t, s, to) { return '<button type="button" class="card card-sm lf-open lf-row" style="flex-direction:row;" data-a="page" data-to="' + to + '"><span><span class="lf-strong">' + t + '</span><span class="lf-sub">' + s + '</span></span>' + I.go + '</button>'; }
+    el.innerHTML = c('Reading List', r.all.length ? r.done + ' of ' + r.all.length + ' finished this year' : 'Choose your books, month by month', 'page-reading') + c('History', 'Past days, weeks and months', 'page-life-history') + c('My Money Jar', '$' + L.jar().length + ' earned so far', 'page-jar');
+  }
+  // Same shape as getPlanHubStatus in index.html; null = nothing started, the older figures stay.
+  function status(key) {
+    var kind = key === 'weekly' ? 'week' : key === 'monthly' ? 'month' : '', c; if (!kind) return null;
+    c = S.count(kind, kind === 'week' ? L.iso(window.weeklyPlanDate()) : window.monthPlanKey()); return c[0] ? { progress: Math.round(100 * c[0] / c[1]), updated: c[0] + '/' + c[1] + ' pages' } : null;
+  }
+  function onPage(id) {
+    ({ 'page-life-flow': function () { renderFlow(true); }, 'page-reading': renderReading, 'page-jar': renderJar, 'page-life-history': renderHistory, 'page-dashboard': renderDash, 'page-plan-hub': renderHub,
+      'page-weekly-planning': renderWeek, 'page-monthly-planning': renderMonth, 'page-annual-planning': renderYear, 'page-myday': function () { renderToday(window.plannerDate()); }, 'page-quarterly-planning': function () { renderQuarter(window.currentQuarterKey()); } }[id] || function () {})();
+  }
+  function refresh() { var id = window.lifePage(); if (id === 'page-life-flow') renderFlow(); else onPage(id); }
+
+  function header(t, right) { return '<div class="page-header"><button class="back-btn" onclick="goBack()">' + I.back + 'Back</button><div class="page-title">' + t + '</div>' + (right || '<span style="width:50px;"></span>') + '</div>'; }
+  (function pages() {
+    var nav = $('bottom-nav'); if (!nav) return;
+    function add(id, h) { var p = document.createElement('div'); p.className = 'page'; p.id = id; p.innerHTML = h; nav.parentNode.insertBefore(p, nav); }
+    add('page-life-flow', '<div class="page-header"><button class="back-btn" data-a="leave">' + I.back + 'Save and leave</button><div style="text-align:right;"><div class="page-title" id="lf-title"></div><div class="page-subtitle" id="lf-period"></div></div></div><div class="page-scroll" id="lf-body"></div><div class="lf-foot"><div id="lf-hint" role="status"></div><div><button type="button" class="btn btn-outline" id="lf-prev" data-a="prev">Back</button><button type="button" class="btn btn-primary btn-full" id="lf-next" data-a="next"></button></div></div>');
+    add('page-reading', header('Reading List', '<div class="lf-yr">' + btn(I.prev, 'ry', { v: -1 }, 'btn-icon') + '<b id="lf-ry"></b>' + btn(I.next, 'ry', { v: 1 }, 'btn-icon') + '</div>') + '<div class="page-scroll" id="lf-reading"></div>');
+    add('page-jar', header('My Money Jar') + '<div class="page-scroll" id="lf-jar"></div>');
+    add('page-life-history', header('History') + '<div class="page-scroll"><div class="tabs" id="lf-tabs"></div><div id="lf-hist"></div></div>');
+  })();
+
+  // ---- Actions
+  function commit(n) {
+    var t = n.value.trim(); if (!t) return false; var c = JSON.parse(n.dataset.c); delete draft[n.dataset.draft];
+    if (c.t === 'item') L.addItem(c.mon, c.goal ? { cat: c.cat, goal: c.goal, text: t } : { cat: c.cat, q: c.q, text: t });
+    if (c.t === 'day') L.addDayGoal(c.d, t);
+    if (c.t === 'shop') L.edit('week', flow.id, function (w) { (w.shopping = w.shopping || []).push({ text: t, done: false }); });
+    if (c.t === 'proj') { var v = L.read(L.rec('week', c.id), c.p) || []; if (v.indexOf(t) < 0) L.write('week', c.id, c.p, v.concat(t)); }
+    return true;
+  }
+  var ACT = {
+    page: function (d) { window.showPage(d.to); }, add: function (d, n) { var i = n.parentNode.querySelector('[data-draft]'); commit(i); refresh(); var e = document.querySelector('[data-draft="' + CSS.escape(i.dataset.draft) + '"]'); if (e) e.focus(); },
+    habit: function (d) { pay(L.habit(d.d, d.part, d.name, !(L.rec('day', d.d)[d.part] || {})[d.name])); if ($('morning-modal').classList.contains('open')) window.renderMorningStep(); else refresh(); },
+    'day-goal': function (d) { var g = L.rec('day', d.d).goals.filter(function (x) { return x.id === d.id; })[0]; pay(L.dayGoal(d.d, d.id, !g.done)); refresh(); }, 'day-goal-x': function (d) { L.removeDayGoal(d.d, d.id); refresh(); },
+    event: function (d) { window.toggleEventEditorDone(+d.i); }, night: function () { window.openMorningAt('sleep-log'); },
+    sign: function (d) { var r = L.rec('day', d.d); if (!r.signature) { var i = document.querySelector('[data-p="signature"]'); if (i) i.focus(); return; } L.write('day', d.d, 'signedAt', r.signedAt ? '' : new Date().toISOString()); refresh(); },
+    dream: function (d, n) { document.querySelectorAll('#mf-dream .chip').forEach(function (c) { var on = c === n; c.classList.toggle('selected', on); c.setAttribute('aria-pressed', on); }); $('mf-dream-text').style.display = d.v === DREAMS[3] ? 'none' : ''; },
+    'item-done': function (d) { var i = L.items(d.mon).filter(function (x) { return x.id === d.id; })[0]; pay(L.itemDone(d.mon, d.id, d.d, !i.done[d.d])); refresh(); }, 'item-x': function (d) { L.removeItem(d.mon, d.id); refresh(); }, 'item-day': function (d) { L.itemDay(d.mon, d.id, d.v); refresh(); },
+    'read-week': function (d) { L.addItem(d.mon, { cat: 'reading', goal: d.id, text: L.goal(d.id).name }); refresh(); }, 'open-add': function (d) { openAdd = openAdd === d.v ? '' : d.v; refresh(); var e = document.querySelector('.lf-wk [data-draft]'); if (e) e.focus(); },
+    set: function (d) { L.write(d.kind, d.id, d.p, d.n ? +d.v || '' : L.read(L.rec(d.kind, d.id), d.p) === d.v ? '' : d.v); refresh(); }, toggle: function (d) { var v = L.read(L.rec(d.kind, d.id), d.p) || []; v = v.indexOf(d.v) >= 0 ? v.filter(function (x) { return x !== d.v; }) : v.concat(d.v); L.write(d.kind, d.id, d.p, v.length ? v : ''); refresh(); },
+    'meal-day': function (d) { mealDay = d.v; refresh(); }, grocery: function (d, n) { window.Meal.prendre(flow.id, d.k, !n.classList.contains('checked')); refresh(); }, shop: function (d) { L.edit('week', flow.id, function (w) { w.shopping[d.n].done = !w.shopping[d.n].done; }); refresh(); }, 'shop-x': function (d) { L.edit('week', flow.id, function (w) { w.shopping.splice(d.n, 1); }); refresh(); },
+    'same-sleep': function () { var t = L.read(L.rec('week', flow.id), 'plan.sleep.times.' + flow.id); if (!t) return; L.days(flow.id).forEach(function (d) { L.write('week', flow.id, 'plan.sleep.times.' + d, Object.assign({}, t)); }); refresh(); },
+    goal: function (d) { openGoal(d.id); }, 'goal-new': function (d) { var m = d.m; openGoal(null, { months: m ? [m] : [], year: +(d.y || m.slice(0, 4)), yearly: !!d.y }); }, 'goal-status': function (d) { L.saveGoal(d.id, { status: d.v }); refresh(); },
+    'goal-x': function (d) { if (!confirm('Delete it for good? Its weekly actions stay.')) return; L.removeGoal(d.id); window.closeModal(); refresh(); }, pick: function (d, n) { n.setAttribute('aria-pressed', n.classList.toggle('selected')); },
+    'in-month': function (d) { L.inMonth(d.id, d.m, true); refresh(); }, close: function (d) { L.closeGoal(d.id, d.m, !!d.v); refresh(); }, reopen: function (d) { L.reopenGoal(d.id, d.m); refresh(); },
+    'book-new': function () { openBook(); }, 'book-status': function (d) { L.saveBook(d.id, { status: d.v }); refresh(); }, 'book-month': function (d) { L.saveBook(d.id, { month: d.v }); refresh(); }, ry: function (d) { year += +d.v; renderReading(); },
+    flow: function (d) { window.closeModal(); openFlow(d.kind, d.id, d.step); }, step: function (d) { flow.step = d.v; draft = {}; renderFlow(true); }, next: validate, prev: function () { var l = S.all(flow.kind, flow.id); flow.step = l[Math.max(0, l.map(function (s) { return s.id; }).indexOf(flow.step) - 1)].id; draft = {}; renderFlow(true); },
+    leave: function () { document.querySelectorAll('#lf-body [data-draft]').forEach(commit); leave(); }, 'week-go': function (d) { window.closeModal(); window.weeklyPlanGo(L.date(d.v)); }, 'month-go': function (d) { window.closeModal(); window.monthlyPlanGo(+d.v.slice(0, 4), +d.v.slice(5)); },
+    tab: function (d) { tab = d.v; renderHistory(); }, 'day-detail': function (d) { dayDetail(d.v); }, 'week-detail': function (d) { weekDetail(d.v); }, 'month-detail': function (d) { monthDetail(d.v); }
+  };
+  document.addEventListener('click', function (e) { var n = e.target.closest('[data-a]'); if (!n || !ACT[n.dataset.a]) return; ACT[n.dataset.a](n.dataset, n); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.dataset && e.target.dataset.draft) { e.preventDefault(); if (e.target.value.trim()) ACT.add(null, e.target); }
+    else if ((e.key === ' ' || e.key === 'Enter') && e.target.getAttribute && e.target.getAttribute('role') === 'checkbox' && e.target.tagName !== 'BUTTON' && e.target.dataset.a) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('input', function (e) {
+    var d = e.target.dataset; if (!d) return;
+    if (d.draft) draft[d.draft] = e.target.value;
+    else if (d.p) L.write(d.kind, d.id, d.p, e.target.type === 'number' ? (e.target.value === '' ? '' : +e.target.value) : e.target.value);
+    else return;
+    if (flow && window.lifePage() === 'page-life-flow') nextLabel(step());
+  });
+  document.addEventListener('change', function (e) { var m = e.target.dataset && e.target.dataset.m; if (m && e.target.value) { L.saveBook(e.target.value, { month: m }); refresh(); } });
+  document.addEventListener('click', function (e) { var s = e.target.closest('summary'), k = s && s.parentNode.dataset.fold; if (k) open[k] = !s.parentNode.open; });
+
+  window.renderLifeToday = renderToday;
+  window.LifeUI = { onPage: onPage, status: status, reward: function (id, on, label) { pay(L.reward(id, on, label)); }, sleepTop: sleepTop, sleepRead: sleepRead, eveningStep: eveningStep, morningStep: morningStepHtml, weekCard: weekCard, sport: function () { pay(L.syncSport()); }, why: why, saveMorning: saveMorning, goalsYear: renderYear,
+    // Not before this device holds the cloud's data: otherwise the first run would work on an empty copy.
+    start: function () { if ($('sync-gate') && sessionStorage.getItem('__co_sync_hydrated__') !== '1') return; L.setup(today()); L.syncSport(); } };
+})();

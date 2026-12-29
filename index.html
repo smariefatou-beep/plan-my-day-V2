@@ -359,6 +359,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
+<link rel="stylesheet" href="life/styles.css?v=1">
 </head>
 <body>
 
@@ -420,6 +421,9 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
           <button class="btn btn-primary" style="margin-top:16px;" onclick="startMorningFlow()">Plan my day</button>
         </div>
       </div>
+
+      <!-- Money jar and shortcuts to the plans (life/app.js) -->
+      <div id="life-dash"></div>
 
       <!-- Today's planner mini -->
       <div class="section-title">Today's Plan</div>
@@ -550,6 +554,8 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
           <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>
+      <!-- Goals for Today, routines, motivation (life/app.js) -->
+      <div style="padding:14px 20px 4px;" id="myday-life-wrap"></div>
       <!-- Today's Tasks (unscheduled — no time yet) -->
       <div style="padding:12px 20px 4px;" id="myday-today-tasks-wrap">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -708,6 +714,27 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke="var(--navy)" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div><div style="font-weight:700;">Plan My Life</div><div style="font-size:12px;color:var(--gray);">Year → Quarter → Month → Week → Day</div></div>
+          <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-reading')">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><div style="font-weight:700;">Reading List</div><div style="font-size:12px;color:var(--gray);">Your books, month by month</div></div>
+          <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-jar')">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M7 3h10M8 3v3C6 6.800 5 8.400 5 10.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3M9 13h6M9 16.500h6" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><div style="font-weight:700;">My Money Jar</div><div style="font-size:12px;color:var(--gray);">$1 for each task or habit</div></div>
+          <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-life-history')">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-7.500 4M4 3v4h4M12 8v4l3 2" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><div style="font-weight:700;">History</div><div style="font-size:12px;color:var(--gray);">Past days, weeks and months</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
       </div>
@@ -1132,6 +1159,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div style="font-size:13px;color:rgba(255,255,255,0.75);line-height:1.5;" id="plan-hub-hero-priority"></div>
       </div>
       <div id="plan-hub-cards"></div>
+      <div id="life-hub"></div>
     </div>
   </div>
 
@@ -1147,6 +1175,12 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </div>
     </div>
     <div class="page-scroll">
+      <!-- Goals for the year (life/app.js) -->
+      <div class="section-title" style="margin-top:8px;">Goals for the Year</div>
+      <div id="ap-pillars-list"></div>
+
+      <!-- 12-month vision and reading (life/app.js) -->
+      <div id="life-year" style="margin-bottom:8px;"></div>
 
       <!-- 1. Previous Year Review -->
       <div class="card">
@@ -1184,9 +1218,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div id="ap-priorities-list"></div>
       </div>
 
-      <!-- 6. Goals by Life Pillars -->
-      <div class="section-title" style="margin-top:8px;">Goals by Life Pillars</div>
-      <div id="ap-pillars-list"></div>
 
       <!-- 7. Year Milestones -->
       <div class="card">
@@ -1303,8 +1334,8 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div id="qp-wins-list"></div>
       </div>
 
-      <!-- 6. Goals by Life Pillars -->
-      <div class="section-title" style="margin-top:8px;">Goals by Life Pillars</div>
+      <!-- Goals for the year (life/app.js) -->
+      <div class="section-title" style="margin-top:8px;">Goals, Month by Month</div>
       <div id="qp-pillars-list"></div>
 
       <!-- 7. Creative Projects -->
@@ -1379,15 +1410,17 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
     </div>
     <div class="page-scroll">
 
+      <!-- Guided month, key figures and goals (life/app.js) -->
+      <div id="life-month"></div>
+      <div class="section-title">Goals for the month</div>
+      <div id="mp-pillars-list"></div>
+
+      <details class="lf-more" id="mp-more"><summary>Theme, Big Wins, to-do list and closing ceremony</summary>
+
       <div class="card" style="background:rgba(29,42,98,0.05);border:none;box-shadow:none;" id="mp-inherited-card"></div>
 
-      <!-- 1. Previous Month Review -->
-      <div class="card">
-        <div class="section-title">Previous Month Review</div>
-        <div id="mp-review-body"></div>
-        <div class="label" style="margin-bottom:8px;margin-top:8px;">Unfinished goals from last month</div>
-        <div id="mp-unfinished-goals-list" style="margin-bottom:0;"></div>
-      </div>
+      <!-- 1. Older month review, shown only when it was filled in -->
+      <div class="card" id="mp-old-review"><div id="mp-review-body"></div></div>
 
       <!-- 2. Month Theme -->
       <div class="card" style="cursor:pointer;" onclick="editMonthTheme()">
@@ -1404,10 +1437,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div style="font-size:12px;color:var(--gray);margin-bottom:10px;">If this month is successful, what three accomplishments matter the most?</div>
         <div id="mp-wins-list"></div>
       </div>
-
-      <!-- 5. Goals by Life Pillars -->
-      <div class="section-title" style="margin-top:8px;">Goals by Life Pillars</div>
-      <div id="mp-pillars-list"></div>
 
       <!-- 6. Creative Projects -->
       <div class="card">
@@ -1483,6 +1512,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
 
       <!-- 13. Generate Weekly Planning -->
       <button class="btn btn-primary btn-full" style="margin-bottom:20px;" onclick="generateWeeklyPlanning()">Generate Weekly Planning</button>
+      </details>
 
     </div>
   </div>
@@ -1500,13 +1530,17 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
     </div>
     <div class="page-scroll">
 
+      <!-- Guided week, overview and weekly finance (life/app.js) -->
+      <div id="life-week"></div>
+
+      <details class="lf-more" id="wp-more"><summary>Focus, Big 3, to-do list and projects</summary>
+
       <div class="card" style="background:rgba(29,42,98,0.05);border:none;box-shadow:none;" id="wp-inherited-card"></div>
 
       <!-- 1. Previous Week Review -->
       <div class="card">
-        <div class="section-title">Previous Week Review</div>
         <div id="wp-review-body"></div>
-        <div class="label" style="margin-bottom:8px;margin-top:8px;">Unfinished tasks from last week</div>
+        <div class="section-title">Unfinished tasks from last week</div>
         <div id="wp-unfinished-tasks-list" style="margin-bottom:0;"></div>
       </div>
 
@@ -1582,6 +1616,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
 
       <!-- 12. Generate Daily Planning -->
       <button class="btn btn-primary btn-full" style="margin-bottom:20px;" onclick="generateDailyPlanning()">Generate Daily Planning</button>
+      </details>
 
     </div>
   </div>
@@ -2238,7 +2273,22 @@ function showPage(id, navEl) {
   if (id === 'page-weekly-planning') renderWeeklyPlanning();
   if (id === 'page-networking') renderNetworkingPage();
   if (id === 'page-data') { switchDataTab('sleep', document.getElementById('dtab-sleep')); }
+  LifeUI.onPage(id);
 }
+// What life/app.js needs to know about this page's own state.
+function lifePage() { return currentPage; }
+function plannerDate() { return plannerCurrentDate; }
+function weeklyPlanDate() { return weeklyPlanMonday; }
+function monthPlanKey() { return monthPlanYear + '-' + String(monthPlanM).padStart(2, '0'); }
+function annualPlanGet() { return annualPlanYear; }
+// Opens a week or month page; when it closes the guided flow, Back does not lead into the flow again.
+function planGo(id) {
+  showPage(id);
+  pageHistory = pageHistory.filter(p => p !== 'page-life-flow');
+  while (pageHistory[pageHistory.length - 1] === id) pageHistory.pop();
+}
+function weeklyPlanGo(d) { weeklyPlanMonday = mondayOfDate(d); planGo('page-weekly-planning'); }
+function monthlyPlanGo(y, m) { monthPlanYear = y; monthPlanM = m; planGo('page-monthly-planning'); }
 
 function goBack() {
   if (pageHistory.length > 0) {
@@ -2247,6 +2297,7 @@ function goBack() {
     document.getElementById(prev).classList.add('active');
     currentPage = prev;
     document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === prev));
+    LifeUI.onPage(prev);
   } else {
     showPage('page-more');
   }
@@ -2258,6 +2309,7 @@ function goHome() {
 // ===================== INIT =====================
 window.onload = function() {
   initDefaults();
+  LifeUI.start();
   updateDashDate();
   renderDesktopSidebarExtras();
 };
@@ -2278,6 +2330,9 @@ const MORE_NAV_ITEMS = [
   { href: 'sport/index.html', label: 'Sport', icon: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'meal-prep/index.html', label: 'Meal prep', icon: '<path d="M4 11h16v5a4 4 0 01-4 4H8a4 4 0 01-4-4v-5zM2 11h20M9 7c-1-1.5 1-2.5 0-4M14 7c-1-1.5 1-2.5 0-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-plan-hub', label: 'Plan My Life', icon: '<rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { page: 'page-reading', label: 'Reading List', icon: '<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { page: 'page-jar', label: 'My Money Jar', icon: '<path d="M7 3h10M8 3v3C6 6.800 5 8.400 5 10.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3M9 13h6M9 16.500h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { page: 'page-life-history', label: 'History', icon: '<path d="M3 12a9 9 0 109-9 9 9 0 00-7.500 4M4 3v4h4M12 8v4l3 2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-roadmap', label: 'Life Roadmap', icon: '<path d="M9 20l-5.5-2V4l5.5 2m0 14l6-2m-6 2V6m6 12l5.5 2V6L15 4m0 14V4m0 0L9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-idea-parking', label: 'Idea Parking', icon: '<path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0012 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-purchase-parking', label: 'Purchase Parking', icon: '<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 6h18M16 10a4 4 0 01-8 0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
@@ -2557,8 +2612,7 @@ function quickMarkDone(dateStr, name) {
   const events = getData('planner_events',[]);
   const idx = events.findIndex(e => e.date===dateStr && e.name===name);
   if(idx<0) return;
-  events[idx].done = !events[idx].done;
-  setData('planner_events', events);
+  setEventDoneState(idx, !events[idx].done);
   syncDoneEverywhere();
 }
 
@@ -2779,7 +2833,7 @@ function renderPlannerGrid() {
 
   // Auto-scroll near the current time on first load of today's planner.
   const scroll = document.getElementById('myday-planner-scroll');
-  if(scroll && scroll.scrollTop === 0) setTimeout(()=>scrollGridToNow('myday-planner-scroll', 6, HOUR_HEIGHT, isToday), 100);
+  // The page opens on the goals and routines above the hours, so it is not scrolled to the current time.
 
   // Init drag on placed blocks
   initPlannerBlockDrag();
@@ -2809,6 +2863,7 @@ function renderTodaysTasksList() {
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>`).join('') : `<div style="font-size:12px;color:var(--gray-light);padding:6px 0;">Rien en attente — bien joué.</div>`;
+  if (window.renderLifeToday) window.renderLifeToday(plannerCurrentDate);
   if (window.renderOutfitToday) window.renderOutfitToday(plannerCurrentDate);
   if (window.renderSportToday) window.renderSportToday(plannerCurrentDate);
   if (window.renderSchoolToday) window.renderSchoolToday(plannerCurrentDate);
@@ -2932,6 +2987,8 @@ function setEventDoneState(realIdx, doneValue) {
   }
   if (ev.backlogTaskId) syncBacklogTaskDone(ev.backlogTaskId, doneValue);
   setData('planner_events', events);
+  // The same work seen as a to-do, a calendar block or a sport session is one completion, so one dollar.
+  LifeUI.reward(ev.sportKey ? 'sport:' + ev.sportKey : ev.backlogTaskId ? 'todo:' + ev.backlogTaskId : 'task:' + ev.id, !!doneValue, ev.name);
 }
 
 function getStatPeriodRange(period) {
@@ -3747,6 +3804,7 @@ function markPlannerDone(realIdx) {
 
 // Syncs done state across ALL views immediately
 function syncDoneEverywhere() {
+  LifeUI.sport();
   // Always refresh dashboard data (works even when not active — updates DOM elements in background)
   refreshDashboard();
   // Re-render planner if My Day is active or visible
@@ -4407,14 +4465,25 @@ function startMorningFlow() {
 }
 
 // ── Morning Flow Sleep Helpers ──
+// Which form field holds which part of a night in sleep_log.
+const MF_SLEEP_FIELDS = { 'mf-sl-out':'out', 'mf-sl-sieste-dur':'siesteDur', 'mf-sl-stress':'stress', 'mf-sl-nbreveils':'nbreveils', 'mf-sl-raisons':'raisons',
+  'mf-sl-q-quality':'quality', 'mf-sl-q-energy':'energy', 'mf-sl-q-humeur':'humeur', 'mf-sl-q-ejournee':'ejournee', 'mf-sl-q-conc':'concentration', 'mf-sl-notes':'notes' };
+const MF_SLEEP_YN = { 'mf-sl-sieste':'sieste', 'mf-sl-screens':'screens', 'mf-sl-journal':'journal', 'mf-sl-lecture':'lecture', 'mf-sl-sport':'sport', 'mf-sl-nat':'naturalWake' };
+function mfTonight() { return getData('sleep_log', []).find(l => (l.date||'').toString().substring(0,10) === Life.iso(new Date())); }
+// Coming back to the page shows what was already recorded this morning.
+function mfSlRestore() {
+  const e = mfTonight();
+  if (!e) return;
+  Object.entries(MF_SLEEP_FIELDS).forEach(([id, k]) => { const el = document.getElementById(id); if (el && e[k]) el.value = e[k]; });
+  Object.entries(MF_SLEEP_YN).forEach(([id, k]) => { if (e[k] !== undefined) mfSlYN(id, !!e[k]); });
+  if (e.sensation) mfSlSelect('sensation', e.sensation, ['mf-sens-fatigué','mf-sens-normal','mf-sens-reposé']);
+}
 function mfCalcSleep() {
-  const bed = document.getElementById('mf-sl-bed')?.value;
+  const from = document.getElementById('mf-sl-asleep')?.value || document.getElementById('mf-sl-bed')?.value;
   const wake = document.getElementById('mf-sl-wake')?.value;
   const el = document.getElementById('mf-sl-hours');
-  if (!bed || !wake || !el) return;
-  const [bh,bm] = bed.split(':').map(Number);
-  const [wh,wm] = wake.split(':').map(Number);
-  let h = wh+wm/60-bh-bm/60; if(h<0) h+=24;
+  if (!from || !wake || !el) return;
+  const h = Life.hoursBetween(from, wake);
   const hh = Math.floor(h), mm = Math.round((h-hh)*60);
   el.textContent = hh+'h'+(mm>0?' '+mm+'min':'');
   el.style.color = h<6?'var(--danger)':h<7?'var(--warning)':'var(--success)';
@@ -4502,11 +4571,11 @@ function mfRemoveExtraTask(idx) {
 }
 
 function buildMorningSteps() {
-  morningSteps = ['mode', 'sleep-log', 'habits', 'goals', 'planning', 'rejection', 'reminders', 'quote', 'motivation', 'contract'];
+  morningSteps = ['mode', 'sleep-log', 'evening-habits', 'habits', 'reminders', 'goals', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
   if (morningData.mode === 'chaos') {
-    morningSteps = ['mode', 'sleep-log', 'habits', 'chaos-goals', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
+    morningSteps = ['mode', 'sleep-log', 'evening-habits', 'habits', 'reminders', 'chaos-goals', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
   } else if (morningData.mode === 'balanced') {
-    morningSteps = ['mode', 'sleep-log', 'habits', 'balanced-goals', 'creative', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
+    morningSteps = ['mode', 'sleep-log', 'evening-habits', 'habits', 'reminders', 'balanced-goals', 'creative', 'planning', 'rejection', 'quote', 'motivation', 'contract'];
   }
 }
 
@@ -4563,35 +4632,30 @@ function renderMorningStep() {
     case 'sleep-log':
       body.innerHTML = `
         <div style="margin-bottom:16px;">
-          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Suivi du sommeil</div>
-          <div style="font-size:13px;color:var(--gray);">Optionnel · Ta nuit d'hier</div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">My night</div>
+          <div style="font-size:13px;color:var(--gray);">Every morning, before anything else</div>
         </div>
 
+        ${LifeUI.sleepTop()}
+        <details class="lf-more"><summary>More about my night, optional</summary>
+        <div class="card card-sm" style="margin-bottom:12px;"><div class="mf-sl-row" style="border-bottom:none;"><span class="mf-sl-label">Out of bed at</span><input type="time" class="mf-sl-input" id="mf-sl-out"></div></div>
         <div class="card card-sm" style="margin-bottom:12px;">
-          <div class="section-title" style="margin-bottom:12px;">1. Informations de base</div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Heure coucher</span><input type="time" class="mf-sl-input" id="mf-sl-bed" value="23:00" onchange="mfCalcSleep()"></div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Heure réveil</span><input type="time" class="mf-sl-input" id="mf-sl-wake" value="06:30" onchange="mfCalcSleep()"></div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Sortie du lit</span><input type="time" class="mf-sl-input" id="mf-sl-out" value="06:45"></div>
-          <div class="mf-sl-row" style="border-bottom:none;"><span class="mf-sl-label">Heures de sommeil</span><span id="mf-sl-hours" style="font-size:14px;font-weight:800;color:var(--navy);">—</span></div>
-        </div>
-
-        <div class="card card-sm" style="margin-bottom:12px;">
-          <div class="section-title" style="margin-bottom:12px;">2. Habitudes du soir</div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Sieste</span>
+          <div class="section-title" style="margin-bottom:12px;">Before bed</div>
+          <div class="mf-sl-row"><span class="mf-sl-label">Nap</span>
             <div style="display:flex;gap:6px;">
-              <div class="chip" id="mf-sl-sieste-yes" onclick="mfSlYN('mf-sl-sieste',true)">Oui</div>
-              <div class="chip selected" id="mf-sl-sieste-no" onclick="mfSlYN('mf-sl-sieste',false)">Non</div>
+              <div class="chip" id="mf-sl-sieste-yes" onclick="mfSlYN('mf-sl-sieste',true)">Yes</div>
+              <div class="chip selected" id="mf-sl-sieste-no" onclick="mfSlYN('mf-sl-sieste',false)">No</div>
             </div>
           </div>
-          <div class="mf-sl-row" id="mf-sieste-dur-row" style="display:none;"><span class="mf-sl-label">Durée sieste (min)</span><input type="number" class="mf-sl-input" id="mf-sl-sieste-dur" placeholder="30" style="width:60px;"></div>
-          ${[['Écrans avant dormir','mf-sl-screens'],['Journaling','mf-sl-journal'],['Lecture','mf-sl-lecture'],['Sport','mf-sl-sport']].map(([lbl,id])=>`
+          <div class="mf-sl-row" id="mf-sieste-dur-row" style="display:none;"><span class="mf-sl-label">Nap length (min)</span><input type="number" class="mf-sl-input" id="mf-sl-sieste-dur" placeholder="30" style="width:60px;"></div>
+          ${[['Screens before bed','mf-sl-screens'],['Journaling','mf-sl-journal'],['Reading','mf-sl-lecture'],['Sport','mf-sl-sport']].map(([lbl,id])=>`
           <div class="mf-sl-row"><span class="mf-sl-label">${lbl}</span>
             <div style="display:flex;gap:6px;">
-              <div class="chip" id="${id}-yes" onclick="mfSlYN('${id}',true)">Oui</div>
-              <div class="chip selected" id="${id}-no" onclick="mfSlYN('${id}',false)">Non</div>
+              <div class="chip" id="${id}-yes" onclick="mfSlYN('${id}',true)">Yes</div>
+              <div class="chip selected" id="${id}-no" onclick="mfSlYN('${id}',false)">No</div>
             </div>
           </div>`).join('')}
-          <div class="mf-sl-row" style="border-bottom:none;"><span class="mf-sl-label">Stress avant dormir (1-10)</span>
+          <div class="mf-sl-row" style="border-bottom:none;"><span class="mf-sl-label">Stress before bed (1-10)</span>
             <select class="mf-sl-input" id="mf-sl-stress">
               <option value="">—</option>${Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join('')}
             </select>
@@ -4599,67 +4663,52 @@ function renderMorningStep() {
         </div>
 
         <div class="card card-sm" style="margin-bottom:12px;">
-          <div class="section-title" style="margin-bottom:12px;">3. Endormissement &amp; nuit</div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Réveil naturel ou alarme</span>
+          <div class="section-title" style="margin-bottom:12px;">During the night</div>
+          <div class="mf-sl-row"><span class="mf-sl-label">Natural wake-up or alarm</span>
             <div style="display:flex;gap:6px;">
-              <div class="chip" id="mf-sl-nat-yes" onclick="mfSlYN('mf-sl-nat',true)">Naturel</div>
-              <div class="chip selected" id="mf-sl-nat-no" onclick="mfSlYN('mf-sl-nat',false)">Alarme</div>
+              <div class="chip" id="mf-sl-nat-yes" onclick="mfSlYN('mf-sl-nat',true)">Natural</div>
+              <div class="chip selected" id="mf-sl-nat-no" onclick="mfSlYN('mf-sl-nat',false)">Alarm</div>
             </div>
           </div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Temps pour s'endormir (min)</span><input type="number" class="mf-sl-input" id="mf-sl-endormir" placeholder="20" style="width:60px;"></div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Nb réveils nuit</span>
+          <div class="mf-sl-row"><span class="mf-sl-label">Times I woke up</span>
             <select class="mf-sl-input" id="mf-sl-nbreveils"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4+</option></select>
           </div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Raisons réveils</span><input class="mf-sl-input" id="mf-sl-raisons" placeholder="bruit, stress..." style="width:130px;text-align:right;"></div>
-          <div class="mf-sl-row"><span class="mf-sl-label">Rêves</span>
-            <div style="display:flex;gap:6px;">
-              <div class="chip" id="mf-sl-reves-yes" onclick="mfSlYN('mf-sl-reves',true);document.getElementById('mf-reve-type-row').style.display='flex'">Oui</div>
-              <div class="chip selected" id="mf-sl-reves-no" onclick="mfSlYN('mf-sl-reves',false);document.getElementById('mf-reve-type-row').style.display='none'">Non</div>
-            </div>
-          </div>
-          <div class="mf-sl-row" id="mf-reve-type-row" style="display:none;border-bottom:none;"><span class="mf-sl-label">Type de rêve</span>
-            <div style="display:flex;gap:5px;">
-              ${['Positif','Neutre','Stressant'].map(v=>`<div class="chip" id="mf-reve-${v.toLowerCase()}" onclick="mfSlSelect('reve','${v}',['mf-reve-positif','mf-reve-neutre','mf-reve-stressant'])">${v}</div>`).join('')}
-            </div>
-          </div>
+          <div class="mf-sl-row"><span class="mf-sl-label">What woke me up</span><input class="mf-sl-input" id="mf-sl-raisons" placeholder="noise, stress..." style="width:130px;text-align:right;"></div>
         </div>
 
         <div class="card card-sm" style="margin-bottom:12px;">
-          <div class="section-title" style="margin-bottom:12px;">4. Évaluation du sommeil</div>
-          ${[['Qualité sommeil','mf-sl-q-quality',10],['Énergie réveil','mf-sl-q-energy',10],['Humeur réveil','mf-sl-q-humeur',10],['Énergie journée','mf-sl-q-ejournee',10],['Concentration','mf-sl-q-conc',5]].map(([lbl,id,max])=>`
+          <div class="section-title" style="margin-bottom:12px;">How I feel</div>
+          ${[['Sleep quality','mf-sl-q-quality',10],['Energy on waking','mf-sl-q-energy',10],['Mood on waking','mf-sl-q-humeur',10],['Energy for the day','mf-sl-q-ejournee',10],['Focus','mf-sl-q-conc',5]].map(([lbl,id,max])=>`
           <div class="mf-sl-row"><span class="mf-sl-label">${lbl} (1-${max})</span>
             <select class="mf-sl-input" id="${id}"><option value="">—</option>${Array.from({length:max},(_,i)=>`<option>${i+1}</option>`).join('')}</select>
           </div>`).join('')}
-          <div class="mf-sl-row" style="border-bottom:none;"><span class="mf-sl-label">Sensation physique</span>
+          <div class="mf-sl-row" style="border-bottom:none;"><span class="mf-sl-label">My body feels</span>
             <div style="display:flex;gap:5px;">
-              ${['Fatigué','Normal','Reposé'].map(v=>`<div class="chip" style="font-size:11px;" id="mf-sens-${v.toLowerCase()}" onclick="mfSlSelect('sensation','${v}',['mf-sens-fatigué','mf-sens-normal','mf-sens-reposé'])">${v}</div>`).join('')}
+              ${[['Fatigué','Tired'],['Normal','Normal'],['Reposé','Rested']].map(([v,en])=>`<div class="chip" style="font-size:11px;" id="mf-sens-${v.toLowerCase()}" onclick="mfSlSelect('sensation','${v}',['mf-sens-fatigué','mf-sens-normal','mf-sens-reposé'])">${en}</div>`).join('')}
             </div>
           </div>
         </div>
 
         <div class="card card-sm" style="margin-bottom:4px;">
-          <div class="section-title" style="margin-bottom:10px;">5. Notes</div>
-          <textarea class="input textarea" id="mf-sl-notes" placeholder="Rêves, ressentis, observations..." style="min-height:64px;font-size:13px;"></textarea>
+          <div class="section-title" style="margin-bottom:10px;">Notes</div>
+          <textarea class="input textarea" id="mf-sl-notes" placeholder="Anything else about the night..." style="min-height:64px;font-size:13px;"></textarea>
         </div>
+        </details>
       `;
       window._mfSlState = {};
-      setTimeout(() => mfCalcSleep(), 50);
+      mfSlRestore();
+      mfCalcSleep();
+      break;
+    case 'evening-habits':
+      body.innerHTML = LifeUI.eveningStep();
       break;
     case 'habits':
-      const habits = getData('habits_morning', []);
-      body.innerHTML = `
-        <div style="margin-bottom:24px;">
-          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Morning habits</div>
-          <div style="font-size:14px;color:var(--gray);">Check what you've done so far</div>
-        </div>
-        ${habits.map((h,i) => `<div class="check-item" id="habit-${i}" onclick="toggleMorningHabit(this)"><div class="check-box"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div><span class="check-label">${h}</span></div>`).join('')}
-        ${habits.length===0?'<div style="font-size:13px;color:var(--gray);">No habits set yet — add them in the Habits section.</div>':''}
-      `;
+      body.innerHTML = LifeUI.morningStep();
       break;
     case 'goals':
       body.innerHTML = `
         <div style="margin-bottom:20px;">
-          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Today's goals</div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Goals for Today</div>
           <div style="font-size:14px;color:var(--gray);">Définis tes priorités + le temps estimé.</div>
         </div>
         <div style="background:var(--navy);border-radius:16px;padding:16px;margin-bottom:12px;">
@@ -4859,8 +4908,8 @@ function renderMorningStep() {
         <div style="margin-bottom:24px;">
           <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Remember</div>
         </div>
-        <div class="quote-block"><div class="quote-text">${randRem || 'Life is short. Make today count.'}</div></div>
-        <div style="font-size:13px;color:var(--gray);text-align:center;">Take a breath. Read it again.</div>
+        ${LifeUI.why()}
+        ${randRem ? `<div class="lf-note" style="text-align:center;margin-top:14px;">${randRem}</div>` : ''}
       `;
       break;
     case 'quote':
@@ -4881,7 +4930,7 @@ function renderMorningStep() {
     case 'motivation':
       body.innerHTML = `
         <div style="margin-bottom:24px;">
-          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">My motivation today</div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">My Motivation for Today</div>
           <div style="font-size:14px;color:var(--gray);">Why does this day matter?</div>
         </div>
         <div class="field"><textarea class="input textarea" id="m-motivation" placeholder="I'm doing this because..." style="min-height:120px;">${d.motivation||''}</textarea></div>
@@ -4900,11 +4949,12 @@ function renderMorningStep() {
             ${d.nonNeg ? `I will not skip: <b>${d.nonNeg}</b><br>` : ''}
             Whatever happens, I will do my best.
           </div>
-          <div style="margin-top:16px;"><label class="label">Your signature</label><input class="input" id="m-signature" placeholder="Sign here..."></div>
+          <div style="margin-top:16px;"><label class="label">Your signature</label><input class="input" id="m-signature" placeholder="Sign here..." value="${(d.signature||'').replace(/"/g,'&quot;')}"></div>
         </div>
       `;
       break;
   }
+  if (['goals','chaos-goals','balanced-goals'].includes(step)) body.insertAdjacentHTML('beforeend', LifeUI.weekCard());
 }
 
 // ── Morning Flow Planner ─────────────────────────────
@@ -5092,7 +5142,7 @@ function mfStartTimer(si) {
   timerTask = s.task;
   updateFocusDisplay();
   // Close morning flow and go to focus
-  document.getElementById('morning-flow').style.display = 'none';
+  closeMorningFlow();
   showPage('page-focus');
 }
 
@@ -5162,14 +5212,6 @@ function selectMode(mode, el) {
   setTimeout(morningNext, 220);
 }
 
-function toggleMorningHabit(el) {
-  el.classList.toggle('checked');
-  const items = document.querySelectorAll('#morning-body .check-item');
-  if (items.length > 0 && Array.from(items).every(i => i.classList.contains('checked'))) {
-    setTimeout(morningNext, 250);
-  }
-}
-
 function morningNext() {
   saveMorningStepData();
   if (morningStep >= morningSteps.length - 1) {
@@ -5193,33 +5235,19 @@ function saveMorningStepData() {
   const step = morningSteps[morningStep];
   const g = id => document.getElementById(id);
   if (step === 'sleep-log') {
-    const gv = id => { const e = document.getElementById(id); return e ? e.value : ''; };
-    const bed = gv('mf-sl-bed'); const wake = gv('mf-sl-wake');
-    if (bed && wake) {
-      const [bh,bm] = bed.split(':').map(Number);
-      const [wh,wm] = wake.split(':').map(Number);
-      let hours = wh+wm/60-bh-bm/60; if(hours<0) hours+=24;
-      const st = window._mfSlState || {};
-      const entry = {
-        date: new Date().toISOString().split('T')[0],
-        bed, wake, out: gv('mf-sl-out'), hours,
-        sieste: st['mf-sl-sieste']??false, siesteDur: gv('mf-sl-sieste-dur'),
-        screens: st['mf-sl-screens']??false, journal: st['mf-sl-journal']??false,
-        lecture: st['mf-sl-lecture']??false, sport: st['mf-sl-sport']??false,
-        stress: gv('mf-sl-stress'),
-        naturalWake: st['mf-sl-nat']??false,
-        endormir: gv('mf-sl-endormir'), nbreveils: gv('mf-sl-nbreveils'),
-        raisons: gv('mf-sl-raisons'),
-        reves: st['mf-sl-reves']??false, reve: st['reve']||'',
-        quality: gv('mf-sl-q-quality'), energy: gv('mf-sl-q-energy'),
-        humeur: gv('mf-sl-q-humeur'), ejournee: gv('mf-sl-q-ejournee'),
-        concentration: gv('mf-sl-q-conc'), sensation: st['sensation']||'',
-        notes: gv('mf-sl-notes'), timestamp: new Date().toISOString()
-      };
-      const logs = getData('sleep_log', []);
-      const today = entry.date;
-      const existIdx = logs.findIndex(l => (l.date||'').toString().substring(0,10) === today);
-      if (existIdx>=0) logs[existIdx]=entry; else logs.push(entry);
+    const night = LifeUI.sleepRead();
+    const bed = g('mf-sl-bed').value, wake = g('mf-sl-wake').value;
+    if ((bed || night.asleep) && wake) {
+      const st = window._mfSlState || {}, old = mfTonight() || {}, form = {};
+      Object.entries(MF_SLEEP_FIELDS).forEach(([id, k]) => form[k] = g(id).value);
+      Object.entries(MF_SLEEP_YN).forEach(([id, k]) => form[k] = st[id] ?? old[k] ?? false);
+      const entry = { ...old, ...form, ...night, date: Life.iso(new Date()), bed, wake,
+        hours: Life.hoursBetween(night.asleep || bed, wake),
+        endormir: bed && night.asleep ? Math.round(Life.hoursBetween(bed, night.asleep) * 60) : '',
+        reves: !!night.dreamType && night.dreamType !== 'No dream remembered', reve: { Dream: 'Positif', Nightmare: 'Stressant', Neutral: 'Neutre' }[night.dreamType] || '',
+        sensation: st['sensation'] || '', timestamp: new Date().toISOString() };
+      const logs = getData('sleep_log', []).filter(l => (l.date||'').toString().substring(0,10) !== entry.date);
+      logs.push(entry);
       setData('sleep_log', logs);
     }
   }
@@ -5250,23 +5278,39 @@ function saveMorningStepData() {
   if (step === 'motivation') {
     if (g('m-motivation')) morningData.motivation = g('m-motivation').value;
   }
+  if (step === 'contract' && g('m-signature')) morningData.signature = g('m-signature').value.trim();
 }
 
 function finishMorningFlow() {
   saveMorningStepData();
+  // One page opened on its own: only that page is saved, the plan of the day is untouched.
+  if (morningSteps.length === 1) { closeMorningFlow(); showPage(currentPage); return; }
   setData('today_plan', morningData);
+  LifeUI.saveMorning(morningData);
   // Save planner slots
   if (morningData.plannerSlots) {
     const existing = getData('planner_events', []);
     const todayKey = plannerCurrentDate.toDateString();
-    const other = existing.filter(e => new Date(e.date).toDateString() !== todayKey || e.sportKey);
-    const newSlots = morningData.plannerSlots.filter(s => s.task).map(s => ({
-      name: s.task, time: s.time, duration: parseInt(s.duration)||45, type: 'focus', date: plannerCurrentDate.toISOString()
-    }));
-    setData('planner_events', [...other, ...newSlots]);
+    // Only what an earlier run of this flow created is replaced: everything else planned today stays.
+    const mine = existing.filter(e => new Date(e.date).toDateString() === todayKey && e.fromMorning);
+    const other = existing.filter(e => !mine.includes(e));
+    const newSlots = morningData.plannerSlots.filter(s => s.task).map(s => {
+      const old = mine.find(e => e.name === s.task) || {};
+      return { ...old, id: old.id || newEventId(), name: s.task, time: s.time, duration: parseInt(s.duration)||45, type: 'focus', date: plannerCurrentDate.toISOString(), fromMorning: true, goal: !!s.id && s.id !== 'creative' };
+    });
+    if (newSlots.length) setData('planner_events', [...other, ...newSlots]);
   }
   closeMorningFlow();
   showPage('page-dashboard');
+}
+
+// Opens the flow directly on one page, e.g. to complete last night's sleep from My Day.
+function openMorningAt(step) {
+  startMorningFlow();
+  morningSteps = [step];
+  renderMorningStep();
+  document.getElementById('morning-next-btn').textContent = 'Save';
+  document.getElementById('morning-skip-btn').style.display = 'none';
 }
 
 function closeMorningFlow() {
@@ -5761,12 +5805,15 @@ function closeProjectDetail() {
 }
 
 // Milestone helpers
+// p = position in the list: ids are given first, so the same step always finds its dollar again.
+function rewardProject(p, kind, name, on) { LifeUI.reward(kind + ':' + ensureAllProjectIds()[p].id + '|' + name, on, name); }
 function toggleMilestone(pIdx, mIdx) {
   const projects = getData('projects',[]);
   const m = (projects[pIdx].milestones||[])[mIdx];
   if(!m) return;
   m.status = m.status==='Terminé'?'À venir':'Terminé';
   setData('projects',projects);
+  rewardProject(pIdx, 'milestone', m.name, m.status === 'Terminé');
   renderProjTab(currentProjTab, pIdx);
 }
 function cycleMilestoneStatus(pIdx, mIdx) {
@@ -5777,6 +5824,7 @@ function cycleMilestoneStatus(pIdx, mIdx) {
   const cur = statuses.indexOf(m.status||'À venir');
   m.status = statuses[(cur+1)%statuses.length];
   setData('projects',projects);
+  rewardProject(pIdx, 'milestone', m.name, m.status === 'Terminé');
   renderProjTab(currentProjTab, pIdx);
 }
 let _mileDragSrc = null;
@@ -6025,7 +6073,9 @@ function toggleProjectStep2(idx, sIdx) {
   const allSteps = [...(projects[idx].steps||[]),...(projects[idx].keySteps||[]),...(projects[idx].mainSteps||[])];
   if (sIdx < (projects[idx].steps||[]).length) { projects[idx].steps[sIdx].done = !projects[idx].steps[sIdx].done; }
   else { const ki = sIdx-(projects[idx].steps||[]).length; if(projects[idx].keySteps&&projects[idx].keySteps[ki]) projects[idx].keySteps[ki].done=!projects[idx].keySteps[ki].done; }
-  setData('projects', projects); renderProjTab(currentProjTab, idx);
+  setData('projects', projects);
+  if (allSteps[sIdx]) rewardProject(idx, 'step', allSteps[sIdx].name, allSteps[sIdx].done);
+  renderProjTab(currentProjTab, idx);
 }
 function addDifficulty(idx) {
   openModal('Difficulté & solution', '<div class="field"><label class="label">Type</label><select class="input" id="d2-type"><option>Manque de temps</option><option>Difficulté technique</option><option>Perte de motivation</option><option>Autre</option></select></div><div class="field"><label class="label">Problème</label><input class="input" id="d2-prob" placeholder="Décrire..."></div><div class="field"><label class="label">Solution</label><input class="input" id="d2-sol" placeholder="Comment surmonter ?"></div>', () => {
@@ -6119,6 +6169,7 @@ function exportAllData() {
     }
   }
   snapshot['_week_plans'] = weekPlans;
+  snapshot['_life'] = Object.fromEntries(Life.keys('life_').map(k => [k, Life.get(k, null)]));
 
   // Stats counts
   const counts = {};
@@ -6213,6 +6264,8 @@ function doImport(data) {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
     });
   }
+
+  if (data._life) Object.entries(data._life).forEach(([k, v]) => { if (k.startsWith('life_')) Life.set(k, v); });
 
   // Refresh current page
   dtToast('Importé avec succès ! Rechargement...');
@@ -7997,6 +8050,7 @@ function toggleTodoTaskDone(id) {
   t.done = !t.done;
   t.updatedAt = new Date().toISOString();
   saveTodoTasks(tasks);
+  LifeUI.reward('todo:' + t.id, t.done, t.title);
   if (t.scheduledEventId) {
     const events = getData('planner_events', []);
     const idx = events.findIndex(e => e.id === t.scheduledEventId);
@@ -8597,7 +8651,7 @@ function renderSleep() {
             ${l.stress?`<div class="sleep-hist-tag" style="color:${parseInt(l.stress)>6?'var(--danger)':'var(--navy)'};">Stress ${l.stress}/10</div>`:''}
             ${l.screens?`<div class="sleep-hist-tag" style="color:var(--warning);">Écrans</div>`:''}
             ${l.sport?`<div class="sleep-hist-tag" style="color:var(--success);">Sport</div>`:''}
-            ${l.reve?`<div class="sleep-hist-tag">Rêve ${l.reve}</div>`:''}
+            ${l.dreamType||l.reve?`<div class="sleep-hist-tag">${l.dreamType||'Rêve '+l.reve}</div>`:''}
           </div>
           ${l.notes?`<div style="margin-top:6px;font-size:11px;color:var(--gray);font-style:italic;border-top:1px solid var(--border);padding-top:6px;">"${l.notes}"</div>`:''}
         </div>`;
@@ -8656,7 +8710,11 @@ function logSleepFull() {
   const logs = getData('sleep_log', []);
   const today = entry.date;
   const existIdx = logs.findIndex(l => (l.date || '').toString().substring(0,10) === today.substring(0,10));
-  if (existIdx >= 0) logs[existIdx] = entry; else logs.push(entry);
+  if (existIdx >= 0) {
+    const was = logs[existIdx];
+    if (was.asleep) entry.hours = Life.hoursBetween(was.asleep, wake);
+    logs[existIdx] = { ...was, ...entry };
+  } else logs.push(entry);
   setData('sleep_log', logs);
   _slState = {};
   hideSleepForm();
@@ -9280,6 +9338,8 @@ function getPlanHubPreview(key) {
 }
 
 function getPlanHubStatus(key) {
+  const guided = LifeUI.status(key);
+  if (guided) return guided;
   if (key === 'annual') {
     const plans = getData('annual_plans', {});
     const plan = plans[annualPlanYear];
@@ -9403,6 +9463,7 @@ function setAnnualField(field, value) {
 function navigateAnnualYear(dir) {
   annualPlanYear += dir;
   renderAnnualPlanning();
+  LifeUI.onPage('page-annual-planning');
 }
 
 // Milestones and skills already committed to in the Roadmap for this year
@@ -9439,7 +9500,6 @@ function renderAnnualPlanning() {
   renderAnnualTheme();
   renderAbsolutePriority();
   renderAnnualPriorities();
-  renderAnnualPillars();
   renderAnnualMilestones();
   renderAnnualSkills();
   renderAnnualHabits();
@@ -9629,78 +9689,6 @@ function addAnnualPriority() {
 }
 
 // ---- 6. Goals by Life Pillars ----
-function renderAnnualPillars() {
-  const el = document.getElementById('ap-pillars-list');
-  if (!el) return;
-  const plan = getAnnualPlan(annualPlanYear);
-  const pg = plan.pillarGoals || {};
-  el.innerHTML = ANNUAL_PILLARS.map(pillar => {
-    const goals = pg[pillar] || [];
-    return `<div class="card card-sm" style="margin-bottom:10px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-weight:700;font-size:14px;">${pillar}</div>
-        <button onclick="addAnnualPillarGoal('${pillar}')" style="background:none;border:none;cursor:pointer;color:var(--navy);font-family:Urbanist,sans-serif;font-size:12px;font-weight:700;">+ Add</button>
-      </div>
-      ${goals.length ? goals.map((g,i) => `
-        <div onclick="editAnnualPillarGoal('${pillar}',${i})" style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;">
-          <div style="flex:1;font-size:13px;font-weight:500;">${g.text}</div>
-          <div style="font-size:12px;color:var(--gray);white-space:nowrap;">${g.current||0} / ${g.target||'—'}</div>
-        </div>`).join('') : `<div style="font-size:12px;color:var(--gray-light);">No goals yet.</div>`}
-    </div>`;
-  }).join('');
-}
-function addAnnualPillarGoal(pillar) {
-  openModal('Add Goal — ' + pillar, `
-    <div class="field"><label class="label">Goal</label><input class="input" id="ap-pg-text" placeholder="e.g. Revenue target"></div>
-    <div style="display:flex;gap:12px;">
-      <div class="field" style="flex:1;"><label class="label">Current</label><input type="number" class="input" id="ap-pg-current" value="0"></div>
-      <div class="field" style="flex:1;"><label class="label">Target</label><input type="number" class="input" id="ap-pg-target" placeholder="e.g. 10000"></div>
-    </div>
-  `, () => {
-    const text = document.getElementById('ap-pg-text').value.trim();
-    if (!text) return;
-    const plan = getAnnualPlan(annualPlanYear);
-    plan.pillarGoals = plan.pillarGoals || {};
-    plan.pillarGoals[pillar] = plan.pillarGoals[pillar] || [];
-    plan.pillarGoals[pillar].push({
-      text,
-      current: parseFloat(document.getElementById('ap-pg-current').value) || 0,
-      target: parseFloat(document.getElementById('ap-pg-target').value) || 0,
-    });
-    saveAnnualPlan(annualPlanYear, plan);
-    renderAnnualPillars();
-  });
-}
-function editAnnualPillarGoal(pillar, i) {
-  const plan = getAnnualPlan(annualPlanYear);
-  const g = plan.pillarGoals[pillar][i];
-  if (!g) return;
-  openModal('Edit Goal', `
-    <div class="field"><label class="label">Goal</label><input class="input" id="ap-pg-text" value="${g.text}"></div>
-    <div style="display:flex;gap:12px;">
-      <div class="field" style="flex:1;"><label class="label">Current</label><input type="number" class="input" id="ap-pg-current" value="${g.current||0}"></div>
-      <div class="field" style="flex:1;"><label class="label">Target</label><input type="number" class="input" id="ap-pg-target" value="${g.target||0}"></div>
-    </div>
-    <button onclick="deleteAnnualPillarGoal('${pillar}',${i})" style="width:100%;padding:10px;background:rgba(239,68,68,0.07);border:none;border-radius:12px;font-family:Urbanist,sans-serif;font-size:12px;font-weight:600;color:var(--danger);cursor:pointer;">Delete goal</button>
-  `, () => {
-    const text = document.getElementById('ap-pg-text').value.trim();
-    if (!text) return;
-    g.text = text;
-    g.current = parseFloat(document.getElementById('ap-pg-current').value) || 0;
-    g.target = parseFloat(document.getElementById('ap-pg-target').value) || 0;
-    saveAnnualPlan(annualPlanYear, plan);
-    renderAnnualPillars();
-  });
-}
-function deleteAnnualPillarGoal(pillar, i) {
-  const plan = getAnnualPlan(annualPlanYear);
-  plan.pillarGoals[pillar].splice(i, 1);
-  saveAnnualPlan(annualPlanYear, plan);
-  closeModal();
-  renderAnnualPillars();
-}
-
-// ---- 7. Year Milestones ----
 function renderAnnualMilestones() {
   const plan = getAnnualPlan(annualPlanYear);
   const items = plan.milestones || [];
@@ -10058,79 +10046,6 @@ function addScopeListItem(scope, field, title, placeholder) {
   });
 }
 
-// ---- Shared pillar goals (identical UI to Annual Planning's) ----
-function renderScopePillars(scope, containerId) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const plan = getScopePlan(scope);
-  const pg = plan.pillarGoals || {};
-  el.innerHTML = ANNUAL_PILLARS.map(pillar => {
-    const goals = pg[pillar] || [];
-    return `<div class="card card-sm" style="margin-bottom:10px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-weight:700;font-size:14px;">${pillar}</div>
-        <button onclick="addScopePillarGoal('${scope}','${pillar}')" style="background:none;border:none;cursor:pointer;color:var(--navy);font-family:Urbanist,sans-serif;font-size:12px;font-weight:700;">+ Add</button>
-      </div>
-      ${goals.length ? goals.map((g,i) => `
-        <div onclick="editScopePillarGoal('${scope}','${pillar}',${i})" style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;">
-          <div style="flex:1;font-size:13px;font-weight:500;">${g.text}</div>
-          <div style="font-size:12px;color:var(--gray);white-space:nowrap;">${g.current||0} / ${g.target||'—'}</div>
-        </div>`).join('') : `<div style="font-size:12px;color:var(--gray-light);">No goals yet.</div>`}
-    </div>`;
-  }).join('');
-}
-function addScopePillarGoal(scope, pillar) {
-  openModal('Add Goal — ' + pillar, `
-    <div class="field"><label class="label">Goal</label><input class="input" id="sp-pg-text" placeholder="e.g. Revenue target"></div>
-    <div style="display:flex;gap:12px;">
-      <div class="field" style="flex:1;"><label class="label">Current</label><input type="number" class="input" id="sp-pg-current" value="0"></div>
-      <div class="field" style="flex:1;"><label class="label">Target</label><input type="number" class="input" id="sp-pg-target" placeholder="e.g. 10000"></div>
-    </div>
-  `, () => {
-    const text = document.getElementById('sp-pg-text').value.trim();
-    if (!text) return;
-    const plan = getScopePlan(scope);
-    plan.pillarGoals = plan.pillarGoals || {};
-    plan.pillarGoals[pillar] = plan.pillarGoals[pillar] || [];
-    plan.pillarGoals[pillar].push({
-      text,
-      current: parseFloat(document.getElementById('sp-pg-current').value) || 0,
-      target: parseFloat(document.getElementById('sp-pg-target').value) || 0,
-    });
-    saveScopePlan(scope, plan);
-    renderScopeSection(scope);
-  });
-}
-function editScopePillarGoal(scope, pillar, i) {
-  const plan = getScopePlan(scope);
-  const g = plan.pillarGoals[pillar][i];
-  if (!g) return;
-  openModal('Edit Goal', `
-    <div class="field"><label class="label">Goal</label><input class="input" id="sp-pg-text" value="${g.text}"></div>
-    <div style="display:flex;gap:12px;">
-      <div class="field" style="flex:1;"><label class="label">Current</label><input type="number" class="input" id="sp-pg-current" value="${g.current||0}"></div>
-      <div class="field" style="flex:1;"><label class="label">Target</label><input type="number" class="input" id="sp-pg-target" value="${g.target||0}"></div>
-    </div>
-    <button onclick="deleteScopePillarGoal('${scope}','${pillar}',${i})" style="width:100%;padding:10px;background:rgba(239,68,68,0.07);border:none;border-radius:12px;font-family:Urbanist,sans-serif;font-size:12px;font-weight:600;color:var(--danger);cursor:pointer;">Delete goal</button>
-  `, () => {
-    const text = document.getElementById('sp-pg-text').value.trim();
-    if (!text) return;
-    g.text = text;
-    g.current = parseFloat(document.getElementById('sp-pg-current').value) || 0;
-    g.target = parseFloat(document.getElementById('sp-pg-target').value) || 0;
-    saveScopePlan(scope, plan);
-    renderScopeSection(scope);
-  });
-}
-function deleteScopePillarGoal(scope, pillar, i) {
-  const plan = getScopePlan(scope);
-  plan.pillarGoals[pillar].splice(i, 1);
-  saveScopePlan(scope, plan);
-  closeModal();
-  renderScopeSection(scope);
-}
-
-// ---- Shared Creative Projects selector ----
 function renderActiveProjectsList(scope, containerId) {
   const plan = getScopePlan(scope);
   const projects = ensureAllProjectIds();
@@ -10247,6 +10162,7 @@ function navigateQuarterPlan(dir) {
   if (quarterPlanQ > 4) { quarterPlanQ = 1; quarterPlanYear++; }
   if (quarterPlanQ < 1) { quarterPlanQ = 4; quarterPlanYear--; }
   renderQuarterlyPlanning();
+  LifeUI.onPage('page-quarterly-planning');
 }
 
 function renderQuarterlyPlanning() {
@@ -10257,7 +10173,6 @@ function renderQuarterlyPlanning() {
   renderQuarterTheme();
   renderQuarterFocus();
   renderScopeListRows('quarter', 'bigWins', 'qp-wins-list', 'qp-wins-add-btn', 3);
-  renderScopePillars('quarter', 'qp-pillars-list');
   renderActiveProjectsList('quarter', 'qp-projects-list');
   renderScopeChipList('quarter', 'skills', 'qp-skills-list', 'qp-skills-add-btn', 5);
   renderScopeListRows('quarter', 'identityHabits', 'qp-habits-list', null, null);
@@ -10464,6 +10379,7 @@ function navigateMonthPlan(dir) {
   if (monthPlanM > 12) { monthPlanM = 1; monthPlanYear++; }
   if (monthPlanM < 1) { monthPlanM = 12; monthPlanYear--; }
   renderMonthlyPlanning();
+  LifeUI.onPage('page-monthly-planning');
 }
 
 function renderMonthlyPlanning() {
@@ -10473,7 +10389,6 @@ function renderMonthlyPlanning() {
   renderMonthReview();
   renderMonthTheme();
   renderScopeListRows('month', 'bigWins', 'mp-wins-list', 'mp-wins-add-btn', 3);
-  renderScopePillars('month', 'mp-pillars-list');
   renderActiveProjectsList('month', 'mp-projects-list');
   renderMonthTodos();
   renderMonthCalendarSummary();
@@ -10499,7 +10414,7 @@ function renderMonthInheritedCard() {
   `;
 }
 
-// ---- Previous Month Review (+ unfinished goals carryover) ----
+// ---- Older month review: the guided month replaces it, what was written stays readable ----
 function prevMonthKey(key) {
   const [yearStr, mStr] = key.split('-M');
   let year = parseInt(yearStr), m = parseInt(mStr) - 1;
@@ -10511,6 +10426,7 @@ function renderMonthReview() {
   const r = plan.review || {};
   const el = document.getElementById('mp-review-body');
   if (el) {
+    document.getElementById('mp-old-review').style.display = Object.keys(r).length ? '' : 'none';
     const { html, editing } = reviewCardHtml('month', 'mp-review', r.rating || 0, [
       { key: 'achievement', label: 'Biggest achievement', value: r.achievement },
       { key: 'mistake', label: 'Biggest mistake', value: r.mistake },
@@ -10521,7 +10437,6 @@ function renderMonthReview() {
     el.innerHTML = html;
     if (editing) renderMonthReviewRating(r.rating || 0);
   }
-  renderUnfinishedGoalsCarryover();
 }
 function renderMonthReviewRating(val) {
   const el = document.getElementById('mp-review-rating');
@@ -10543,53 +10458,6 @@ function setMonthReviewField(field, value) {
   plan.review[field] = value;
   saveMonthPlan(key, plan);
 }
-function renderUnfinishedGoalsCarryover() {
-  const key = currentMonthKey();
-  const pKey = prevMonthKey(key);
-  const plans = getData('monthly_plans', {});
-  const prevPlan = plans[pKey];
-  const el = document.getElementById('mp-unfinished-goals-list');
-  if (!el) return;
-  if (!prevPlan) { el.innerHTML = `<div style="font-size:12px;color:var(--gray-light);">No previous month plan found.</div>`; return; }
-  const unfinished = [];
-  ANNUAL_PILLARS.forEach(pillar => {
-    ((prevPlan.pillarGoals||{})[pillar]||[]).forEach((g,i) => {
-      if ((g.target||0) > 0 && (g.current||0) < g.target) unfinished.push({ pillar, i, g });
-    });
-  });
-  if (!unfinished.length) { el.innerHTML = `<div style="font-size:12px;color:var(--gray-light);">Nothing unfinished — nice.</div>`; return; }
-  el.innerHTML = unfinished.map(u => `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div style="flex:1;font-size:13px;">${u.g.text} <span style="color:var(--gray);">(${u.pillar})</span></div>
-      <div style="display:flex;gap:4px;">
-        <button onclick="carryOverGoal('${pKey}','${u.pillar}',${u.i},'move')" style="background:var(--surface);border:none;border-radius:8px;padding:5px 8px;font-size:11px;cursor:pointer;color:var(--navy);">Move</button>
-        <button onclick="carryOverGoal('${pKey}','${u.pillar}',${u.i},'archive')" style="background:var(--surface);border:none;border-radius:8px;padding:5px 8px;font-size:11px;cursor:pointer;color:var(--gray);">Archive</button>
-        <button onclick="carryOverGoal('${pKey}','${u.pillar}',${u.i},'delete')" style="background:rgba(239,68,68,0.07);border:none;border-radius:8px;padding:5px 8px;font-size:11px;cursor:pointer;color:var(--danger);">Delete</button>
-      </div>
-    </div>`).join('');
-}
-// Archive and Delete both remove it from last month's unfinished list —
-// there isn't yet a separate archived-goals log, only Move actually keeps
-// the goal alive (copied into the current month).
-function carryOverGoal(prevKey, pillar, i, action) {
-  const plans = getData('monthly_plans', {});
-  const prevPlan = plans[prevKey];
-  if (!prevPlan || !prevPlan.pillarGoals[pillar] || !prevPlan.pillarGoals[pillar][i]) return;
-  const goal = prevPlan.pillarGoals[pillar][i];
-  if (action === 'move') {
-    const key = currentMonthKey();
-    const plan = getMonthPlan(key);
-    plan.pillarGoals = plan.pillarGoals || {};
-    plan.pillarGoals[pillar] = plan.pillarGoals[pillar] || [];
-    plan.pillarGoals[pillar].push({ ...goal });
-    saveMonthPlan(key, plan);
-  }
-  prevPlan.pillarGoals[pillar].splice(i, 1);
-  plans[prevKey] = prevPlan;
-  setData('monthly_plans', plans);
-  renderMonthlyPlanning();
-}
-
 // ---- Theme / Big Wins ----
 function renderMonthTheme() {
   const plan = getMonthPlan(currentMonthKey());
@@ -10641,7 +10509,7 @@ function addMonthTodo() {
     const key = currentMonthKey();
     const plan = getMonthPlan(key);
     plan.todos = plan.todos || [];
-    plan.todos.push({ text, done: false, category: document.getElementById('mt-category').value, priority: document.getElementById('mt-priority').value, week: null });
+    plan.todos.push({ id: newEventId(), text, done: false, category: document.getElementById('mt-category').value, priority: document.getElementById('mt-priority').value, week: null });
     saveMonthPlan(key, plan);
     renderMonthTodos();
   });
@@ -10669,8 +10537,11 @@ function editMonthTodo(i) {
 function toggleMonthTodo(i) {
   const key = currentMonthKey();
   const plan = getMonthPlan(key);
-  plan.todos[i].done = !plan.todos[i].done;
+  const t = plan.todos[i];
+  t.done = !t.done;
+  if (!t.id) t.id = newEventId();
   saveMonthPlan(key, plan);
+  LifeUI.reward('plan:' + t.id, t.done, t.text);
   renderMonthTodos();
 }
 function deleteMonthTodo(i) {
@@ -10941,6 +10812,7 @@ function weekLabel(monday) {
 function navigateWeekPlan(dir) {
   weeklyPlanMonday = addDays(weeklyPlanMonday, dir * 7);
   renderWeeklyPlanning();
+  LifeUI.onPage('page-weekly-planning');
 }
 
 function renderWeeklyPlanning() {
@@ -10983,6 +10855,7 @@ function renderWeekReview() {
   const r = plan.review || {};
   const el = document.getElementById('wp-review-body');
   if (el) {
+    el.style.display = Object.keys(r).length ? '' : 'none';
     const { html, editing } = reviewCardHtml('week', 'wp-review', r.rating || 0, [
       { key: 'win', label: 'Biggest win', value: r.win },
       { key: 'miss', label: 'Biggest miss', value: r.miss },
@@ -11198,6 +11071,7 @@ function toggleWeekTodo(i) {
   if (t.done && !wasDone && t.statId) logStatEntry(t.statId, computeEventStatAmount(t), 'weekTask', t.text, t.id);
   else if (!t.done && wasDone && t.statId) removeStatEntryBySource(t.id);
   saveWeekPlan(key, plan);
+  LifeUI.reward('plan:' + t.id, t.done, t.text);
   renderWeekTodos();
 }
 // Sending a task to a day turns it into a real (unscheduled) calendar event
@@ -11535,5 +11409,10 @@ document.addEventListener('keydown', function(e) {
 <script src="sport/store.js?v=2"></script>
 <script src="sport/deplacer.js?v=2"></script>
 <script src="sport/daily-widget.js?v=2"></script>
+<script src="meal-prep/recettes.js?v=1"></script>
+<script src="meal-prep/store.js?v=1"></script>
+<script src="life/store.js?v=1"></script>
+<script src="life/steps.js?v=1"></script>
+<script src="life/app.js?v=1"></script>
 </body>
 </html>

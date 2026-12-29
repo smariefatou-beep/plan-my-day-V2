@@ -1,0 +1,84 @@
+// From life/: jsc store.js steps.js tests.js   (the storage is replaced by a plain object)
+(function () {
+  var out = typeof print === 'function' ? print : console.log, L = globalThis.Life, ok = 0, ko = 0, mem = {};
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { get length() { return Object.keys(mem).length; }, key: function (i) { return Object.keys(mem)[i]; },
+    getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; } } });
+  function t(n, fn) { mem = {}; try { fn(); ok++; } catch (e) { ko++; out('FAIL ' + n + ': ' + e.message); } }
+  function eq(a, b) { a = JSON.stringify(a); b = JSON.stringify(b); if (a !== b) throw new Error(a + ' instead of ' + b); }
+
+  t('weeks: every Monday belongs to one month only', function () {
+    var all = []; for (var m = '2026-01'; m < '2028-01'; m = L.addMonth(m, 1)) all = all.concat(L.weeksOf(m));
+    for (var i = 1; i < all.length; i++) eq(all[i], L.add(all[i - 1], 7));
+    eq(L.weeksOf('2027-01'), ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']); eq(L.monthOf('2026-12-28'), '2026-12');
+  });
+  t('jar: one dollar per completion, taken back when unchecked', function () {
+    eq(L.habit('2026-12-29', 'morning', 'Did yoga', true), 1); eq(L.habit('2026-12-29', 'morning', 'Did yoga', true), 0); eq(L.jar().length, 1);
+    eq(L.habit('2026-12-29', 'morning', 'Did yoga', false), -1); eq(L.habit('2026-12-29', 'morning', 'Did yoga', false), 0); eq(L.jar().length, 0);
+  });
+  t('jar: taken back even another day, and never counted twice between two devices', function () {
+    L.reward('x', true, 'X', '2026-12-28'); eq(L.reward('x', true, 'X', '2026-12-29'), 0);
+    L.set('life_jar_2026-12-29', { x: { t: 'X', at: '' } }); eq(L.jarStats('2026-12-29').total, 1); eq(L.reward('x', false), -1); eq(L.jar().length, 0);
+  });
+  t('jar: day, week and month totals', function () {
+    L.reward('a', true, '', '2026-12-29'); L.reward('b', true, '', '2026-12-28'); L.reward('c', true, '', '2026-12-01'); var s = L.jarStats('2026-12-29'); eq([s.today, s.week, s.month, s.total], [1, 2, 3, 3]);
+  });
+  t('goal set for January in the year plan shows up in January, once', function () {
+    var g = L.saveGoal(null, { name: 'Run 5 km', cat: 'sport', year: 2027, yearly: true, months: ['2027-01'] });
+    eq(L.goalsOfMonth('2027-01').length, 1); eq(L.goalsOfMonth('2027-02').length, 0); L.saveGoal(g.id, { progress: 50 });
+    eq(L.goalsOfYear(2027)[0].status, 'In Progress'); eq(L.goalsOfMonth('2027-01')[0].progress, 50); eq(L.keys('life_goal_').length, 1);
+  });
+  t('status and progress agree', function () {
+    var g = L.saveGoal(null, { name: 'A' }); eq(L.saveGoal(g.id, { status: 'Completed' }).progress, 100); eq(!!L.goal(g.id).completedAt, true);
+    eq(L.saveGoal(g.id, { status: 'In Progress' }).progress, 90); eq(L.goal(g.id).completedAt, undefined); eq(L.saveGoal(g.id, { progress: 0 }).status, 'Not Started');
+    eq(L.saveGoal(g.id, { status: 'In Progress' }).status, 'In Progress'); eq(L.goal(g.id).progress, 0); eq(L.saveGoal(g.id, { progress: 100 }).status, 'Completed');
+    eq(L.saveGoal(g.id, { status: 'Not Started', progress: 100 }).progress, 0);
+  });
+  t('book: the month assigned makes the reading goal, both ways', function () {
+    var b = L.saveBook(null, { title: 'Atomic Habits', month: '2027-01' }), g = L.goalsOfMonth('2027-01')[0];
+    eq(g.name, 'Read "Atomic Habits"'); eq(b.year, 2027); eq(L.keys('life_goal_').length, 0);
+    L.saveGoal(g.id, { status: 'Completed' }); eq(L.book(b.id).status, 'Completed'); eq(L.monthMetrics(L.iso(new Date()).slice(0, 7)).goals, 1);
+    L.saveBook(b.id, { month: '2027-03' }); eq(L.goalsOfMonth('2027-01').length, 0); eq(L.goalsOfMonth('2027-03').length, 1);
+  });
+  t('unfinished goal: carried over or left, the closed month keeps its state', function () {
+    var g = L.saveGoal(null, { name: 'A', months: ['2027-01'], progress: 25 }); L.closeGoal(g.id, '2027-01', true); L.saveGoal(g.id, { status: 'Completed' });
+    eq(L.outcome(L.goalsOfMonth('2027-01')[0]), 'Partially completed'); eq(L.goalsOfMonth('2027-02')[0].status, 'Completed');
+    L.reopenGoal(g.id, '2027-01'); eq(L.goalsOfMonth('2027-02').length, 0); eq(L.goalsOfMonth('2027-01')[0].status, 'Completed');
+    var b = L.saveBook(null, { title: 'B', month: '2027-01' }); L.closeGoal('book:' + b.id, '2027-01', true); eq(L.book(b.id).month, '2027-02'); eq(L.goalsOfMonth('2027-01').length, 2);
+    L.reopenGoal('book:' + b.id, '2027-01'); eq(L.book(b.id).month, '2027-01');
+  });
+  t('week action: same entry in the overview and in the day', function () {
+    var mon = '2026-12-28', i = L.addItem(mon, { cat: 'school', text: 'Prepare Economics' }); eq(L.overview(mon).any[0].lines[0].text, 'Prepare Economics');
+    L.itemDay(mon, i.id, '2026-12-29'); L.itemDay(mon, i.id, '2026-12-28'); eq(L.itemsOn('2026-12-29').length, 1); eq(L.itemDone(mon, i.id, '2026-12-29', true), 1);
+    var o = L.overview(mon); eq(o.any, []); eq([o.days[0].groups[0].lines[0].done, o.days[1].groups[0].lines[0].done], [false, true]);
+    L.itemDay(mon, i.id, '2026-12-29'); eq(L.jar().length, 0); L.itemDone(mon, i.id, '2026-12-28', true); L.removeItem(mon, i.id); eq(L.jar().length, 1); eq(L.items(mon), []);
+  });
+  t('overview: meals, work days and sleep times, Monday to Sunday', function () {
+    var m = '2026-12-28'; L.write('week', m, 'meals.' + m + '.l', 'Fajitas'); L.write('week', m, 'plan.work.days', [m]); L.write('week', m, 'plan.sleep.times.' + m + '.bed', '22:30');
+    var o = L.overview(m, function () { return [{ cat: 'sport', text: 'Legs' }]; }); eq(o.days.length, 7); eq(o.days[0].groups.map(function (g) { return g.cat; }), ['meal', 'work', 'sport', 'sleep']); eq(o.days[1].groups.length, 1);
+  });
+  t('money: the month adds up its weeks, and nothing recorded stays empty', function () {
+    eq(L.monthMoney('2027-01'), { earned: null, spent: null }); L.write('week', '2027-01-04', 'finance.spent', 40.5); L.write('week', '2027-01-25', 'finance.spent', 10); L.write('week', '2027-02-01', 'finance.spent', 99);
+    L.write('week', '2027-01-11', 'finance.earned', 0); eq(L.monthMoney('2027-01'), { earned: 0, spent: 50.5 });
+  });
+  t('figures', function () {
+    eq(L.sleepAvg('2026-12-01', '2026-12-31'), null); L.set('sleep_log', [{ date: '2026-12-02', hours: 7 }, { date: '2026-12-03', hours: 8 }, { date: '2027-01-02', hours: 1 }]); eq(L.monthMetrics('2026-12').sleep, 7.5);
+    L.habit('2026-12-02', 'evening', 'Read', true); eq(L.monthMetrics('2026-12').habits, 1); eq(L.hoursBetween('23:30', '07:00'), 7.5);
+  });
+  t('first run: her habits first, her own additions kept, defaults replaced', function () {
+    L.set('habits_morning', ['Wake up early', 'Drink water', 'Stretch']); L.setup('2026-12-29'); eq(L.habits('morning'), L.MORNING.concat('Stretch')); eq(L.habits('evening'), L.EVENING);
+    L.set('habits_morning', ['Stretch']); L.setup('2026-12-30'); eq(L.habits('morning'), ['Stretch']);
+  });
+  t('first run: older goals become one goal, not one per level', function () {
+    var pg = { Business: [{ text: 'Revenue', current: 50, target: 100 }] };
+    L.set('annual_plans', { 2026: { pillarGoals: pg } }); L.set('quarter_plans', { '2026-Q4': { pillarGoals: pg } }); L.set('monthly_plans', { '2026-M11': { pillarGoals: pg }, '2026-M12': { pillarGoals: pg } });
+    L.setup('2026-12-29'); eq(L.goals().length, 1); var g = L.goals()[0]; eq([g.cat, g.progress, g.yearly, g.months], ['work', 50, true, ['2026-12']]); eq(L.goalsOfMonth('2026-11').length, 1);
+    L.removeGoal(g.id); L.setup('2026-12-29'); eq(L.goals().length, 0); eq(L.get('annual_plans')[2026].pillarGoals, pg);
+  });
+  t('deleting a goal keeps its actions', function () { var g = L.saveGoal(null, { name: 'A' }); L.addItem('2026-12-28', { cat: 'work', text: 'x', goal: g.id }); L.removeGoal(g.id); eq(L.items('2026-12-28')[0].goal, undefined); });
+  t('steps: the asked order, and the reading page only when needed', function () {
+    var S = globalThis.LifeSteps; eq(S.week('2027-01-04').map(function (s) { return s.id; }), ['r-general', 'r-meal', 'r-out', 'r-work', 'r-projects', 'r-school', 'r-sport', 'r-sleep', 'out', 'meal', 'outfits', 'work', 'projects', 'school', 'sport', 'sleep', 'finance', 'overview']);
+    L.saveBook(null, { title: 'B', month: '2027-01' }); eq(S.week('2027-01-04').length, 19); eq(S.next('week', '2027-01-04').id, 'r-general');
+    L.write('week', '2027-01-04', 'ok.r-general', true); eq(S.next('week', '2027-01-04').id, 'r-meal'); eq(S.month('2027-01').length, 15);
+  });
+  out(ok + ' ok, ' + ko + ' failed');
+})();
