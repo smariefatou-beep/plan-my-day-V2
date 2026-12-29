@@ -100,5 +100,13 @@
     var g = L.saveGoal(null, { name: 'Two months', months: ['2028-04', '2028-05'] }); eq([L.goalsOfQuarter(2028, 2).length, L.goalsOfQuarter(2028, 3).length], [1, 0]);
     L.addItem('2028-04-03', { cat: 'growth', goal: g.id, text: 'Step', days: ['2028-04-05'] }); eq([L.goalDays(g.id, '2028-04-01'), L.goalDays(g.id, '2028-04-06')], [['2028-04-05'], []]);
   });
+  t('money jar: notes and weekly amounts add up, each in its month', function () {
+    var before = L.earnedTotal(), id = L.earn({ d: '2029-01-31', n: '120.50', t: 'Website' }); L.earn({ d: '2029-02-01', n: 30 }); L.write('week', '2029-01-29', 'finance.earned', 10);
+    eq([L.earnedTotal() - before, L.earnedNotes('2029-01-29'), L.money('2029-01-29').earned], [160.5, 150.5, 160.5]);
+    eq([L.monthMoney('2029-01').earned, L.monthMoney('2029-02').earned], [120.5, 40]);
+    eq([L.earn({ d: '2029-01-31', n: 0 }), L.earn({ d: '', n: 5 })], [null, null]);
+    L.earn({ d: '2029-03-02', n: 100, t: 'Website' }, id); eq([L.earnedTotal() - before, L.monthMoney('2029-01').earned, L.monthMoney('2029-03').earned], [140, null, 100]);
+    L.unearn(id); eq(L.earnedTotal() - before, 40);
+  });
   out(ok + ' ok, ' + ko + ' failed');
 })();

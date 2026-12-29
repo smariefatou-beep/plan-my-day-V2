@@ -353,7 +353,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
-<link rel="stylesheet" href="life/styles.css?v=3">
+<link rel="stylesheet" href="life/styles.css?v=4">
 </head>
 <body>
 
@@ -366,86 +366,42 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   <!-- ===================== DASHBOARD ===================== -->
   <div class="page active" id="page-dashboard">
     <div class="page-scroll">
-      <!-- The painted view (life/home.js): greeting, money jar and the plant that grows with the day -->
+      <!-- The painted view (life/home.js): greeting, piggy bank, money jar and the plant that grows with the day -->
       <div class="hm-hero">
         <div id="home-view"></div>
         <div class="hm-hello"><h1 id="home-hello"></h1><div id="dash-date"></div></div>
-        <button type="button" id="home-jar" data-a="page" data-to="page-jar" aria-label="My Money Jar"></button>
-        <div id="home-plant" role="img"></div>
+        <div class="hm-shelf">
+          <button type="button" id="home-pig" data-a="page" data-to="page-jar" aria-label="Piggy bank"></button>
+          <button type="button" id="home-money" data-a="page" data-to="page-money" aria-label="My money jar"></button>
+          <div id="home-plant" role="img"></div>
+        </div>
       </div>
       <div class="hm-body">
-      <div id="home-next"></div>
-      <div class="hm-quick">
-        <button type="button" data-a="morning"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.200 4.200l1.400 1.400M18.400 18.400l1.400 1.400M2 12h2M20 12h2M4.200 19.800l1.400-1.400M18.400 5.600l1.400-1.400" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Plan my day</button>
-        <button type="button" data-a="idea"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.700c.6.5 1 1.200 1 2.300h6c0-1.100.4-1.800 1-2.300A7 7 0 0012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Save an idea</button>
-        <button type="button" data-a="wish"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8zM8.500 8V6.500a3.500 3.500 0 017 0V8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Park a purchase</button>
-        <button type="button" data-a="evening"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M21 12.790A9 9 0 1111.210 3 7 7 0 0021 12.790z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>End my day</button>
-      </div>
-
+      <button type="button" id="home-quote" data-a="page" data-to="page-quotes" aria-label="Quotes"></button>
+      <div id="home-nums"></div>
       <!-- Alerts -->
       <div id="dash-alerts"></div>
 
-      <div id="home-marks"></div>
-      <div class="hm-cols">
-      <div>
-      <!-- My goals (life/app.js) -->
+      <div class="rc-wrap">
+      <div id="home-next"></div>
+      <!-- My goals, then one card per module (life/app.js): everything planned today is readable at once -->
       <div id="life-dash"></div>
-
-      <!-- Today's planner mini -->
-      <h2 class="hm-h" id="dash-mini-title">In my calendar</h2>
-      <div id="dash-mini-planner"></div>
-
-      <!-- Next in Project — surfaces the next actionable project step, so you never wonder "what now?" -->
-      <div class="card" id="dash-next-task" style="display:none;cursor:pointer;margin-top:20px;" onclick="quickStartNextTask()">
-        <div class="section-title" id="dash-next-task-title">Next in Project</div>
-        <div id="dash-next-task-text" style="font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.3;"></div>
-        <div style="display:flex;justify-content:flex-end;">
-          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();quickStartNextTask()">▶ Start</button>
-        </div>
-      </div>
-
-      </div>
-      <div>
-      <!-- One tile per module: school, content, sport, meals, reading, outfit (life/app.js) -->
+      <div id="home-marks"></div>
+      <section class="rc" id="dash-mini-title" data-tile="Calendar"><h2>In my calendar</h2><div class="rc-body" id="dash-mini-planner"></div></section>
+      <section class="rc" id="dash-next-task" data-tile="Project" style="display:none;cursor:pointer;" onclick="quickStartNextTask()">
+        <h2 id="dash-next-task-title">Next in Project</h2>
+        <div class="rc-body rc-line"><div id="dash-next-task-text"></div><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();quickStartNextTask()">Start</button></div>
+      </section>
       <div id="home-tiles"></div>
+      <section class="rc" id="dash-category-card" data-tile="Month"><h2>Done this month</h2><div class="rc-body" id="dash-category-breakdown"></div></section>
       </div>
+      <div class="hm-quick">
+        <button type="button" data-a="morning">Plan my day</button>
+        <button type="button" data-a="earn">I earned money</button>
+        <button type="button" data-a="idea">Save an idea</button>
+        <button type="button" data-a="wish">Park a purchase</button>
+        <button type="button" data-a="evening">End my day</button>
       </div>
-
-      <details class="lf-fold hm-more"><summary><span>My numbers</span></summary><div>
-      <!-- This Month — visual category breakdown -->
-      <div class="card" id="dash-category-card" style="margin-top:20px;">
-        <div class="section-title">This Month</div>
-        <div id="dash-category-breakdown"></div>
-      </div>
-
-      <!-- Stats mini -->
-      <div class="section-title" style="margin-top:8px;">Today</div>
-      <div class="grid-2" style="margin-bottom:20px;">
-        <div class="stat-card" style="text-align:center;">
-          <div class="stat-value" id="stat-hours">0h</div>
-          <div class="stat-label">Focus today</div>
-        </div>
-        <div class="stat-card" style="text-align:center;">
-          <div class="stat-value" id="stat-focus-week">0h</div>
-          <div class="stat-label">Focus this week</div>
-        </div>
-        <div class="stat-card" style="text-align:center;">
-          <div class="stat-value" id="stat-tasks">0</div>
-          <div class="stat-label">Tasks done</div>
-        </div>
-        <div class="stat-card" style="text-align:center;">
-          <div class="stat-value" id="stat-prod">—</div>
-          <div class="stat-label">Productivity</div>
-        </div>
-      </div>
-      </div></details>
-
-      <!-- Quote -->
-      <div class="quote-block" id="dash-quote" style="cursor:pointer;" onclick="showPage('page-quotes')">
-        <div class="quote-text" id="dash-quote-text">Loading quote...</div>
-        <div class="quote-author" id="dash-quote-author"></div>
-      </div>
-
       </div>
     </div>
   </div>
@@ -636,8 +592,15 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </div>
       <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-jar')">
         <div style="display:flex;align-items:center;gap:14px;">
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M4 11.500C4 8 7.500 6 11.500 6c1.200 0 2.300.2 3.300.5L18 4.500v3.700c1 .8 1.700 1.800 2 2.800h1.500v4H20c-.5 1-1.300 1.900-2.500 2.500V20h-3v-1.500c-1.900.3-4 .3-5.500 0V20H6v-2.700c-1.300-1.300-2-3.300-2-5.800zM9.500 9.500c1.500-.5 2.700-.5 4 0" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><div style="font-weight:700;">Piggy bank</div><div style="font-size:12px;color:var(--gray);">$1 for each task or habit</div></div>
+          <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-money')">
+        <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M7 3h10M8 3v3C6 6.800 5 8.400 5 10.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3M9 13h6M9 16.500h6" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><div style="font-weight:700;">My Money Jar</div><div style="font-size:12px;color:var(--gray);">$1 for each task or habit</div></div>
+          <div><div style="font-weight:700;">My money jar</div><div style="font-size:12px;color:var(--gray);">The money I have earned so far</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
       </div>
@@ -839,7 +802,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
     </div>
     <div class="page-scroll">
       <div class="quote-block" style="margin-bottom:20px;">
-        <div style="font-size:11px;font-weight:700;opacity:0.5;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Quote of the day</div>
+        <div style="font-size:11px;font-weight:700;opacity:0.5;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Right now</div>
         <div class="quote-text" id="quotes-today-text"></div>
         <div class="quote-author" id="quotes-today-author"></div>
       </div>
@@ -2235,7 +2198,7 @@ window.onload = function() {
   seen.observe(document.body, { childList: true }); seen.observe(gate, { attributes: true });
 };
 // Left open since this morning: the date, the light and the plan of the day catch up.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && currentPage === 'page-dashboard') { updateDashDate(); refreshDashboard(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) LifeUI.newQuote(); if (!document.hidden && currentPage === 'page-dashboard') { updateDashDate(); refreshDashboard(); } });
 
 // PWA: makes the app installable + usable offline once hosted over HTTPS
 // (e.g. GitHub Pages). Silently does nothing when opened as a local file.
@@ -2258,7 +2221,8 @@ const MORE_NAV_ITEMS = [
   { href: 'tenues/index.html', label: 'Tenues', icon: '<path d="M12 8a2 2 0 10-2-2M12 8v2.5L3.6 16A1.5 1.5 0 004.5 19h15a1.5 1.5 0 00.9-3L12 10.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'sport/index.html', label: 'Sport', icon: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'meal-prep/index.html', label: 'Meal prep', icon: '<path d="M4 11h16v5a4 4 0 01-4 4H8a4 4 0 01-4-4v-5zM2 11h20M9 7c-1-1.5 1-2.5 0-4M14 7c-1-1.5 1-2.5 0-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
-  { page: 'page-jar', label: 'My Money Jar', icon: '<path d="M7 3h10M8 3v3C6 6.800 5 8.400 5 10.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3M9 13h6M9 16.500h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { page: 'page-jar', label: 'Piggy bank', icon: '<path d="M4 11.500C4 8 7.500 6 11.500 6c1.200 0 2.300.2 3.300.5L18 4.500v3.700c1 .8 1.700 1.800 2 2.800h1.500v4H20c-.5 1-1.300 1.900-2.500 2.500V20h-3v-1.500c-1.900.3-4 .3-5.500 0V20H6v-2.700c-1.300-1.300-2-3.300-2-5.800zM9.500 9.500c1.500-.5 2.700-.5 4 0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { page: 'page-money', label: 'My money jar', icon: '<path d="M7 3h10M8 3v3C6 6.800 5 8.400 5 10.500V18a3 3 0 003 3h8a3 3 0 003-3v-7.500C19 8.400 18 6.800 16 6V3M9 13h6M9 16.500h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-life-history', label: 'History', icon: '<path d="M3 12a9 9 0 109-9 9 9 0 00-7.500 4M4 3v4h4M12 8v4l3 2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-roadmap', label: 'Life Roadmap', icon: '<path d="M9 20l-5.5-2V4l5.5 2m0 14l6-2m-6 2V6m6 12l5.5 2V6L15 4m0 14V4m0 0L9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-idea-parking', label: 'Idea Parking', icon: '<path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0012 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
@@ -2361,6 +2325,12 @@ function updateDashDate() {
   document.getElementById('dash-date').textContent = `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
 }
 // ===================== DASHBOARD =====================
+// Focus time, today and since Monday (shown on Home).
+function focusStats() {
+  const ws = getData('work_sessions', []), t = Life.iso(new Date()), mon = Life.monday(t);
+  const sum = f => { const m = ws.filter(s => f(Life.iso(new Date(s.date)))).reduce((a, b) => a + parseInt(b.duration || 0), 0); return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + 'm'; };
+  return { today: sum(d => d === t), week: sum(d => d >= mon && d <= t) };
+}
 function refreshDashboard() {
   const plan = getData('today_plan', null);
   const today = new Date().toDateString();
@@ -2370,19 +2340,6 @@ function refreshDashboard() {
   const todayEvents = allEvents.map((e,i)=>({...e,_realIdx:i})).filter(e => new Date(e.date).toDateString() === today);
   const doneEvents = todayEvents.filter(e => e.done);
   const totalEvents = todayEvents.length;
-
-  // Quote
-  const quotes = getData('quotes', []);
-  if (quotes.length > 0) {
-    const dayIdx = new Date().getDate() % quotes.length;
-    const q = quotes[dayIdx];
-    if (q) {
-      const qt = document.getElementById('dash-quote-text');
-      const qa = document.getElementById('dash-quote-author');
-      if (qt) qt.textContent = '"' + q.text + '"';
-      if (qa) qa.textContent = q.author ? '— ' + q.author : '';
-    }
-  }
 
   // Alerts
   const alertsEl = document.getElementById('dash-alerts');
@@ -2397,21 +2354,6 @@ function refreshDashboard() {
       }
     }
   }
-
-  // Stats
-  const ws = getData('work_sessions', []);
-  const todaySessions = ws.filter(s => new Date(s.date).toDateString() === today);
-  const totalMin = todaySessions.reduce((a,b) => a + parseInt(b.duration||0), 0);
-  const fmtFocusMin = m => m >= 60 ? Math.floor(m/60) + 'h' + (m%60 ? (m%60)+'m' : '') : m + 'm';
-  const statH = document.getElementById('stat-hours');
-  const statT = document.getElementById('stat-tasks');
-  if (statH) statH.textContent = fmtFocusMin(totalMin);
-  if (statT) statT.textContent = doneEvents.length || todaySessions.length;
-
-  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - weekStart.getDay()); weekStart.setHours(0,0,0,0);
-  const weekMin = ws.filter(s => new Date(s.date) >= weekStart).reduce((a,b) => a + parseInt(b.duration||0), 0);
-  const statFW = document.getElementById('stat-focus-week');
-  if (statFW) statFW.textContent = fmtFocusMin(weekMin);
 
   // Mini planner
   const miniPl = document.getElementById('dash-mini-planner');
@@ -2491,10 +2433,8 @@ function renderDashCategoryBreakdown() {
   const counts = {};
   events.forEach(e => { counts[e.category] = (counts[e.category]||0) + 1; });
   const cats = Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
-  if (!cats.length) {
-    el.innerHTML = `<div style="font-size:12px;color:var(--gray-light);padding:6px 0;">Complete a few tasks this month to see your breakdown here.</div>`;
-    return;
-  }
+  document.getElementById('dash-category-card').style.display = cats.length ? '' : 'none';
+  if (!cats.length) return;
   const max = counts[cats[0]];
   el.innerHTML = cats.slice(0,6).map(c => `
     <div style="margin-bottom:10px;">
@@ -6391,8 +6331,7 @@ function deleteHabit(tab, idx) {
 // ===================== QUOTES =====================
 function renderQuotesPage() {
   const quotes = getData('quotes', []);
-  const dayIdx = new Date().getDate() % quotes.length;
-  const today = quotes[dayIdx] || { text: '', author: '' };
+  const today = LifeUI.quote();
   document.getElementById('quotes-today-text').textContent = '"' + today.text + '"';
   document.getElementById('quotes-today-author').textContent = today.author ? '— ' + today.author : '';
   const el = document.getElementById('quotes-list');
@@ -11230,9 +11169,9 @@ document.addEventListener('keydown', function(e) {
 <script src="meal-prep/recettes.js?v=1"></script>
 <script src="meal-prep/dessins.js?v=1"></script>
 <script src="meal-prep/store.js?v=2"></script>
-<script src="life/store.js?v=3"></script>
+<script src="life/store.js?v=4"></script>
 <script src="life/steps.js?v=3"></script>
-<script src="life/home.js?v=1"></script>
-<script src="life/app.js?v=3"></script>
+<script src="life/home.js?v=2"></script>
+<script src="life/app.js?v=4"></script>
 </body>
 </html>

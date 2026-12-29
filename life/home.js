@@ -1,5 +1,5 @@
 // The painted view at the top of Home: sea and headland in gouache, coloured by the hour, with a window sill in front.
-// The plant grows with what is done today, the jar fills with the real balance.
+// The plant grows with what is done today; the pig holds the task dollars, the jar the money earned.
 (function (root) {
   'use strict';
   var C = {
@@ -62,20 +62,33 @@
     return '<svg viewBox="0 0 100 114" aria-hidden="true">' + p('M27 22c-10 5 -14 12 -14 23v49c0 9 5 13 13 13h48c8 0 13 -4 13 -13V45c0 -11 -4 -18 -14 -23z', dark ? '#DDE3F2' : '#F6FAFC', dark ? .34 : .6) + s + '<path d="M27 22c-10 5 -14 12 -14 23v49c0 9 5 13 13 13h48c8 0 13 -4 13 -13V45c0 -11 -4 -18 -14 -23z" fill="none" stroke="' + (dark ? '#EEF1F8' : '#1D2A62') + '" stroke-width="2"/>' + p('M23 9q27 -4 54 0v13q-27 4 -54 0z', '#A9755A') + '</svg>';
   }
 
-  // Tile drawings, outlined like the Meal prep dishes
-  function svg(s) { return '<svg class="dessin" viewBox="0 0 120 84" aria-hidden="true">' + s + '</svg>'; }
-  function hash(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
-  function cover(t) {
-    var f = ['#E4A08A', '#8FB3D9', '#9DBE96', '#C6A8D4', '#EBC46E'][hash(t) % 5];
-    return svg('<g transform="rotate(-5 60 42)"><path d="M38 8h40a5 5 0 0 1 5 5v58H43a5 5 0 0 1-5-5z" fill="' + f + '"/><path d="M83 71H43a5 5 0 0 1 0-9h40z" fill="#FFF6E3"/><path d="M47 9v53M55 22h20M55 29h13"/></g>');
+  function pig(ph) {
+    var A = '#E9A79A', B = '#D98A7E', D = '#B96A62', dim = ph === 'night' ? .85 : 1;
+    return '<svg viewBox="0 0 120 96" aria-hidden="true" style="opacity:' + dim + '">' + p('M34 74l3 18h12l2 -12z', D) + p('M80 78l2 14h12l4 -20z', D) + '<path d="M104 46c9 -2 11 -11 5 -14c-5 -2 -8 5 -2 6" stroke="' + D + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      p('M22 34l-1 -20q11 1 18 11z', B) + p('M12 50C12 26 34 16 62 17C90 18 107 32 107 53C107 73 88 85 60 85C38 85 24 78 18 66L8 64Q5 56 8 49z', A) + p('M30 72C50 82 84 80 102 64C96 78 82 85 60 85C46 85 36 82 30 72z', B, .7) + p('M42 27l2 -17q12 3 17 14z', B) +
+      p('M5 49q8 -3 12 1l1 14q-6 4 -12 1z', B) + '<circle cx="9" cy="56" r="1.500" fill="#7C433F"/><circle cx="14" cy="56" r="1.500" fill="#7C433F"/><circle cx="31" cy="44" r="2.600" fill="#1D2A62"/>' + p('M66 22q12 -1 22 5l-1 3q-10 -5 -21 -5z', '#7C433F') + '<ellipse cx="76" cy="9" rx="8.500" ry="8.500" fill="#E9B44C" stroke="#B98528" stroke-width="1.200"/></svg>';
   }
-  var ART = {
-    school: svg('<path d="M60 24c-10-8-26-9-42-6v46c16-3 32-2 42 6 10-8 26-9 42-6V18c-16-3-32-2-42 6z" fill="#FFF6E3"/><path d="M60 24v46M28 30c8-1 15 0 22 3M28 41c8-1 15 0 22 3M70 33c7-3 14-4 22-3M70 44c7-3 14-4 22-3"/><path d="M84 17v19l5-4 5 4V17z" fill="#E4A08A"/>'),
-    content: svg('<rect x="24" y="34" width="72" height="38" rx="4" fill="#FFF6E3"/><path d="M24 34l-2-11 70-13 2 11z" fill="#8FB3D9"/><path d="M38 20l8 10M54 17l8 10M70 14l8 10"/><path d="M54 45l16 8-16 8z" fill="#E4A08A"/>'),
-    sport: svg('<path d="M14 70c30 5 62 5 92 0" /><rect x="36" y="35" width="48" height="8" rx="4" fill="#E5E7EB"/><rect x="24" y="20" width="13" height="38" rx="5" fill="#8FB3D9"/><rect x="83" y="20" width="13" height="38" rx="5" fill="#8FB3D9"/><rect x="15" y="27" width="9" height="24" rx="4" fill="#BFD7F0"/><rect x="96" y="27" width="9" height="24" rx="4" fill="#BFD7F0"/>'),
-    rest: svg('<path d="M20 58c0-14 80-14 80 0v8c-26 5-54 5-80 0z" fill="#C9D9C4"/><path d="M34 47c0-15 12-22 26-22s26 7 26 22c-16 5-36 5-52 0z" fill="#FFF6E3"/><path d="M60 25v23M47 28c-3 6-4 13-3 20M73 28c3 6 4 13 3 20"/>'),
-    outfit: svg('<path d="M60 20c0-8 9-8 9-2 0 4-9 4-9 10M60 28L24 50c-4 3-2 8 3 8h66c5 0 7-5 3-8z" fill="#FFF6E3"/><path d="M60 20c0-8 9-8 9-2 0 4-9 4-9 10" fill="none"/>'),
-    book: cover('open'), plate: svg('<ellipse cx="60" cy="46" rx="44" ry="25" fill="#fff"/><ellipse cx="60" cy="45" rx="30" ry="16" fill="#F3F4F6"/>')
-  };
-  root.LifeHome = { phase: phase, ink: function (ph) { return C[ph].ink; }, view: view, plant: plant, jar: jar, cover: cover, art: ART };
+
+  // Shown on Home with the ones she adds herself. Each comes from a known text.
+  var QUOTES = [
+    ['How we spend our days is, of course, how we spend our lives.', 'Annie Dillard, The Writing Life'],
+    ['I am not afraid of storms, for I am learning how to sail my ship.', 'Louisa May Alcott, Little Women'],
+    ['You do not rise to the level of your goals. You fall to the level of your systems.', 'James Clear, Atomic Habits'],
+    ['Every action you take is a vote for the type of person you wish to become.', 'James Clear, Atomic Habits'],
+    ['No need to hurry. No need to sparkle. No need to be anybody but oneself.', 'Virginia Woolf, A Room of One\'s Own'],
+    ['I am no bird; and no net ensnares me: I am a free human being with an independent will.', 'Charlotte Brontë, Jane Eyre'],
+    ['What stands in the way becomes the way.', 'Marcus Aurelius, Meditations'],
+    ['First say to yourself what you would be; and then do what you have to do.', 'Epictetus, Discourses'],
+    ['It is not that we have a short time to live, but that we waste a lot of it.', 'Seneca, On the Shortness of Life'],
+    ['A journey of a thousand miles begins with a single step.', 'Lao Tzu, Tao Te Ching'],
+    ['If there is no struggle, there is no progress.', 'Frederick Douglass, 1857'],
+    ['You must do the thing you think you cannot do.', 'Eleanor Roosevelt, You Learn by Living'],
+    ['Forever is composed of nows.', 'Emily Dickinson'],
+    ['I dwell in Possibility.', 'Emily Dickinson'],
+    ['For us, there is only the trying. The rest is not our business.', 'T. S. Eliot, Four Quartets'],
+    ['Though she be but little, she is fierce.', 'William Shakespeare, A Midsummer Night\'s Dream'],
+    ['Live the questions now.', 'Rainer Maria Rilke, Letters to a Young Poet'],
+    ['Simplify, simplify.', 'Henry David Thoreau, Walden']
+  ].map(function (q) { return { text: q[0], author: q[1] }; });
+  root.LifeHome = { phase: phase, ink: function (ph) { return C[ph].ink; }, view: view, plant: plant, jar: jar, pig: pig, quotes: QUOTES };
 })(window);

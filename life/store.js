@@ -7,7 +7,8 @@
 //   life_year_2027        { vision:{'2027-01':{experience,focus}} }
 //   life_goal_<id>        one goal, whatever the pages that show it (yearly, months:['2027-01'])
 //   life_book_<id>        one book; assigned to a month, it IS that month's reading goal (id 'book:<id>')
-//   life_jar_2026-12-29   { completionId:{t,at} }   one dollar per completion, so a second click adds nothing
+//   life_jar_2026-12-29   { completionId:{t,at} }   piggy bank: one dollar per completion, so a second click adds nothing
+//   life_earned_2026-12   { id:{d,n,t} }            money jar: real money earned, n in her currency
 // A review is stored in the period it talks about, not in the one where it is written.
 (function (root) {
   'use strict';
@@ -202,7 +203,7 @@
     };
   }
 
-  // ---- Money jar
+  // ---- Piggy bank
   function jar() {
     var all = {}; keys('life_jar_').forEach(function (k) { var d = k.slice(9), l = get(k, {}); Object.keys(l).forEach(function (id) { if (!all[id]) all[id] = { id: id, date: d, t: l[id].t, at: l[id].at }; }); });
     return Object.keys(all).map(function (id) { return all[id]; });
@@ -222,6 +223,22 @@
     function n(f) { return l.filter(f).length; }
     return { total: l.length, today: n(function (e) { return e.date === today; }), week: n(function (e) { return e.date >= mon && e.date <= add(mon, 6); }), month: by[today.slice(0, 7)] || 0, byMonth: by, list: l.sort(function (a, b) { return a.at < b.at ? 1 : -1; }) };
   }
+
+  // ---- Money jar: what she writes down as she earns it, plus the weekly amounts typed in the reviews
+  function cents(n) { return Math.round(n * 100) / 100; }
+  function sum(l) { return cents(l.reduce(function (s, e) { return s + e.n; }, 0)); }
+  function earn(o, id) {
+    var n = cents(+o.n); if (!(n > 0) || !/^\d{4}-\d\d-\d\d$/.test(o.d || '')) return null;
+    if (id) unearn(id); id = id || uid(); var k = 'life_earned_' + o.d.slice(0, 7), l = get(k, {}); l[id] = { d: o.d, n: n, t: o.t || '' }; set(k, l); return id;
+  }
+  function unearn(id) { keys('life_earned_').forEach(function (k) { var l = get(k, {}); if (!l[id]) return; delete l[id]; if (Object.keys(l).length) set(k, l); else localStorage.removeItem(k); }); }
+  function entries() { var o = []; keys('life_earned_').forEach(function (k) { var l = get(k, {}); Object.keys(l).forEach(function (id) { o.push({ id: id, d: l[id].d, n: +l[id].n || 0, t: l[id].t }); }); }); return o; }
+  function earnings() {
+    var w = keys('life_week_').map(function (k) { return { week: k.slice(10), d: k.slice(10), n: +((get(k, {}).finance || {}).earned || 0) }; }).filter(function (e) { return e.n > 0; });
+    return entries().concat(w).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+  }
+  function earnedTotal() { return sum(earnings()); }
+  function earnedNotes(mon) { return sum(entries().filter(function (e) { return e.d >= mon && e.d <= add(mon, 6); })); }
 
   // ---- Habits and today's goals
   function habits(part) { return get('habits_' + part, part === 'morning' ? MORNING : EVENING); }
@@ -250,10 +267,11 @@
   }
   function monthRange(m) { return [m + '-01', add(addMonth(m, 1) + '-01', -1)]; }
   function monthMetrics(m) { var r = monthRange(m); return metrics(r[0], r[1]); }
-  function money(mon) { var f = rec('week', mon).finance || {}; return { earned: f.earned == null ? null : +f.earned, spent: f.spent == null ? null : +f.spent }; }
+  function money(mon) { var f = rec('week', mon).finance || {}, x = earnedNotes(mon); return { earned: f.earned == null ? x || null : cents(+f.earned + x), spent: f.spent == null ? null : +f.spent }; }
   function monthMoney(m) {
-    var o = { earned: null, spent: null };
-    weeksOf(m).forEach(function (w) { var x = money(w); ['earned', 'spent'].forEach(function (k) { if (x[k] != null) o[k] = Math.round(((o[k] || 0) + x[k]) * 100) / 100; }); });
+    var o = { earned: null, spent: null }, x = sum(entries().filter(function (e) { return e.d.slice(0, 7) === m; }));
+    weeksOf(m).forEach(function (w) { var f = rec('week', w).finance || {}; ['earned', 'spent'].forEach(function (k) { if (f[k] != null) o[k] = cents((o[k] || 0) + +f[k]); }); });
+    if (x) o.earned = cents((o.earned || 0) + x);
     return o;
   }
 
@@ -304,6 +322,6 @@
     iso: iso, date: date, add: add, monday: monday, days: days, addMonth: addMonth, monthOf: monthOf, weeksOf: weeksOf, rec: rec, edit: edit, read: read, write: write,
     book: book, books: books, saveBook: saveBook, goal: goal, goals: goals, saveGoal: saveGoal, removeGoal: removeGoal, goalsOfMonth: goalsOfMonth, goalsOfYear: goalsOfYear, outcome: outcome,
     inMonth: inMonth, closeGoal: closeGoal, reopenGoal: reopenGoal, items: items, addItem: addItem, editItem: editItem, removeItem: removeItem, itemDay: itemDay, itemDone: itemDone, itemsOn: itemsOn, overview: overview,
-    jar: jar, reward: reward, jarStats: jarStats, habits: habits, habit: habit, habitCount: habitCount, dayGoal: dayGoal, addDayGoal: addDayGoal, removeDayGoal: removeDayGoal,
+    earn: earn, unearn: unearn, earnings: earnings, earnedTotal: earnedTotal, earnedNotes: earnedNotes, jar: jar, reward: reward, jarStats: jarStats, habits: habits, habit: habit, habitCount: habitCount, dayGoal: dayGoal, addDayGoal: addDayGoal, removeDayGoal: removeDayGoal,
     hoursBetween: hoursBetween, sleepAvg: sleepAvg, metrics: metrics, monthMetrics: monthMetrics, money: money, monthMoney: monthMoney, setup: setup, syncSport: syncSport };
 })(typeof window !== 'undefined' ? window : globalThis);
