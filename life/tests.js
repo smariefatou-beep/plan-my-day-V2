@@ -86,5 +86,19 @@
     M.manger('2026-12-29', 'd', 'fajitas', true); eq([L.portionsFree('fajitas', w, w), M.reste('fajitas'), L.mealsOf('2026-12-29')[0].eaten], [2, 2, true]);
     eq(L.portionsFree('fajitas', '2027-01-04', '2026-12-30'), 2); L.setMeal('2026-12-29', 'd', '', 'Soup'); eq(L.mealsOf('2026-12-29')[0].text, 'Soup');
   });
+  t('another day: goals and actions move without being doubled', function () {
+    var w = '2027-03-01', i = L.addItem(w, { cat: 'out', text: 'Dinner', days: ['2027-03-02', '2027-03-04'] });
+    L.moveItem(w, i.id, '2027-03-02', '2027-03-03'); eq(L.items(w)[0].days, ['2027-03-03', '2027-03-04']);
+    L.moveItem(w, i.id, '2027-03-04', '2027-03-09'); eq([L.items(w)[0].days, L.itemsOn('2027-03-09').length], [['2027-03-03'], 1]);
+    L.moveItem(w, i.id, '2027-03-03', '2027-03-10'); eq([L.items(w).length, L.itemsOn('2027-03-10').length], [0, 1]);
+    L.addDayGoal('2027-03-02', 'Photos'); var g = L.rec('day', '2027-03-02').goals[0]; eq(L.openBefore('2027-03-05').map(function (x) { return x.text; }), ['Photos']);
+    L.moveGoal('2027-03-02', g.id, '2027-03-05'); eq([L.rec('day', '2027-03-02').goals.length, L.rec('day', '2027-03-05').goals[0].id === g.id, L.openBefore('2027-03-05').length], [0, true, 0]);
+  });
+  t('dates of a month, goals of a quarter, days of a goal', function () {
+    L.addDate('2027-05-20', 'Exam'); L.addDate('2027-05-03', 'Birthday'); eq(L.datesOf('2027-05').map(function (x) { return x.t; }), ['Birthday', 'Exam']);
+    L.removeDate('2027-05', L.datesOf('2027-05')[0].id); eq(L.datesOf('2027-05').length, 1);
+    var g = L.saveGoal(null, { name: 'Two months', months: ['2028-04', '2028-05'] }); eq([L.goalsOfQuarter(2028, 2).length, L.goalsOfQuarter(2028, 3).length], [1, 0]);
+    L.addItem('2028-04-03', { cat: 'growth', goal: g.id, text: 'Step', days: ['2028-04-05'] }); eq([L.goalDays(g.id, '2028-04-01'), L.goalDays(g.id, '2028-04-06')], [['2028-04-05'], []]);
+  });
   out(ok + ' ok, ' + ko + ' failed');
 })();

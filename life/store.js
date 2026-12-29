@@ -3,7 +3,7 @@
 // So each record has its own key and editing one never overwrites another:
 //   life_day_2026-12-29   { morning:{habit:true}, evening:{habit:true}, goals:[{id,text,done}], motivation, signature, signedAt, flow }
 //   life_week_2026-12-28  { review:{step:{…}}, plan:{cat:{…}}, items:[…], shopping:[…], finance:{spent,earned}, ok:{step:true} }   key = Monday
-//   life_month_2027-01    { review:{step:{…}}, plan:{overview:{…}}, ok:{step:true} }
+//   life_month_2027-01    { review:{step:{…}}, plan:{overview:{…}}, ok:{step:true}, dates:[{id,d,t}] }   dates = important days of that month
 //   life_year_2027        { vision:{'2027-01':{experience,focus}} }
 //   life_goal_<id>        one goal, whatever the pages that show it (yearly, months:['2027-01'])
 //   life_book_<id>        one book; assigned to a month, it IS that month's reading goal (id 'book:<id>')
@@ -132,6 +132,41 @@
   }
   function itemDone(mon, id, d, on) { var t; editItem(mon, id, function (i) { t = i.text; if (on) i.done[d] = true; else delete i.done[d]; }); return reward('item:' + id + '@' + d, on, t); }
   function itemsOn(d) { return items(monday(d)).filter(function (i) { return i.days.indexOf(d) >= 0; }); }
+
+  // Another day: the goal or the action keeps its id, so it is never counted twice.
+  function moveGoal(d, id, to) {
+    if (d === to) return; var g; edit('day', d, function (r) { r.goals = (r.goals || []).filter(function (x) { if (x.id === id) g = x; return x.id !== id; }); });
+    if (g) edit('day', to, function (r) { (r.goals = r.goals || []).push(g); });
+  }
+  function moveItem(mon, id, from, to) {
+    var i = items(mon).filter(function (x) { return x.id === id; })[0], w = monday(to); if (!i || from === to) return;
+    if (w === mon) return editItem(mon, id, function (x) { x.days = x.days.filter(function (d) { return d !== from && d !== to; }).concat(to).sort(); });
+    var left = i.days.filter(function (d) { return d !== from; });
+    if (left.length || Object.keys(i.done).length) editItem(mon, id, function (x) { x.days = left; }); else removeItem(mon, id);
+    addItem(w, { cat: i.cat, q: i.q, goal: i.goal, text: i.text, days: [to] });
+  }
+  // What was planned in the last seven days and not done: [{ d, text, goal | item + mon }]
+  function openBefore(today) {
+    var o = []; for (var n = 7; n > 0; n--) { var d = add(today, -n), mon = monday(d);
+      (rec('day', d).goals || []).forEach(function (g) { if (!g.done) o.push({ d: d, text: g.text, goal: g.id }); });
+      itemsOn(d).forEach(function (i) { if (!i.done[d]) o.push({ d: d, text: i.text, item: i.id, mon: mon }); }); }
+    return o;
+  }
+  // The days on which something is planned for a goal, from one date on.
+  function goalDays(id, from) {
+    var o = []; keys('life_week_').forEach(function (k) { (get(k, {}).items || []).forEach(function (i) { if (i.goal === id) i.days.forEach(function (d) { if (d >= from && !i.done[d]) o.push(d); }); }); });
+    return o.sort();
+  }
+
+  // ---- Important dates, kept in the month they fall in
+  function datesOf(m) { return (rec('month', m).dates || []).slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
+  function addDate(d, text) { edit('month', d.slice(0, 7), function (r) { (r.dates = r.dates || []).push({ id: uid(), d: d, t: text }); }); }
+  function removeDate(m, id) { edit('month', m, function (r) { r.dates = (r.dates || []).filter(function (x) { return x.id !== id; }); }); }
+
+  // ---- Quarters
+  function goalsOfQuarter(y, q) {
+    var seen = {}, o = []; [q * 3 - 2, q * 3 - 1, q * 3].forEach(function (n) { goalsOfMonth(y + '-' + p2(n)).forEach(function (g) { if (!seen[g.id]) { seen[g.id] = 1; o.push(goal(g.id) || g); } }); }); return o;
+  }
 
   // ---- Meals of a day: l = lunch, d = dinner; li / di = the recipe chosen in Meal prep, lw = where lunch is eaten.
   function mealsOf(d) {
@@ -265,7 +300,7 @@
     jar().forEach(function (e) { if (e.id.indexOf('sport:') !== 0) return; var o = root.Sport.occ(e.id.slice(6)); if (!o || !o.fini) n += reward(e.id, false); }); return n;
   }
 
-  root.Life = { uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
+  root.Life = { moveGoal: moveGoal, moveItem: moveItem, openBefore: openBefore, goalDays: goalDays, datesOf: datesOf, addDate: addDate, removeDate: removeDate, goalsOfQuarter: goalsOfQuarter, uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
     iso: iso, date: date, add: add, monday: monday, days: days, addMonth: addMonth, monthOf: monthOf, weeksOf: weeksOf, rec: rec, edit: edit, read: read, write: write,
     book: book, books: books, saveBook: saveBook, goal: goal, goals: goals, saveGoal: saveGoal, removeGoal: removeGoal, goalsOfMonth: goalsOfMonth, goalsOfYear: goalsOfYear, outcome: outcome,
     inMonth: inMonth, closeGoal: closeGoal, reopenGoal: reopenGoal, items: items, addItem: addItem, editItem: editItem, removeItem: removeItem, itemDay: itemDay, itemDone: itemDone, itemsOn: itemsOn, overview: overview,

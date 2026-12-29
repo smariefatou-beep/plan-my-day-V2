@@ -1,5 +1,5 @@
 // The pages of the guided week and month: one page per category, in the order she chose.
-// Fields: k = key, l = question, t = text (default) | score | choice | num | list | items | cook | meals | shopping | sleep | days | projects | money | confirm | carry | goals | weeks | overview.
+// Fields: k = key, l = question, t = text (default) | score | choice | num | list | items | dates | meals | sleep | days | projects | money | confirm | carry | goals | weeks | overview.
 // `from: 'prev'` = the answers belong to the period being reviewed, the one just before.
 (function (root) {
   'use strict';
@@ -22,7 +22,7 @@
   ];
   var WEEK_PLAN = [
     p('out', 'Going Out', 'Social life', [{ k: 'who', l: 'Who do I want to see this week?' }, { k: 'what', l: 'What would I like to do, and which days would work best?', t: 'items', ph: 'Dinner with friends' }, { k: 'plans', l: 'Do I already have plans?' }]),
-    p('meal', 'Meal Prep & Healthy Eating', 'No sugar', [{ k: 'cook', l: 'What will I cook this week?', t: 'cook' }, { k: 'meals', l: 'Lunch and dinner, day by day', t: 'meals' }, { k: 'ahead', l: 'Meals to prepare in advance', t: 'items', ph: 'Cook the rice and vegetables' }, { k: 'shopping', l: 'Grocery shopping list', t: 'shopping' }]),
+    p('meal', 'Meal Prep & Healthy Eating', 'No sugar', [{ k: 'meals', l: 'What will I eat, and which day?', t: 'meals' }]),
     p('outfits', 'Outfits', '', [{ k: 'ok', l: 'Have you planned your outfits for the entire week?', t: 'confirm', need: true }]),
     p('work', 'Work', 'What earns me money. School work has its own page.', [{ k: 'goal', l: 'What do I need to accomplish this week?' }, { k: 'prio', l: 'What are my priorities?' }, { k: 'tasks', l: 'What tasks should I complete?', t: 'items', ph: 'Send the proposal' }, { k: 'days', l: 'Which days do I want to dedicate to work?', t: 'days' }]),
     p('projects', 'Personal Projects', '', [{ k: 'which', l: 'Which personal projects do I want to work on?', t: 'projects' }, { k: 'progress', l: 'What progress do I want to make?' }, { k: 'actions', l: 'What concrete actions should I take?', t: 'items', ph: 'Sketch the first page' }]),
@@ -49,7 +49,7 @@
     { id: 'carry', part: 'Goals', title: 'Unfinished goals', sub: 'You decide what comes with you.', f: [{ t: 'carry' }] },
     { id: 'goals', part: 'Goals', title: 'Goals for the month', sub: 'Goals from your year plan and books from your reading list are already here.', f: [{ t: 'goals' }] },
     { id: 'weeks', part: 'Goals', title: 'Spread them over the weeks', sub: 'Each action you add here is waiting for you in that week.', f: [{ t: 'weeks' }] },
-    { id: 'overview', cat: 'overview', part: 'Overview', title: 'Monthly overview', sub: 'The month in a few lines.', last: true, f: [{ k: 'prio', l: 'My three main priorities', t: 'list' }, { k: 'dates', l: 'Important dates and deadlines' }, { k: 'events', l: 'Important events' }, { k: 'forward', l: 'Things I am looking forward to' }, { k: 'intention', l: 'My intention for the month' }] }
+    { id: 'overview', cat: 'overview', part: 'Overview', title: 'Monthly overview', sub: 'The month in a few lines.', last: true, f: [{ k: 'prio', l: 'My three main priorities', t: 'list' }, { k: 'when', l: 'Important dates, deadlines and events', t: 'dates' }, { k: 'forward', l: 'Things I am looking forward to' }, { k: 'intention', l: 'My intention for the month' }] }
   ];
 
   // Reading, Finance and Personal Growth goals have no page in the week: they get one only when there is something on it.

@@ -36,7 +36,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
 
 /* APP SHELL */
 #app { display: flex; flex-direction: column; height: 100vh; max-width: 430px; margin: 0 auto; background: var(--bg); position: relative; overflow: hidden; transform: translateZ(0); }
-#app:has(#page-landing.active) #bottom-nav { display: none; }
 
 /* PAGES */
 .page { display: none; flex: 1; flex-direction: column; overflow: hidden; height: calc(100vh - 80px); }
@@ -294,12 +293,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
 @keyframes slideRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
 
 /* LANDING PAGE */
-#page-landing { background: var(--navy); align-items: center; justify-content: center; text-align: center; }
-#page-landing .landing-content { padding: 40px 32px; }
-.landing-logo { width: 80px; height: 80px; background: rgba(255,255,255,0.1); border-radius: 24px; margin: 0 auto 32px; display: flex; align-items: center; justify-content: center; }
-.landing-title { font-size: 36px; font-weight: 800; color: white; line-height: 1.1; margin-bottom: 12px; }
-.landing-sub { font-size: 16px; color: rgba(255,255,255,0.6); font-style: italic; margin-bottom: 48px; }
-.landing-btns { display: flex; flex-direction: column; gap: 12px; }
 .btn-white { background: white; color: var(--navy); padding: 16px 32px; font-size: 16px; border-radius: 20px; border: none; cursor: pointer; font-family: 'Urbanist', sans-serif; font-weight: 700; transition: all 0.2s; }
 .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
 .btn-white-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.4); padding: 15px 32px; font-size: 16px; border-radius: 20px; cursor: pointer; font-family: 'Urbanist', sans-serif; font-weight: 600; transition: all 0.2s; }
@@ -360,7 +353,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
-<link rel="stylesheet" href="life/styles.css?v=2">
+<link rel="stylesheet" href="life/styles.css?v=3">
 </head>
 <body>
 
@@ -370,64 +363,36 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
 <div id="app">
 
   <!-- ===================== LANDING PAGE ===================== -->
-  <div class="page active" id="page-landing" style="height:100vh;">
-    <div class="landing-content">
-      <div class="landing-logo">
-        <svg width="40" height="40" fill="none" viewBox="0 0 40 40"><rect x="8" y="8" width="10" height="10" rx="3" fill="white"/><rect x="22" y="8" width="10" height="10" rx="3" fill="rgba(255,255,255,0.5)"/><rect x="8" y="22" width="10" height="10" rx="3" fill="rgba(255,255,255,0.5)"/><rect x="22" y="22" width="10" height="10" rx="3" fill="white"/></svg>
-      </div>
-      <h1 class="landing-title">Plan<br>the Day</h1>
-      <p class="landing-sub">Start with intention</p>
-      <div class="landing-btns">
-        <button class="btn-white" onclick="startMorningFlow()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> &nbsp;Plan my day</button>
-        <button class="btn-white-outline" onclick="goHome()">Open dashboard</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ===================== DASHBOARD ===================== -->
-  <div class="page" id="page-dashboard">
-    <div class="page-header">
-      <div>
-        <div class="page-title" id="dash-date">Monday, May 5</div>
-      </div>
-      <div class="header-right">
-        <button class="btn-icon" title="Park an idea" onclick="openAddIdea()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="btn-icon" title="Park a purchase" onclick="openAddPurchase()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 6h18M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="btn-icon" onclick="openNightRecap()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="btn-icon" onclick="startMorningFlow()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      </div>
-    </div>
+  <div class="page active" id="page-dashboard">
     <div class="page-scroll">
+      <!-- The painted view (life/home.js): greeting, money jar and the plant that grows with the day -->
+      <div class="hm-hero">
+        <div id="home-view"></div>
+        <div class="hm-hello"><h1 id="home-hello"></h1><div id="dash-date"></div></div>
+        <button type="button" id="home-jar" data-a="page" data-to="page-jar" aria-label="My Money Jar"></button>
+        <div id="home-plant" role="img"></div>
+      </div>
+      <div class="hm-body">
+      <div id="home-next"></div>
+      <div class="hm-quick">
+        <button type="button" data-a="morning"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.200 4.200l1.400 1.400M18.400 18.400l1.400 1.400M2 12h2M20 12h2M4.200 19.800l1.400-1.400M18.400 5.600l1.400-1.400" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Plan my day</button>
+        <button type="button" data-a="idea"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.700c.6.5 1 1.200 1 2.300h6c0-1.100.4-1.800 1-2.300A7 7 0 0012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Save an idea</button>
+        <button type="button" data-a="wish"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8zM8.500 8V6.500a3.500 3.500 0 017 0V8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Park a purchase</button>
+        <button type="button" data-a="evening"><span><svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M21 12.790A9 9 0 1111.210 3 7 7 0 0021 12.790z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>End my day</button>
+      </div>
 
       <!-- Alerts -->
       <div id="dash-alerts"></div>
 
-      <!-- Main Focus -->
-      <div class="card" id="dash-main-focus" style="display:none;">
-        <div class="section-title">Main Focus</div>
-        <div id="focus-goal-text" style="font-size:18px;font-weight:700;margin-bottom:8px;line-height:1.3;"></div>
-        <div id="focus-progress-bar" class="progress-bar" style="margin-bottom:12px;"><div class="progress-fill" id="focus-fill" style="width:0%"></div></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span id="focus-pct" style="font-size:12px;color:var(--gray);font-weight:600;">0% done</span>
-          <button class="btn btn-primary btn-sm" onclick="startFocusTimer()">▶ Start</button>
-        </div>
-      </div>
-
-      <!-- No plan yet -->
-      <div class="card" id="dash-no-plan">
-        <div class="empty-state" style="padding:20px 0;">
-          <div class="empty-icon"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-          <div class="empty-title">Plan your day first</div>
-          <div class="empty-desc">Tap "Plan my day" to set your intentions for today</div>
-          <button class="btn btn-primary" style="margin-top:16px;" onclick="startMorningFlow()">Plan my day</button>
-        </div>
-      </div>
-
-      <!-- Goals for Today, with school, content, sport, meals, reading and outfit (life/app.js) -->
+      <div id="home-marks"></div>
+      <div class="hm-cols">
+      <div>
+      <!-- My goals (life/app.js) -->
       <div id="life-dash"></div>
 
       <!-- Today's planner mini -->
-      <div class="section-title" id="dash-mini-title">In my calendar today</div>
+      <h2 class="hm-h" id="dash-mini-title">In my calendar</h2>
       <div id="dash-mini-planner"></div>
 
       <!-- Next in Project — surfaces the next actionable project step, so you never wonder "what now?" -->
@@ -439,6 +404,14 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         </div>
       </div>
 
+      </div>
+      <div>
+      <!-- One tile per module: school, content, sport, meals, reading, outfit (life/app.js) -->
+      <div id="home-tiles"></div>
+      </div>
+      </div>
+
+      <details class="lf-fold hm-more"><summary><span>My numbers</span></summary><div>
       <!-- This Month — visual category breakdown -->
       <div class="card" id="dash-category-card" style="margin-top:20px;">
         <div class="section-title">This Month</div>
@@ -465,14 +438,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
           <div class="stat-label">Productivity</div>
         </div>
       </div>
-
-      <!-- End Day button -->
-      <div style="display:flex;gap:10px;margin-bottom:20px;">
-        <button class="btn btn-outline btn-full" onclick="openNightRecap()" style="border-color:var(--border);color:var(--gray);">
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          End my day
-        </button>
-      </div>
+      </div></details>
 
       <!-- Quote -->
       <div class="quote-block" id="dash-quote" style="cursor:pointer;" onclick="showPage('page-quotes')">
@@ -480,35 +446,12 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div class="quote-author" id="dash-quote-author"></div>
       </div>
 
+      </div>
     </div>
   </div>
 
   <!-- ===================== MY DAY ===================== -->
   <div class="page" id="page-myday">
-    <!-- Morning recap collapsible header -->
-    <div id="myday-top-bar" style="flex-shrink:0;background:var(--white);border-bottom:1px solid var(--border);">
-      <div style="padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;">
-        <div>
-          <div style="font-size:18px;font-weight:800;color:var(--navy);">Today</div>
-          <div style="font-size:12px;color:var(--gray);min-height:16px;" id="myday-date-label"></div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn-icon" id="myday-recap-toggle" onclick="toggleMydayRecap()" title="Morning plan">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="var(--navy)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          </button>
-          <button class="btn-icon" onclick="startMorningFlow()">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="var(--navy)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-          </button>
-        </div>
-      </div>
-      <!-- Morning recap panel (collapsible) -->
-      <div id="myday-recap-panel" style="display:none;padding:0 20px 16px;">
-        <div style="background:var(--surface);border-radius:var(--radius-sm);padding:14px;">
-          <div style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;">Morning plan</div>
-          <div id="myday-goals-list"></div>
-          <button class="btn btn-ghost btn-sm" style="padding-left:0;margin-top:6px;font-size:12px;" onclick="startMorningFlow()">Edit plan →</button>
-        </div>
-      </div>
       <!-- Current action bar (shows when timer running) -->
       <div id="myday-current-action" style="display:none;background:var(--navy);color:white;padding:12px 20px;margin:0 0 0;">
         <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -523,55 +466,20 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
           </div>
         </div>
       </div>
-      <!-- Quick actions row -->
-      <div style="display:flex;gap:0;border-top:1px solid var(--border);padding:10px 16px;gap:8px;" id="myday-no-plan-msg">
-        <button onclick="quickStart('main')" style="flex:1;background:var(--surface);border:none;border-radius:10px;padding:9px 4px;cursor:pointer;font-family:Urbanist,sans-serif;font-size:11px;font-weight:600;color:var(--navy);text-align:center;">
-          <div style="display:flex;justify-content:center;margin-bottom:3px;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="var(--navy)" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="var(--navy)" stroke-width="2"/></svg></div>Main goal
-        </button>
-        <button onclick="quickStart('rejection')" style="flex:1;background:var(--surface);border:none;border-radius:10px;padding:9px 4px;cursor:pointer;font-family:Urbanist,sans-serif;font-size:11px;font-weight:600;color:var(--navy);text-align:center;">
-          <div style="display:flex;justify-content:center;margin-bottom:3px;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Rejection
-        </button>
-        <button onclick="quickStart('todo')" style="flex:1;background:var(--surface);border:none;border-radius:10px;padding:9px 4px;cursor:pointer;font-family:Urbanist,sans-serif;font-size:11px;font-weight:600;color:var(--navy);text-align:center;">
-          <div style="display:flex;justify-content:center;margin-bottom:3px;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>To-do
-        </button>
-        <button onclick="openAddTaskModal()" style="flex:1;background:var(--surface);border:none;border-radius:10px;padding:9px 4px;cursor:pointer;font-family:Urbanist,sans-serif;font-size:11px;font-weight:600;color:var(--navy);text-align:center;">
-          <div style="display:flex;justify-content:center;margin-bottom:3px;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg></div>Add task
-        </button>
+    <div class="page-scroll" id="myday-planner-scroll">
+      <div class="md-top">
+        <div class="lf-row"><div><h1 id="md-title">Today</h1><div id="md-date"></div></div><button class="btn btn-primary btn-sm" onclick="startMorningFlow()">Plan my day</button></div>
+        <div id="md-week"></div>
+        <div id="md-sum"></div>
       </div>
-    </div>
-
-    <!-- VISUAL PLANNER TIMELINE -->
-    <div style="flex:1;overflow-y:auto;background:var(--white);" id="myday-planner-scroll">
-      <!-- Planner navigation header -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--border);">
-        <button onclick="navigatePlannerDay(-1)" style="width:36px;height:36px;border-radius:50%;background:var(--surface);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-          <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="var(--navy)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div style="text-align:center;">
-          <div style="font-size:15px;font-weight:800;color:var(--navy);">Daily Planner</div>
-          <div style="font-size:12px;color:var(--gray);" id="planner-nav-date"></div>
-        </div>
-        <button onclick="openAddTaskModal()" style="width:36px;height:36px;border-radius:50%;background:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-          <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
-      <!-- Goals for Today, routines, motivation (life/app.js) -->
-      <div style="padding:14px 20px 4px;" id="myday-life-wrap"></div>
-      <!-- Today's Tasks (unscheduled — no time yet) -->
-      <div style="padding:12px 20px 4px;" id="myday-today-tasks-wrap">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <div class="section-title" style="margin-bottom:0;">Today's Tasks</div>
-          <button onclick="addUnscheduledTask()" style="background:none;border:none;cursor:pointer;color:var(--navy);font-family:Urbanist,sans-serif;font-size:12px;font-weight:700;">+ Add</button>
-        </div>
-        <div id="myday-today-tasks-list"></div>
-      </div>
-      <!-- École OS : tâches et routines d'étude du jour (même fiches que le module École) -->
-      <div style="padding:8px 20px 4px;display:none;" id="myday-outfit-wrap"></div>
-      <div style="padding:8px 20px 4px;display:none;" id="myday-sport-wrap"></div>
-      <div style="padding:8px 20px 4px;" id="myday-school-wrap"></div>
-
-      <!-- Hour grid -->
-      <div style="position:relative;padding:0 0 40px;" id="planner-hour-grid"></div>
+      <!-- Goals, tiles and routines of the chosen day (life/app.js) -->
+      <div id="myday-life-wrap"></div>
+      <!-- Tasks without an hour, from the calendar -->
+      <div id="myday-today-tasks-wrap"><h2 class="hm-h">Tasks without an hour</h2><div id="myday-today-tasks-list"></div></div>
+      <details class="card card-sm md-folds md-hours"><summary>My calendar, hour by hour</summary>
+        <button class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="openAddTaskModal()">Add to my calendar</button>
+        <div style="position:relative;padding:0 0 20px;" id="planner-hour-grid"></div>
+      </details>
     </div>
 
     <!-- Add task bottom sheet -->
@@ -714,7 +622,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-plan-hub')">
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke="var(--navy)" stroke-width="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2.5 2.5L16 12" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><div style="font-weight:700;">Planning</div><div style="font-size:12px;color:var(--gray);">Year → Quarter → Month → Week → Day</div></div>
+          <div><div style="font-weight:700;">Planning</div><div style="font-size:12px;color:var(--gray);">Week, Month, Year</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
         <div class="chips-row" style="margin:12px 0 0 46px;"><button type="button" class="chip lf-chip" onclick="event.stopPropagation();showPage('page-weekly-planning')">Week</button><button type="button" class="chip lf-chip" onclick="event.stopPropagation();showPage('page-monthly-planning')">Month</button><button type="button" class="chip lf-chip" onclick="event.stopPropagation();showPage('page-annual-planning')">Year</button></div>
@@ -1282,13 +1190,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
         <div id="ap-validation-list"></div>
       </div>
 
-      <!-- 13. Quarter Overview -->
-      <div class="section-title" style="margin-top:8px;">Quarter Overview</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;" id="ap-quarters-grid"></div>
-
-      <!-- Generate Quarterly Planning -->
-      <button class="btn btn-primary btn-full" style="margin-bottom:20px;" onclick="generateQuarterlyPlanning()">Generate Quarterly Planning</button>
-
     </div>
   </div>
 
@@ -1306,13 +1207,6 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
     <div class="page-scroll">
 
       <div class="card" style="background:rgba(29,42,98,0.05);border:none;box-shadow:none;" id="qp-inherited-card"></div>
-
-      <!-- 1. Previous Quarter Review -->
-      <div class="card">
-        <div class="section-title">Previous Quarter Review</div>
-        <div style="font-size:12px;color:var(--gray);margin-bottom:14px;">Five minutes, max.</div>
-        <div id="qp-review-body"></div>
-      </div>
 
       <!-- 2. Quarter Theme -->
       <div class="card" style="cursor:pointer;" onclick="editQuarterTheme()">
@@ -1341,6 +1235,15 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <div class="section-title" style="margin-top:8px;">Goals, Month by Month</div>
       <div id="qp-pillars-list"></div>
 
+      <details class="lf-more"><summary>Previous quarter review</summary>
+      <!-- 1. Previous Quarter Review -->
+      <div class="card">
+                <div style="font-size:12px;color:var(--gray);margin-bottom:14px;">Five minutes, max.</div>
+        <div id="qp-review-body"></div>
+      </div>
+
+      </details>
+      <details class="lf-more"><summary>Projects, skills, habits and risks</summary>
       <!-- 7. Creative Projects -->
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -1397,6 +1300,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <!-- 13. Generate Monthly Planning -->
       <button class="btn btn-primary btn-full" style="margin-bottom:20px;" onclick="generateMonthlyPlanning()">Generate Monthly Planning</button>
 
+      </details>
     </div>
   </div>
 
@@ -2050,7 +1954,7 @@ function setData(key, val) {
 
 // ===================== APP STATE =====================
 function isDesktopLayout() { return window.matchMedia('(min-width: 900px)').matches; }
-let currentPage = 'page-landing';
+let currentPage = 'page-dashboard';
 let pageHistory = [];
 let morningStep = 0;
 let morningData = {};
@@ -2290,7 +2194,10 @@ function planGo(id) {
   pageHistory = pageHistory.filter(p => p !== 'page-life-flow');
   while (pageHistory[pageHistory.length - 1] === id) pageHistory.pop();
 }
-// Moving between Year, Quarter, Month and Week stays inside Planning: Back leaves it in one step.
+// Opens My Day on a date chosen anywhere in the app.
+function myDayGo(d) { plannerCurrentDate = Life.date(d); if (currentPage === 'page-myday') refreshMyDay(); else showPage('page-myday'); }
+function openQuarter(y, q) { quarterPlanYear = y; quarterPlanQ = q; showPage('page-quarterly-planning'); }
+// Moving between Year, Month and Week stays inside Planning: Back leaves it in one step.
 function planTab(id) { if (id === currentPage) return; showPage(id); pageHistory.pop(); }
 function weeklyPlanGo(d) { weeklyPlanMonday = mondayOfDate(d); planGo('page-weekly-planning'); }
 function monthlyPlanGo(y, m) { monthPlanYear = y; monthPlanM = m; planGo('page-monthly-planning'); }
@@ -2317,7 +2224,18 @@ window.onload = function() {
   LifeUI.start();
   updateDashDate();
   renderDesktopSidebarExtras();
+  // Not before this device holds the cloud's data (sync.js reloads the page once it does).
+  const gate = document.getElementById('sync-gate');
+  if (!gate || sessionStorage.getItem('__co_sync_hydrated__') === '1') { showPage(currentPage); return; }
+  // Offline, sync.js takes its screen away without a reload: Home is drawn at that moment.
+  const seen = new MutationObserver(() => {
+    if (gate.isConnected && getComputedStyle(gate).display !== 'none') return;
+    seen.disconnect(); showPage(currentPage);
+  });
+  seen.observe(document.body, { childList: true }); seen.observe(gate, { attributes: true });
 };
+// Left open since this morning: the date, the light and the plan of the day catch up.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && currentPage === 'page-dashboard') { updateDashDate(); refreshDashboard(); } });
 
 // PWA: makes the app installable + usable offline once hosted over HTTPS
 // (e.g. GitHub Pages). Silently does nothing when opened as a local file.
@@ -2335,6 +2253,7 @@ const MORE_NAV_ITEMS = [
   { page: 'page-weekly-planning', label: 'Week', sub: true },
   { page: 'page-monthly-planning', label: 'Month', sub: true },
   { page: 'page-annual-planning', label: 'Year', sub: true },
+  { page: 'page-quarters', label: 'Quarters', icon: '<rect x="3" y="3" width="8" height="8" rx="2" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="2" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="2" stroke-width="2"/><path d="M14 17l2.500 2.500L21 14.500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { page: 'page-reading', label: 'Reading List', icon: '<path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'tenues/index.html', label: 'Tenues', icon: '<path d="M12 8a2 2 0 10-2-2M12 8v2.5L3.6 16A1.5 1.5 0 004.5 19h15a1.5 1.5 0 00.9-3L12 10.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
   { href: 'sport/index.html', label: 'Sport', icon: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
@@ -2444,8 +2363,6 @@ function updateDashDate() {
 // ===================== DASHBOARD =====================
 function refreshDashboard() {
   const plan = getData('today_plan', null);
-  const noPlan = document.getElementById('dash-no-plan');
-  const mainFocus = document.getElementById('dash-main-focus');
   const today = new Date().toDateString();
 
   // Get today's events
@@ -2453,41 +2370,6 @@ function refreshDashboard() {
   const todayEvents = allEvents.map((e,i)=>({...e,_realIdx:i})).filter(e => new Date(e.date).toDateString() === today);
   const doneEvents = todayEvents.filter(e => e.done);
   const totalEvents = todayEvents.length;
-
-  // Main focus card — calculate pct from planner events
-  if (plan && plan.mainGoal && Life.rec('day', Life.iso(new Date())).flow) {
-    noPlan.style.display = 'none';
-    mainFocus.style.display = 'block';
-    document.getElementById('focus-goal-text').textContent = plan.mainGoal;
-
-    // Find the main goal event in planner to check if done
-    const mainEv = todayEvents.find(e =>
-      e.name && plan.mainGoal &&
-      (e.name.toLowerCase().includes(plan.mainGoal.toLowerCase().slice(0,15)) ||
-       plan.mainGoal.toLowerCase().includes(e.name.toLowerCase().slice(0,15)))
-    );
-    const mainDone = mainEv?.done || false;
-
-    // Overall pct = done events / total events for today
-    const pct = totalEvents > 0 ? Math.round(doneEvents.length / totalEvents * 100) : (mainDone ? 100 : 0);
-
-    const fill = document.getElementById('focus-fill');
-    const pctEl = document.getElementById('focus-pct');
-    if (fill) fill.style.width = pct + '%';
-    if (fill) fill.style.background = pct === 100 ? 'var(--success)' : 'var(--navy)';
-    if (pctEl) {
-      if (totalEvents === 0) {
-        pctEl.textContent = 'Aucune tâche planifiée';
-        pctEl.style.color = 'var(--gray)';
-      } else {
-        pctEl.textContent = `${doneEvents.length}/${totalEvents} tâches · ${pct}%`;
-        pctEl.style.color = pct === 100 ? 'var(--success)' : 'var(--gray)';
-      }
-    }
-  } else {
-    noPlan.style.display = Life.rec('day', Life.iso(new Date())).flow ? 'none' : 'block';
-    mainFocus.style.display = 'none';
-  }
 
   // Quote
   const quotes = getData('quotes', []);
@@ -2544,7 +2426,7 @@ function refreshDashboard() {
   } else {
     miniPl.innerHTML =
       `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--gray);">${miniDone}/${sorted.length} terminées</div>
+        <div style="font-size:12px;color:var(--gray);">${miniDone}/${sorted.length} done</div>
         <div style="height:6px;flex:1;margin:0 10px;background:var(--border);border-radius:3px;overflow:hidden;">
           <div style="height:100%;width:${miniPct}%;background:${miniPct===100?'var(--success)':'var(--navy)'};border-radius:3px;transition:width 0.4s;"></div>
         </div>
@@ -2629,10 +2511,10 @@ function quickMarkDone(dateStr, name) {
   syncDoneEverywhere();
 }
 
-function startFocusTimer() {
+function startFocusTimer(name, length) {
   const plan = getData('today_plan', {});
-  const task = plan.mainGoal || 'Focus session';
-  const durStr = plan.mainGoalDur || '45 min';
+  const task = name || plan.mainGoal || 'Focus session';
+  const durStr = (name ? length : plan.mainGoalDur) || '45 min';
   let dur = 45;
   if(durStr.includes('h30')) dur = parseInt(durStr)*60+30;
   else if(durStr.includes('h')) dur = parseInt(durStr)*60;
@@ -2661,7 +2543,6 @@ function quickStart(type) {
 
 // ===================== MY DAY — VISUAL PLANNER =====================
 let plannerCurrentDate = new Date();
-let mydayRecapOpen = false;
 let addTaskBarOpen = false;
 
 const TASK_COLORS = [
@@ -2724,33 +2605,11 @@ function mfColorPicker(containerId, selectedColor, varName) {
 }
 
 function refreshMyDay() {
-  // Date label
-  const d = plannerCurrentDate;
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  document.getElementById('myday-date-label').textContent = '';
-
-  // Morning recap items
-  const plan = getData('today_plan', null);
-  const goalsList = document.getElementById('myday-goals-list');
-  if (plan && goalsList) {
-    let html = '';
-    if (plan.mainGoal) html += `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px;"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="flex-shrink:0;"><circle cx="12" cy="12" r="9" stroke="var(--navy)" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="var(--navy)" stroke-width="2"/></svg><span><b>Main:</b> ${plan.mainGoal}</span></div>`;
-    if (plan.nonNeg) html += `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px;"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="flex-shrink:0;"><rect x="5" y="11" width="14" height="10" rx="2" stroke="var(--navy)" stroke-width="2"/><path d="M8 11V7a4 4 0 018 0v4" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg><span><b>Non-neg:</b> ${plan.nonNeg}</span></div>`;
-    if (plan.smallTask) html += `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px;"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M12 5v14M5 12h14" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/></svg><span>${plan.smallTask}</span></div>`;
-    if (plan.rejection) html += `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px;"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${plan.rejection}</span></div>`;
-    goalsList.innerHTML = html || '<div style="font-size:13px;color:var(--gray);">No plan yet — tap Edit plan</div>';
-  }
-
   renderPlannerGrid();
 }
 
 function renderPlannerGrid() {
   const d = plannerCurrentDate;
-  const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
-  const days = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
-  document.getElementById('planner-nav-date').textContent = `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
-
   const dateKey = d.toDateString();
   const allEvents = getData('planner_events', []);
   const todayEvents = allEvents.map((e,i)=>({...e,_realIdx:i})).filter(e => new Date(e.date).toDateString() === dateKey);
@@ -2759,27 +2618,7 @@ function renderPlannerGrid() {
   const hours = Array.from({length:17}, (_,i) => i + 6);
   const HOUR_HEIGHT = 64;
 
-  // ── Day recap bar (from morning plan) ─────────────────
-  const plan = getData('today_plan', {});
   const isToday = d.toDateString() === new Date().toDateString();
-  let recapHTML = '';
-  if(isToday && (plan.mainGoal || plan.nonNeg || plan.smallTask)) {
-    const doneCount = todayEvents.filter(e=>e.done).length;
-    const totalCount = todayEvents.length;
-    recapHTML = `<div style="padding:10px 16px;background:rgba(29,42,98,0.04);border-bottom:1px solid var(--border);">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <div style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.8px;">Récapitulatif du jour</div>
-        ${totalCount>0?`<div style="font-size:11px;color:var(--gray);">${doneCount}/${totalCount} terminées</div>`:''}
-      </div>
-      <div style="display:flex;flex-direction:column;gap:4px;">
-        ${plan.mainGoal?`<div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:50%;background:#1D2A62;flex-shrink:0;"></div><span style="font-size:12px;font-weight:600;">${plan.mainGoal}</span>${plan.mainGoalDur?`<span style="font-size:11px;color:var(--gray);">· ${plan.mainGoalDur}</span>`:''}</div>`:''}
-        ${plan.nonNeg?`<div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:50%;background:#1A5E3A;flex-shrink:0;"></div><span style="font-size:12px;font-weight:600;">${plan.nonNeg}</span>${plan.nonNegDur?`<span style="font-size:11px;color:var(--gray);">· ${plan.nonNegDur}</span>`:''}</div>`:''}
-        ${plan.smallTask?`<div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:50%;background:#4A55A2;flex-shrink:0;"></div><span style="font-size:12px;">${plan.smallTask}</span></div>`:''}
-        ${plan.rejection?`<div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:0;transform:rotate(45deg);background:#F59E0B;flex-shrink:0;"></div><span style="font-size:12px;color:var(--gray);">${plan.rejection}</span></div>`:''}
-      </div>
-    </div>`;
-  }
-
   // ── Grid HTML ──────────────────────────────────────────
   let gridHTML = `<div style="position:relative;">`;
   hours.forEach(h => {
@@ -2832,21 +2671,8 @@ function renderPlannerGrid() {
 
   const grid = document.getElementById('planner-hour-grid');
   if(grid) {
-    const existing = grid.previousElementSibling;
-    // Insert recap before grid
-    let recapEl = document.getElementById('myday-day-recap');
-    if(!recapEl) {
-      recapEl = document.createElement('div');
-      recapEl.id = 'myday-day-recap';
-      grid.parentNode.insertBefore(recapEl, grid);
-    }
-    recapEl.innerHTML = recapHTML;
     grid.innerHTML = gridHTML;
   }
-
-  // Auto-scroll near the current time on first load of today's planner.
-  const scroll = document.getElementById('myday-planner-scroll');
-  // The page opens on the goals and routines above the hours, so it is not scrolled to the current time.
 
   // Init drag on placed blocks
   initPlannerBlockDrag();
@@ -2862,6 +2688,7 @@ function renderTodaysTasksList() {
   const dateKey = d.toDateString();
   const allEvents = getData('planner_events', []);
   const items = allEvents.map((e,i)=>({...e,_realIdx:i})).filter(e => new Date(e.date).toDateString() === dateKey && e.scheduled === false);
+  document.getElementById('myday-today-tasks-wrap').style.display = items.length ? '' : 'none';
   el.innerHTML = items.length ? items.map(ev => `
     <div class="check-item ${ev.done?'checked':''}" onclick="toggleEventEditorDone(${ev._realIdx})">
       <div class="check-box"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
@@ -2877,9 +2704,6 @@ function renderTodaysTasksList() {
       </button>
     </div>`).join('') : `<div style="font-size:12px;color:var(--gray-light);padding:6px 0;">Rien en attente — bien joué.</div>`;
   if (window.renderLifeToday) window.renderLifeToday(plannerCurrentDate);
-  if (window.renderOutfitToday) window.renderOutfitToday(plannerCurrentDate);
-  if (window.renderSportToday) window.renderSportToday(plannerCurrentDate);
-  if (window.renderSchoolToday) window.renderSchoolToday(plannerCurrentDate);
 }
 
 function addUnscheduledTask() {
@@ -3549,12 +3373,6 @@ function navigatePlannerDay(dir) {
   plannerCurrentDate = new Date(plannerCurrentDate);
   plannerCurrentDate.setDate(plannerCurrentDate.getDate() + dir);
   renderPlannerGrid();
-  document.getElementById('myday-date-label').textContent = '';
-}
-
-function toggleMydayRecap() {
-  mydayRecapOpen = !mydayRecapOpen;
-  document.getElementById('myday-recap-panel').style.display = mydayRecapOpen ? 'block' : 'none';
 }
 
 function openAddTaskModal() {
@@ -9279,7 +9097,7 @@ function editRoadmapDestination() {
 // are wired up; the other three are announced but not yet built.
 const PLAN_HUB_LEVELS = [
   { key: 'annual', title: 'Annual Planning', desc: 'Turn your vision into a strategy for the year.', emoji: '🎯', page: 'page-annual-planning', ready: true, accent: '#1D2A62' },
-  { key: 'quarterly', title: 'Quarterly Planning', desc: 'Decide what deserves your attention these 90 days.', emoji: '🧭', page: 'page-quarterly-planning', ready: true, accent: '#2D4A8C' },
+  { key: 'quarterly', title: 'Quarterly Planning', desc: 'Decide what deserves your attention these 90 days.', emoji: '🧭', page: 'page-quarters', ready: true, accent: '#2D4A8C' },
   { key: 'monthly', title: 'Monthly Planning', desc: 'Turn the quarter into a realistic month.', emoji: '📅', page: 'page-monthly-planning', ready: true, accent: '#3D6BB5' },
   { key: 'weekly', title: 'Weekly Planning', desc: 'Organize the week around what matters most.', emoji: '📋', page: 'page-weekly-planning', ready: true, accent: '#5B8DD9' },
   { key: 'daily', title: 'Daily Planning', desc: "Execute today's plan, one focused step at a time.", emoji: '☀️', page: 'page-myday', ready: true, accent: '#7FB3F5' },
@@ -11394,7 +11212,7 @@ document.addEventListener('keydown', function(e) {
 <script src="ecole/curriculum-s2.js?v=2"></script>
 <script src="ecole/engine.js?v=14"></script>
 <script src="ecole/store.js?v=6"></script>
-<script src="ecole/daily-widget.js?v=5"></script>
+<script src="ecole/solo-plan.js?v=2"></script>
 <script src="tenues/catalogue.js?v=3"></script>
 <script src="tenues/store.js?v=1"></script>
 <script src="tenues/photos.js?v=3"></script>
@@ -11412,8 +11230,9 @@ document.addEventListener('keydown', function(e) {
 <script src="meal-prep/recettes.js?v=1"></script>
 <script src="meal-prep/dessins.js?v=1"></script>
 <script src="meal-prep/store.js?v=2"></script>
-<script src="life/store.js?v=2"></script>
-<script src="life/steps.js?v=2"></script>
-<script src="life/app.js?v=2"></script>
+<script src="life/store.js?v=3"></script>
+<script src="life/steps.js?v=3"></script>
+<script src="life/home.js?v=1"></script>
+<script src="life/app.js?v=3"></script>
 </body>
 </html>
