@@ -613,3 +613,13 @@ a { color: inherit; text-decoration: none; }
 /* The way back to the planner, always in sight on a phone (the sidebar has its own on a computer) */
 .topbar-back { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; color: inherit; flex-shrink: 0; }
 @media (max-width: 860px) { .topbar-back { display: flex; } .topbar-titles { margin-right: auto; } }
+
+/* The planner's own bar (../nav.js) sits on the left on a computer and at the bottom on a phone, where the Content OS menu goes to the top */
+@media (min-width: 900px) and (max-width: 1240px) { .sidebar { width: 184px; padding: 20px 8px; } }
+@media (min-width: 769px) and (max-width: 1100px) { .grid-5, .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sheet-layout { grid-template-columns: 1fr; } .calendar-shell { grid-template-columns: 200px minmax(0, 1fr); } .view-inner { padding-left: 16px; padding-right: 16px; } }
+@media (max-width: 899.98px) { #app { height: calc(100dvh - var(--pn-bottom, 0px)); } .toast-stack { bottom: calc(var(--pn-bottom, 0px) + 16px); } }
+@media (max-width: 768px) {
+  .sidebar { position: static; height: 58px; padding: 4px 2px; border-top: none; border-bottom: 1px solid var(--border); }
+  .view-wrap { padding-bottom: 16px; }
+  #detail-page-root { padding-bottom: 32px !important; }
+}

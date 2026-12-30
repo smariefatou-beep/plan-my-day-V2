@@ -638,3 +638,11 @@ h2.title { font-weight: 400; font-size: 28px; letter-spacing: .06em; color: var(
 .wd-pick button.on { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
 .sprout .g-open { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: 100%; text-align: center; line-height: 1.3; }
 .tab { white-space: nowrap; }
+
+/* La barre de l'app (../nav.js) tient le bas de l'écran sur téléphone : les onglets d'École OS passent en haut */
+@media (max-width: 899.98px) {
+  .tabs { position: sticky; top: 8px; bottom: auto; left: auto; transform: none; width: 100%; margin: 0 auto 12px; }
+  .app { padding-bottom: 40px; }
+  .toast { bottom: calc(var(--pn-bottom, 0px) + 16px); }
+}
+.toast { margin-left: calc(var(--pn-left, 0px) / 2); }
