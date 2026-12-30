@@ -12,7 +12,7 @@
   Object.keys(MealData.INGREDIENTS).forEach(function (k) { ok(k + ' dessin', MealDessins.aIngredient(k)); });
   ok('semaine vide', !M.courses(S).length);
   M.choisir(S, 'champignons-noirs'); M.choisir(S, 'teriyaki');
-  ok('quantités additionnées', art('poulet').total === '8 breasts' && art('champignon-noir').total === '100 g' && art('maizena').total === '4 tsp' && art('oignon').total === '2');
+  ok('quantités additionnées', art('poulet').total === '8 escalopes' && art('champignon-noir').total === '100 g' && art('maizena').total === '4 c. à c.' && art('oignon').total === '2');
   ok('pas d\'eau à acheter', !art('eau'));
   M.choisir(S, 'fajitas');
   ok('pas de faux total', art('oignon').total === '' && art('oignon').plats.length === 3 && art('poulet').total === '');
@@ -21,8 +21,9 @@
   M.choisir(S, 'fajitas'); ok('plat retiré', !art('tortilla') && M.semaine(S).plats.length === 3);
   ok('autre semaine vide', !M.semaine('2027-01-04').plats.length);
   M.ajouter('bolognaise', 'Pâtes', '500 g'); M.choisir(S, 'bolognaise');
-  ok('ingrédient ajouté', art('p:pate').total === '500 g' && art('p:pate').rayon === 'Other');
-  ok('reconnu en anglais aussi', !M.ajouter('bolognaise', 'carrots', '')); ok('ingrédient reconnu', !M.ajouter('bolognaise', 'carotte', '') && M.ajouter('salade', 'oeufs', '2') && M.recette('salade').x.some(function (x) { return x.k === 'oeuf'; }));
+  ok('ingrédient ajouté', art('p:pate').total === '500 g' && art('p:pate').rayon === 'Autres');
+  ok('reconnu en anglais aussi', !M.ajouter('bolognaise', 'carrots', ''));
+  ok('ingrédient reconnu', !M.ajouter('bolognaise', 'carotte', '') && M.ajouter('salade', 'oeufs', '2') && M.recette('salade').x.some(function (x) { return x.k === 'oeuf'; }));
   M.enlever('bolognaise', 'carotte'); ok('retiré', !M.recette('bolognaise').x.some(function (x) { return x.k === 'carotte'; }));
   M.ajouter('bolognaise', 'carottes', '3'); ok('remis avec quantité', M.recette('bolognaise').x.filter(function (x) { return x.k === 'carotte'; }).map(function (x) { return x.q; }).join() === '3');
   M.enlever('bolognaise', 'carotte'); ok('retiré à nouveau', !M.recette('bolognaise').x.some(function (x) { return x.k === 'carotte'; }));
