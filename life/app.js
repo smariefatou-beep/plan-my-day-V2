@@ -76,8 +76,13 @@
   }
 
   // ---- My Day
-  function habitList(d, part) { var r = L.rec('day', d)[part] || {}; return L.habits(part).map(function (h) { return check(h, r[h], 'habit', { d: d, part: part, name: h }); }).join('') || empty('No habits yet. Add them on the Habits page.'); }
-  function habitTally(d, part) { var r = L.rec('day', d)[part] || {}, l = L.habits(part); return l.filter(function (h) { return r[h]; }).length + '/' + l.length; }
+  function moved(d) { try { return window.Sport.leJour(d).some(function (o) { return o.fini; }) || L.itemsOn(d).some(function (i) { return i.cat === 'sport' && i.done[d]; }); } catch (e) { return false; } }
+  function habitRows(d, part) {
+    var r = L.rec('day', d)[part] || {};
+    return L.habits(part).map(function (h) { var own = part === 'day' && h === L.MOVE && !r[h] && moved(d); return Object.assign(own ? row(h, true, 'auto', null, 'My sport session counts') : row(h, r[h], 'habit', { d: d, part: part, name: h }), { habit: true }); });
+  }
+  function habitList(d, part) { return html(habitRows(d, part)) || empty('No habits yet. Add them on the Habits page.'); }
+  function habitTally(d, part) { var l = habitRows(d, part); return l.filter(function (x) { return x.done; }).length + '/' + l.length; }
   function fold(key, name, right, body, first) { return '<details class="lf-fold" data-fold="' + key + '"' + ((key in open ? open[key] : first) ? ' open' : '') + '><summary><span>' + name + '</span><span class="lf-right">' + right + '</span></summary><div>' + body + '</div></details>'; }
   function itemRow(mon, i, d) { return check(i.text, i.done[d], 'item-done', { mon: mon, id: i.id, d: d }, L.catName(i.cat)); }
   function why() { return '<div class="quote-block lf-why">' + WHY.map(function (p, n) { return '<p' + (n ? '' : ' class="lf-why1"') + '>' + p + '</p>'; }).join('') + '</div>'; }
@@ -110,6 +115,7 @@
       '<h2 class="hm-h">My day</h2>' + '<div class="rc-wrap">' + bs.map(function (b) { return recap(b, true); }).join('') + '</div>' + '<h2 class="hm-h">My routines</h2><div class="card card-sm md-folds">' +
       fold('morning', 'Morning routine', habitTally(d, 'morning'), habitList(d, 'morning')) +
       fold('evening', 'Evening habits, ' + (now ? 'yesterday' : fmt(y, { weekday: 'long' })), habitTally(y, 'evening'), '<div class="lf-note">The evening routine starts at 9:30 PM.</div>' + habitList(y, 'evening')) +
+      (d > today() ? '' : fold('review', 'Evening review', r.night ? 'Done' : '', lastNight(d) + btn(r.night ? 'Open it again' : 'Start', 'evening', { v: d }, 'btn btn-outline btn-sm'))) +
       fold('deep', 'Deep work', mins(L.focus(d)), deepInputs(d)) +
       fold('night', 'Last night', s ? hours(s.hours) : 'Not recorded', (s ? '<div class="lf-note">' + [s.bed && 'In bed ' + s.bed, s.asleep && 'asleep ' + s.asleep, s.wake && 'up ' + s.wake].filter(Boolean).join(' · ') + (s.dreamType ? '<br>' + esc(s.dreamType) + (s.dreamText ? ': ' + esc(s.dreamText) : '') : '') + '</div>' : '') + (now ? btn(s ? 'Edit my night' : 'Record my night', 'night', null, 'btn btn-outline btn-sm') : '')) +
       fold('promise', 'My motivation and commitment', r.signedAt ? 'Signed' : '', '<label class="label">My Motivation for Today</label>' + bound('day', d, 'motivation', { label: 'My Motivation for Today', ph: "I'm doing this because…" }) +
@@ -154,22 +160,69 @@
   }
   // Yesterday, looked at in the morning: what was done, what is left, how it felt.
   function recapStep() {
-    var y = L.add(today(), -1), l = tally(goalRows(y), dayBlocks(y)), mine = goalRows(y), n = l.filter(function (x) { return x.done; }).length, left = mine.filter(function (x) { return !x.done; }).length;
+    var y = L.add(today(), -1), l = tally(goalRows(y), dayBlocks(y)), mine = goalRows(y), n = l.filter(function (x) { return x.done; }).length, left = canMove(mine);
     var r = L.rec('day', y).review || {};
     function rate(k, name) { return '<div class="lf-q">' + name + '</div><div class="rating-row lf-score">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) { return '<button type="button" class="rating-dot' + (v <= r[k] ? ' active' : '') + '" aria-pressed="' + (r[k] === v) + '" data-a="set"' + attrs({ kind: 'day', id: y, p: 'review.' + k, v: v, n: 1 }) + '>' + v + '</button>'; }).join('') + '</div>'; }
     function say(k, q, ph) { return '<div class="lf-q">' + q + '</div>' + bound('day', y, 'review.' + k, { label: q, ph: ph }); }
     return '<div class="lf-recap"><div><div class="lf-h1">Yesterday</div><div class="lf-note">' + dayName(y) + '</div><div class="lf-strong">' + (n ? plural(n, 'thing') + ' done' : 'A quiet day') + '</div></div></div>' +
-      (mine.length ? '<div class="lf-note">Tick what I did and forgot to tick.</div>' + html(mine) : '') +
+      lastNight(y) + (mine.length ? '<div class="lf-note">Tick what I did and forgot to tick.</div>' + html(mine) : '') +
       (left ? btn('Bring what is left to today', 'bring', { d: y }, 'btn btn-outline btn-full lf-gap') : '') +
-      rate('day', 'How was the day?') + rate('energy', 'How was my energy?') +
+      (habitBlock(y) ? '<div class="lf-q">My habits of the day</div>' + habitList(y, 'day') : '') + rate('day', 'How was the day?') + rate('energy', 'How was my energy?') +
       '<div class="lf-pad">' + fold('words', 'A few words, optional', '', say('good', 'What went well?', '1 to 3 things') + say('hard', 'What was harder?', 'Just the facts') + say('lesson', 'What did I learn?', 'Yesterday I learned that…') + say('thanks', 'One good thing', 'Something that made me smile')) + '</div>';
+  }
+  function canMove(l) { return l.filter(function (x) { return !x.done && x.a !== 'brave' && x.a !== 'event'; }).length; }
+  // What was written in the evening review, read again the next morning.
+  function lastNight(d) {
+    var v = L.rec('day', d).review || {}, l = [['I am grateful for', v.thanks], ['I liked', v.liked]].filter(function (x) { return x[1]; });
+    return l.length ? '<div class="nt-card">' + l.map(function (x) { return '<div><b>' + x[0] + '</b><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' : '';
+  }
+
+  // ---- Evening review: four short pages before sleeping. What is planned here is a goal of the next day, seen again in the morning.
+  var NIGHT = ['night-goals', 'night-habits', 'night-thanks', 'night-tomorrow'], nightOf = '';
+  // After midnight, the day that ends is still the one before.
+  function nightDay() { return new Date().getHours() < 5 ? L.add(today(), -1) : today(); }
+  function startNight(d) { nightOf = d || nightDay(); return NIGHT.slice(); }
+  function nightStep(k) {
+    var d = nightOf, t = L.add(d, 1), mine, bs;
+    function head(a, b) { return '<div style="margin-bottom:14px;"><div class="lf-h1">' + a + '</div><div class="lf-note">' + b + '</div></div>'; }
+    function say(p, q, ph) { return '<div class="lf-q">' + q + '</div>' + bound('day', d, 'review.' + p, { label: q, ph: ph }); }
+    if (k === NIGHT[0]) {
+      mine = goalRows(d); bs = dayBlocks(d).filter(function (b) { return ['Habits', 'Reading', 'Outfit'].indexOf(b.name) < 0; });
+      var rest = tally([], bs).filter(function (x) { return x.a; }), ok = rest.filter(function (x) { return x.done; }).length;
+      return head('Did I reach my goals?', dayName(d) + '. Tick what is done.') + (html(mine) || empty('No goal was written for this day.')) +
+        (canMove(mine) ? btn('Move what is left to the next day', 'bring', { d: d, to: t }, 'btn btn-outline btn-full lf-gap') : '') +
+        (rest.length ? '<div class="lf-pad card card-sm md-folds">' + fold('nrest', 'Also planned: school, sport, meals', ok + '/' + rest.length, html(rest)) + '</div>' : '');
+    }
+    if (k === NIGHT[1]) return head('My habits of the day', 'Tick what I did. Tomorrow is another chance for the rest.') + habitList(d, 'day');
+    if (k === NIGHT[2]) return head('Good moments', 'A few words are enough.') + say('thanks', 'What am I grateful for?', 'A person, a moment, a small thing…') + say('liked', 'What did I like today?', 'Something that felt good…');
+    var own = L.rec('day', t).goals || [], other = L.itemsOn(t).map(function (i) { return i.text; }).concat(L.tasksOn(t, today()).map(function (x) { return x.text; }), tally([], dayBlocks(t).filter(function (b) { return ['School', 'Sport'].indexOf(b.name) >= 0; })).filter(function (x) { return !x.habit; }).map(function (x) { return x.t; }));
+    return head('What will I do next?', dayName(t) + '. I will find it in the morning, when I plan my day.') + marksHtml(t) + adder('day' + t, { t: 'day', d: t }, 'One thing to do', 'Something to do the next day') +
+      own.map(function (g) { return '<div class="check-item nt-line"><div class="check-label" style="flex:1;min-width:0;">' + esc(g.text) + '</div><button type="button" class="lf-x" aria-label="Remove" data-a="day-goal-x"' + attrs({ d: t, id: g.id }) + '>' + I.x + '</button></div>'; }).join('') +
+      (other.length ? '<div class="card card-sm lf-pad"><div class="label">Already planned</div>' + other.slice(0, 6).map(function (x) { return '<div class="lf-line">' + esc(x) + '</div>'; }).join('') + (other.length > 6 ? '<div class="lf-sub">and ' + (other.length - 6) + ' more</div>' : '') + '</div>' : '');
+  }
+  // What is typed and not added yet counts too.
+  function nightSave() { document.querySelectorAll('#morning-body [data-draft]').forEach(function (i) { if (commit(i)) i.value = ''; }); }
+  function nightDone() { L.edit('day', nightOf, function (r) { r.night = r.night || new Date().toISOString(); }); pay(L.reward('evening:' + nightOf, true, 'Evening review')); }
+  // One more star lights up with each page.
+  function nightSky(i, n) {
+    var P = [[152, 34], [190, 20], [228, 36], [264, 20]], s = '', k;
+    for (k = 0; k < 22; k++) s += '<circle cx="' + (k * 67 % 352 + 4) + '" cy="' + (k * 29 % 58 + 5) + '" r="' + (k % 3 ? .7 : 1.1) + '" fill="#A9B4D6" opacity=".6"/>';
+    P.slice(0, n).forEach(function (c, j) { var on = j <= i; s += '<path transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + (on ? 1 : .6) + ')" d="M0 -10C1.500 -3 3 -1.500 10 0C3 1.500 1.500 3 0 10C-1.500 3 -3 1.500 -10 0C-3 -1.500 -1.500 -3 0 -10z" fill="' + (on ? '#F3DFA8' : '#56649A') + '"/>'; });
+    return '<div class="nt-sky"><svg viewBox="0 0 360 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="76" fill="#222F62"/>' + s + '<path d="M108 16a14 14 0 1 0 11 21a12 12 0 0 1 -11 -21z" fill="#F1ECD8"/><path d="M0 76V66Q60 52 130 62T270 60T360 64V76z" fill="#17213F"/></svg><div><b>' + ['The first star', 'Two stars', 'Three stars', 'My sky is complete'][i] + '</b><span>' + (i + 1) + ' of ' + n + '</span></div></div>';
+  }
+  // In the morning: what was decided the evening before. Tapping one gives it a place in the plan.
+  var SLOTS = ['m-main', 'm-nonneg', 'm-small', 'm-todo'];
+  function decided(m) {
+    var l = (L.rec('day', today()).goals || []).filter(function (g) { return !g.kind && !g.done; }); if (!l.length) return '';
+    var used = [m.mainGoal, m.nonNeg, m.smallTask, m.todo];
+    return '<div class="nt-card nt-pick"><div><b>' + (L.rec('day', L.add(today(), -1)).night ? 'What I decided last night' : 'Already on my list for today') + '</b><p>Tap one to give it a place below. The others stay in my day.</p></div><div class="chips-row">' + l.map(function (g) { return chip(esc(g.text), used.indexOf(g.text) >= 0, 'pick-goal', { v: g.text }); }).join('') + '</div></div>';
   }
   // The plant grows with each page of the morning.
   function morningPlant(i, n) {
     var g = i / Math.max(1, n - 1), t = i === 0 ? 'A new plant for today' : g < .4 ? 'First leaves' : g < .7 ? 'It is growing' : g < 1 ? 'It is about to bloom' : 'In full bloom';
     return n < 2 ? '' : '<div class="mf-plant"><div class="lf-pot">' + H.plant(g, 'day') + '</div><div><b>' + t + '</b><span>' + (i + 1) + ' of ' + n + '</span></div></div>';
   }
-  function morningStepHtml() { return '<div style="margin-bottom:20px;"><div class="lf-h1">Morning routine</div><div class="lf-note">Tick what you have done so far. You can finish later in My Day.</div></div>' + habitList(today(), 'morning'); }
+  function morningStepHtml() { return '<div style="margin-bottom:20px;"><div class="lf-h1">Morning routine</div><div class="lf-note">Tick what you have done so far. You can finish later in My Day.</div></div>' + habitList(today(), 'morning') + '<div class="lf-q">My habits for today</div><div class="lf-note" style="margin-bottom:10px;">To keep in mind. I look at them again tonight.</div>' + habitList(today(), 'day'); }
   function weekCard() {
     var l = L.itemsOn(today()).concat(L.tasksOn(today(), today()).map(function (t) { return { text: t.text, sub: t.sub }; })); if (!l.length) return '';
     return '<div class="card card-sm" style="margin-top:10px;"><div class="label">Already planned for today</div>' + l.map(function (i) { return '<div class="lf-line">' + esc(i.text) + ' <span>' + esc(i.sub || L.catName(i.cat)) + '</span></div>'; }).join('') + '</div>';
@@ -179,8 +232,9 @@
       r.flow = true;
       var old = r.goals || [], had = L.get('planner_events', []).filter(function (e) { return e.goal && L.iso(new Date(e.date)) === today(); }).map(function (e) { return e.name; });
       var l = [['main', m.mainGoal, m.mainGoalDur], ['nonneg', m.nonNeg, m.nonNegDur], ['small', m.smallTask, m.smallTaskDur], ['todo', m.todo, m.todoDur]].concat((m.extraTasks || []).map(function (x) { return ['extra', x.name, x.duration + ' min']; }));
-      // Same text again = same goal: it keeps its tick and its dollar.
-      r.goals = l.filter(function (x) { return x[1] && x[1].trim() && had.indexOf(x[1]) < 0; }).map(function (x) { var was = old.filter(function (g) { return g.kind && g.text === x[1].trim(); })[0] || { id: L.uid(), done: false }; return { id: was.id, text: x[1].trim(), done: was.done, kind: x[0], dur: x[2] || '' }; }).concat(old.filter(function (g) { return !g.kind; }));
+      // Same text again = same goal, also when it was decided the evening before: it keeps its tick and its dollar.
+      var used = {};
+      r.goals = l.filter(function (x) { return x[1] && x[1].trim() && had.indexOf(x[1]) < 0; }).map(function (x) { var was = old.filter(function (g) { return !used[g.id] && g.text === x[1].trim(); })[0] || { id: L.uid(), done: false }; used[was.id] = 1; return { id: was.id, text: x[1].trim(), done: was.done, kind: x[0], dur: x[2] || '' }; }).concat(old.filter(function (g) { return !g.kind && !used[g.id]; }));
       var b = (m.rejection || '').trim(); if (b) r.brave = { text: b, done: !!(r.brave && r.brave.text === b && r.brave.done) };
       if (m.motivation) r.motivation = m.motivation; if (m.signature) { r.signature = m.signature; r.signedAt = r.signedAt || new Date().toISOString(); }
     });
@@ -594,7 +648,7 @@
         L.keys('life_month_').reverse().map(function (k) { var m = k.slice(11), g = L.goalsOfMonth(m), s = L.read(L.rec('month', m), 'review.general.score'); return row('month-detail', { v: m }, monthName(m), [s && 'Score ' + s + '/10', g.length && g.filter(function (x) { return x.status === 'Completed'; }).length + '/' + g.length + ' goals completed'].filter(Boolean).join(' · ')); }).join('');
     } else {
       var gd = L.goals().filter(function (g) { return g.completedAt; }).sort(function (a, b) { return a.completedAt < b.completedAt ? 1 : -1; }), from = L.add(today(), -29), cnt = {};
-      L.keys('life_day_').forEach(function (k) { if (k.slice(9) < from) return; var r = L.get(k, {}); ['morning', 'evening'].forEach(function (p) { Object.keys(r[p] || {}).forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); }); });
+      L.keys('life_day_').forEach(function (k) { if (k.slice(9) < from) return; var r = L.get(k, {}); ['morning', 'day', 'evening'].forEach(function (p) { Object.keys(r[p] || {}).forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); }); });
       h = '<div class="section-title">Goals completed</div>' + (gd.map(function (g) { return '<div class="lf-line">' + esc(g.name) + ' <span>' + new Date(g.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</span></div>'; }).join('') || empty('Your completed goals will be kept here.')) +
         '<div class="section-title" style="margin-top:20px;">Habits, last 30 days</div>' + (Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (n) { return '<div class="lf-hb"><div class="lf-row"><span>' + esc(n) + '</span><b>' + plural(cnt[n], 'day') + '</b></div>' + bar(Math.round(cnt[n] / .3)) + '</div>'; }).join('') || empty('Your habits will be counted here.'));
     }
@@ -613,7 +667,7 @@
   function monthDetail(m) { show(monthName(m), (answers('month', m, 'review') || empty('No review for this month.')) + answers('month', m, 'plan') + '<div class="lf-two lf-gap">' + btn('Open the month', 'month-go', { v: m }, 'btn btn-primary btn-sm') + btn('Edit the review', 'flow', { kind: 'month', id: L.addMonth(m, 1), step: 'r-general' }, 'btn btn-outline btn-sm') + '</div>'); }
   function dayDetail(d) {
     var r = L.rec('day', d), s = sleepOf(d); function hb(p) { return Object.keys(r[p] || {}).map(esc).join('<br>'); }
-    show(dayName(d), (s ? qa('Night', [s.bed && 'In bed ' + s.bed, s.asleep && 'asleep ' + s.asleep, s.wake && 'up ' + s.wake, s.hours && hours(s.hours)].filter(Boolean).join(' · ')) + qa(s.dreamType || 'Dream', esc(s.dreamText)) : '') + qa('Goals', (r.main || []).map(esc).concat((r.goals || []).map(function (g) { return esc(g.text) + (g.done ? ' (done)' : ''); }), L.itemsOn(d).map(function (i) { return esc(i.text) + (i.done[d] ? ' (done)' : ''); })).join('<br>')) + qa('Morning routine', hb('morning')) + qa('Evening habits', hb('evening')) + (r.review ? qa('How it was', [r.review.day && 'Day ' + r.review.day + '/10', r.review.energy && 'energy ' + r.review.energy + '/10'].filter(Boolean).join(' · ')) + qa('What went well', esc(r.review.good)) + qa('What was harder', esc(r.review.hard)) + qa('What I learned', esc(r.review.lesson)) + qa('One good thing', esc(r.review.thanks)) : '') + qa('Motivation', esc(r.motivation)) + qa('Signed', r.signedAt && esc(r.signature)) || empty('Nothing recorded.'));
+    show(dayName(d), (s ? qa('Night', [s.bed && 'In bed ' + s.bed, s.asleep && 'asleep ' + s.asleep, s.wake && 'up ' + s.wake, s.hours && hours(s.hours)].filter(Boolean).join(' · ')) + qa(s.dreamType || 'Dream', esc(s.dreamText)) : '') + qa('Goals', (r.main || []).map(esc).concat((r.goals || []).map(function (g) { return esc(g.text) + (g.done ? ' (done)' : ''); }), L.itemsOn(d).map(function (i) { return esc(i.text) + (i.done[d] ? ' (done)' : ''); })).join('<br>')) + qa('Morning routine', hb('morning')) + qa('Habits of the day', hb('day')) + qa('Evening habits', hb('evening')) + (r.review ? qa('How it was', [r.review.day && 'Day ' + r.review.day + '/10', r.review.energy && 'energy ' + r.review.energy + '/10'].filter(Boolean).join(' · ')) + qa('What went well', esc(r.review.good)) + qa('What was harder', esc(r.review.hard)) + qa('What I learned', esc(r.review.lesson)) + qa('What I am grateful for', esc(r.review.thanks)) + qa('What I liked', esc(r.review.liked)) : '') + qa('Motivation', esc(r.motivation)) + qa('Signed', r.signedAt && esc(r.signature)) || empty('Nothing recorded.'));
   }
 
   // ---- Dashboard, hub, pages
@@ -677,6 +731,8 @@
     var l = L.books().filter(function (b) { return b.status !== 'Completed' && (b.status === 'Currently Reading' || b.month === d.slice(0, 7)) && planned.indexOf('book:' + b.id) < 0; }).slice(0, 2);
     return { name: 'Reading', page: 'page-reading', link: 'Reading List', none: 'No book chosen for this month.', rows: l.length ? [Object.assign(row('Read "' + l.map(function (b) { return b.title; }).join('" or "') + '"', on, 'habit', { d: d, part: 'evening', name: 'Read' }, l.map(function (b) { return (b.progress || 0) + '% read'; }).join(' · ')), { book: l[0].title })] : [] };
   }
+  // From the day they were chosen on: the days before are not judged on them.
+  function habitBlock(d) { var s = L.get('life_setup', {}).dayHabits, l = s && d >= s ? habitRows(d, 'day') : []; return l.length ? { name: 'Habits', page: 'page-habits', link: 'Habits', rows: l } : null; }
   // Home: the painted view, one thing to do next, my numbers, then the whole day in cards, nothing hidden.
   var H = window.LifeHome, pickedDay = '', painted = '', quote = null;
   function card(name, head, l, body) {
@@ -692,10 +748,14 @@
   function nextHtml(d, l, n) {
     var x = l.filter(function (r) { return !r.done && r.a && r.a !== 'eat' && !r.habit; })[0], late = new Date().getHours() >= 19;
     function card(i, k, t, sub, b) { return '<div class="hm-next">' + H.icon(i) + '<div><span class="hm-kick">' + k + '</span><div class="hm-big">' + esc(t) + '</div>' + (sub ? '<span class="lf-sub">' + esc(sub) + '</span>' : '') + '</div><div class="hm-btns">' + b + '</div></div>'; }
-    var plan = btn('Plan my day', 'morning', null, 'hm-go');
+    var plan = btn('Plan my day', 'morning', null, 'hm-go'), h = new Date().getHours(), nd = nightDay(), go = btn('Start', 'evening', null, 'hm-go');
+    if (h >= 21 || h < 5) {
+      if (!L.rec('day', nd).night) return card('Night', 'Before I sleep', 'My evening review', 'Four short pages.', go);
+      var k = goalRows(L.add(nd, 1)).length; return card('Night', 'Tonight', 'Good night', k ? plural(k, 'thing') + ' ready for the morning.' : 'The morning can wait.', '');
+    }
     if (!L.rec('day', d).flow && !late) return card('Day', 'Start here', 'What matters today?', 'Choose your main goal and a few small ones.', plan);
     if (x) return card(late ? 'Night' : 'Day', 'Next', x.t, x.sub, btn('Start', 'focus', { t: x.t, dur: x.dur || '' }, 'hm-go') + btn('Done', x.a, x.o, 'hm-go alt'));
-    return n ? card('Night', 'Today', 'Everything is done', 'Your plant is in full bloom. The rest of the day is yours.', btn('See my garden', 'page', { to: 'page-garden' }, 'hm-go')) : late ? card('Night', 'Tonight', 'Time to rest', 'We look back on today tomorrow morning.', '') : card('Day', 'Today', 'Your day is open', 'Add a goal whenever you like.', plan);
+    return n ? card('Night', 'Today', 'Everything is done', 'Your plant is in full bloom. The rest of the day is yours.', btn('See my garden', 'page', { to: 'page-garden' }, 'hm-go')) : late ? card('Night', 'Tonight', 'Time to rest', 'My evening review is ready when I am.', go) : card('Day', 'Today', 'Your day is open', 'Add a goal whenever you like.', plan);
   }
   function scene(p, n, all) {
     var ph = H.phase(new Date().getHours()), page = $('page-dashboard');
@@ -725,7 +785,7 @@
     function num(v, l, to) { return btn('<b>' + v + '</b><span>' + l + '</span>', 'page', { to: to }, 'hm-n'); }
     return btn('<b>' + mins(L.focus(t) == null && L.focus(y) != null ? L.focus(y) : L.focus(t)) + '</b><span>' + (L.focus(t) == null && L.focus(y) != null ? 'Focus yesterday' : 'Focus today') + '</span>', 'deep', null, 'hm-n') + btn('<b>' + mins(L.focusSum(L.monday(t), t)) + '</b><span>Focus this week</span>', 'deep', null, 'hm-n') + num(k.habits, 'Habits in ' + name, 'page-life-history') + num(k.sport, 'Sport in ' + name, 'page-life-history') + num(k.sleep == null ? '—' : hours(k.sleep), 'Average sleep', 'page-life-history') + num(cash(L.monthMoney(m).earned || 0), 'Earned in ' + name, 'page-money');
   }
-  function dayBlocks(d) { return [schoolBlock, contentBlock, sportBlock, mealBlock, readBlock, outfitBlock].map(function (f) { try { return f(d); } catch (e) { console.error(e); return null; } }).filter(Boolean); }
+  function dayBlocks(d) { return [schoolBlock, contentBlock, sportBlock, mealBlock, readBlock, habitBlock, outfitBlock].map(function (f) { try { return f(d); } catch (e) { console.error(e); return null; } }).filter(Boolean); }
   function tally(mine, bs) { return bs.reduce(function (a, b) { return a.concat(b.rows.filter(function (x) { return !x.info; })); }, mine.slice()); }
   // Not done in the last days: bring it to today, give it another day, or let it go.
   function before(d) {
@@ -814,7 +874,7 @@
     task: function (d) { if (d.kind === 'todo') window.toggleTodoTaskDone(d.id); else L.stepDone(d.id, !!d.on, today()); pay(); refresh(); },
     brave: function (d) { var b; L.edit('day', d.d, function (r) { b = r.brave; b.done = !b.done; }); L.reward('brave:' + d.d, b.done, b.text); pay(); refresh(); },
     bring: function (d) {
-      var t = today(); (L.rec('day', d.d).goals || []).filter(function (g) { return !g.done; }).forEach(function (g) { L.moveGoal(d.d, g.id, t); });
+      var t = d.to || today(); (L.rec('day', d.d).goals || []).filter(function (g) { return !g.done; }).forEach(function (g) { L.moveGoal(d.d, g.id, t); });
       L.itemsOn(d.d).filter(function (i) { return !i.done[d.d]; }).forEach(function (i) { L.moveItem(L.monday(d.d), i.id, d.d, t); });
       L.lateTasks(t).filter(function (x) { return x.d === d.d; }).forEach(function (x) { L.moveTask(x.kind, x.id, t); }); refresh();
     },
@@ -823,7 +883,11 @@
     'move-to': function (d) { var to = d.to || ($('lf-to') || {}).value; if (!to) return; if (d.kind === 'goal') L.moveGoal(d.d, d.id, to); else if (d.kind !== 'item') L.moveTask(d.kind, d.id, to); else L.moveItem(d.mon, d.id, d.d, to); window.closeModal(); refresh(); },
     drop: function (d) { if (d.kind === 'goal') L.removeDayGoal(d.d, d.id); else { var i = L.items(d.mon).filter(function (x) { return x.id === d.id; })[0]; if (i && i.days.length > 1) L.itemDay(d.mon, d.id, d.d); else L.removeItem(d.mon, d.id); } refresh(); },
     'school-habit': function (d) { window.SchoolStore.toggleRoutine(d.d, d.id); pay(); refresh(); },
-    revise: function (d) { var s = L.get('school_state', {}), x = window.SoloPlan.tasks(window.SCHOOL_CURRICULA[1], s.solo).filter(function (y) { return y.id === d.id; })[0]; s.solo = window.SoloPlan.toggle(s.solo, d.id, today(), x ? window.SchoolEngine.rewardMins(x.mins) : 0); L.set('school_state', s); pay(); refresh(); }, morning: function () { window.startMorningFlow(); }, idea: function () { window.openAddIdea(); }, wish: function () { window.openAddPurchase(); },  focus: function (d) { window.startFocusTimer(d.t, d.dur); }, add: function (d, n) { var i = n.parentNode.querySelector('[data-draft]'); commit(i); refresh(); var e = document.querySelector('[data-draft="' + CSS.escape(i.dataset.draft) + '"]'); if (e) e.focus(); },
+    revise: function (d) { var s = L.get('school_state', {}), x = window.SoloPlan.tasks(window.SCHOOL_CURRICULA[1], s.solo).filter(function (y) { return y.id === d.id; })[0]; s.solo = window.SoloPlan.toggle(s.solo, d.id, today(), x ? window.SchoolEngine.rewardMins(x.mins) : 0); L.set('school_state', s); pay(); refresh(); }, morning: function () { window.startMorningFlow(); }, evening: function (d) { window.startEveningReview(d.v); },
+    'pick-goal': function (d, n) {
+      var l = SLOTS.map($).filter(Boolean), was = l.filter(function (i) { return i.value.trim() === d.v; })[0], to = l.filter(function (i) { return !i.value.trim(); })[0]; if (!was && !to) return;
+      if (was) was.value = ''; else to.value = d.v; n.classList.toggle('selected', !was); n.setAttribute('aria-pressed', !was);
+    }, idea: function () { window.openAddIdea(); }, wish: function () { window.openAddPurchase(); },  focus: function (d) { window.startFocusTimer(d.t, d.dur); }, add: function (d, n) { var i = n.parentNode.querySelector('[data-draft]'); commit(i); refresh(); var e = document.querySelector('[data-draft="' + CSS.escape(i.dataset.draft) + '"]'); if (e) e.focus(); },
     habit: function (d) { pay(L.habit(d.d, d.part, d.name, !(L.rec('day', d.d)[d.part] || {})[d.name])); refresh(); },
     'day-goal': function (d) { var g = L.rec('day', d.d).goals.filter(function (x) { return x.id === d.id; })[0]; pay(L.dayGoal(d.d, d.id, !g.done)); if (g.kind === 'todo') { var td = L.get('todo_tasks', []); td.forEach(function (t) { if (key(t.title) === key(g.text)) { t.done = !g.done; t.updatedAt = new Date().toISOString(); } }); L.set('todo_tasks', td); } refresh(); }, 'day-goal-x': function (d) { L.removeDayGoal(d.d, d.id); refresh(); },
     event: function (d) { window.toggleEventEditorDone(+d.i); }, night: function () { window.openMorningAt('sleep-log'); },
@@ -873,7 +937,7 @@
   document.addEventListener('click', function (e) { var s = e.target.closest('summary'), k = s && s.parentNode.dataset.fold; if (k) open[k] = !s.parentNode.open; });
 
   window.renderLifeToday = renderToday;
-  window.LifeUI = { quote: getQuote, newQuote: newQuote, onPage: onPage, dash: renderDash, status: status, reward: function (id, on, label, first) { if (first) first(); pay(L.reward(id, on, label)); }, sleepTop: sleepTop, sleepRead: sleepRead, eveningStep: eveningStep, recapStep: recapStep, morningPlant: morningPlant, agenda: agenda, agendaData: agendaData, marks: marks, refresh: refresh, monthGoals: function (m) { return L.goalsOfMonth(m).map(function (g) { return g.name; }); }, morningStep: morningStepHtml, weekCard: weekCard, sport: function () { pay(L.syncSport()); }, why: why, saveMorning: saveMorning, goalsYear: renderYear,
+  window.LifeUI = { startNight: startNight, nightStep: nightStep, nightSave: nightSave, nightDone: nightDone, nightSky: nightSky, decided: decided, quote: getQuote, newQuote: newQuote, onPage: onPage, dash: renderDash, status: status, reward: function (id, on, label, first) { if (first) first(); pay(L.reward(id, on, label)); }, sleepTop: sleepTop, sleepRead: sleepRead, eveningStep: eveningStep, recapStep: recapStep, morningPlant: morningPlant, agenda: agenda, agendaData: agendaData, marks: marks, refresh: refresh, monthGoals: function (m) { return L.goalsOfMonth(m).map(function (g) { return g.name; }); }, morningStep: morningStepHtml, weekCard: weekCard, sport: function () { pay(L.syncSport()); }, why: why, saveMorning: saveMorning, goalsYear: renderYear,
     // Not before this device holds the cloud's data: otherwise the first run would work on an empty copy.
     start: function () { if ($('sync-gate') && sessionStorage.getItem('__co_sync_hydrated__') !== '1') return; L.setup(today()); L.syncSport(); inBank = bank(); } };
 })();

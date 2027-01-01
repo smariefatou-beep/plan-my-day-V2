@@ -1,7 +1,7 @@
 // Life planner: the shared data behind the day, week, month and year pages of Plan the Day.
 // Everything goes through localStorage, which sync.js mirrors between devices, newest version first, key by key.
 // So each record has its own key and editing one never overwrites another:
-//   life_day_2026-12-29   { morning:{habit:true}, evening:{habit:true}, goals:[{id,text,done}], motivation, signature, signedAt, flow }
+//   life_day_2026-12-29   { morning:{habit:true}, evening:{habit:true}, day:{habit:true}, night (evening review finished at), review:{day,energy,good,hard,lesson,thanks,liked}, goals:[{id,text,done}], motivation, signature, signedAt, flow }
 //   life_week_2026-12-28  { review:{step:{…}}, plan:{cat:{…}}, items:[…], shopping:[…], finance:{spent,earned}, ok:{step:true} }   key = Monday
 //   life_month_2027-01    { review:{step:{…}}, plan:{overview:{…}}, ok:{step:true}, dates:[{id,d,t}] }   dates = important days of that month
 //   life_year_2027        { vision:{'2027-01':{experience,focus}} }
@@ -16,7 +16,9 @@
     ['sleep', 'Sleep'], ['reading', 'Reading'], ['finance', 'Finance'], ['growth', 'Personal Growth']].map(function (c) { return { id: c[0], name: c[1] }; });
   var STATUS = ['Not Started', 'In Progress', 'Completed'], BOOK_STATUS = ['To Read', 'Currently Reading', 'Completed'];
   var MORNING = ['Woke up at 7 AM', 'Did yoga', 'Meditated', 'Got ready while listening to my course podcast', 'Planned my day'];
-  var EVENING = ['Stopped working at 9 PM', 'Tidied up my space', 'Painted', 'Completed my skincare routine', 'Read', 'Journaled'];
+  var EVENING = ['Stopped working at 9 PM', 'Tidied up my space', 'Completed my skincare routine', 'Read', 'Journaled'];
+  // Habits of the day, looked at in the evening review. A finished sport session ticks MOVE by itself.
+  var MOVE = 'Moved: abs, gym or another sport', DAYTIME = ['Painted or did something creative, 30 min', MOVE, 'Answered all my messages, 10 min'];
 
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
@@ -137,6 +139,8 @@
   // Another day: the goal or the action keeps its id, so it is never counted twice.
   function moveGoal(d, id, to) {
     if (d === to) return; var g; edit('day', d, function (r) { r.goals = (r.goals || []).filter(function (x) { if (x.id === id) g = x; return x.id !== id; }); });
+    // Its place in the old morning plan (main goal, small task…) stays behind: it is chosen again on the new day.
+    if (g) delete g.kind;
     if (g) edit('day', to, function (r) { (r.goals = r.goals || []).push(g); });
   }
   function moveItem(mon, id, from, to) {
@@ -285,9 +289,9 @@
   function earnedNotes(mon) { return sum(entries().filter(function (e) { return e.d >= mon && e.d <= add(mon, 6); })); }
 
   // ---- Habits and today's goals
-  function habits(part) { return get('habits_' + part, part === 'morning' ? MORNING : EVENING); }
+  function habits(part) { return get('habits_' + part, part === 'morning' ? MORNING : part === 'day' ? DAYTIME : EVENING); }
   function habit(d, part, name, on) { edit('day', d, function (r) { var h = r[part] = r[part] || {}; if (on) h[name] = true; else delete h[name]; }); return reward('habit:' + part + ':' + name + '@' + d, on, name); }
-  function habitCount(d) { var r = rec('day', d); return Object.keys(r.morning || {}).length + Object.keys(r.evening || {}).length; }
+  function habitCount(d) { var r = rec('day', d); return Object.keys(r.morning || {}).length + Object.keys(r.evening || {}).length + Object.keys(r.day || {}).length; }
   function dayGoal(d, id, on) { var t; edit('day', d, function (r) { (r.goals || []).forEach(function (g) { if (g.id === id) { g.done = on; t = g.text; } }); }); return reward('goal:' + id, on, t); }
   function addDayGoal(d, text) { edit('day', d, function (r) { (r.goals = r.goals || []).push({ id: uid(), text: text, done: false }); }); }
   function removeDayGoal(d, id) { edit('day', d, function (r) { r.goals = (r.goals || []).filter(function (g) { return g.id !== id; }); }); }
@@ -344,6 +348,12 @@
       });
       s.habits = true; s.since = today; set('life_setup', s);
     }
+    // Painting moved from the evening routine to the habits of the day. The days already ticked keep it.
+    if (!s.dayHabits) {
+      if (!get('habits_day', null)) set('habits_day', DAYTIME);
+      set('habits_evening', habits('evening').filter(function (h) { return h !== 'Painted'; }));
+      s.dayHabits = today; set('life_setup', s);
+    }
     if (!s.goals && (localStorage.getItem('annual_plans') || localStorage.getItem('monthly_plans') || localStorage.getItem('quarter_plans'))) {
       var take = function (year, plan, month) {
         Object.keys((plan || {}).pillarGoals || {}).forEach(function (p) {
@@ -393,7 +403,7 @@
   function treats() { var t = get('life_treats', {}); return Object.keys(t).map(function (id) { return Object.assign({ id: id }, t[id]); }).sort(function (a, b) { return a.at - b.at; }); }
   function saveTreat(id, f) { var t = get('life_treats', {}); id = id || uid(); if (f) t[id] = Object.assign(t[id] || {}, f); else delete t[id]; set('life_treats', t); return id; }
 
-  root.Life = { tasks: tasks, tasksOn: tasksOn, lateTasks: lateTasks, stepDone: stepDone, moveTask: moveTask, deadlines: deadlines, treats: treats, saveTreat: saveTreat, moveGoal: moveGoal, moveItem: moveItem, openBefore: openBefore, goalDays: goalDays, datesOf: datesOf, addDate: addDate, removeDate: removeDate, goalsOfQuarter: goalsOfQuarter, uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
+  root.Life = { MOVE: MOVE, DAYTIME: DAYTIME, tasks: tasks, tasksOn: tasksOn, lateTasks: lateTasks, stepDone: stepDone, moveTask: moveTask, deadlines: deadlines, treats: treats, saveTreat: saveTreat, moveGoal: moveGoal, moveItem: moveItem, openBefore: openBefore, goalDays: goalDays, datesOf: datesOf, addDate: addDate, removeDate: removeDate, goalsOfQuarter: goalsOfQuarter, uid: uid, mealsOf: mealsOf, setMeal: setMeal, portionsFree: portionsFree, CATS: CATS, STATUS: STATUS, BOOK_STATUS: BOOK_STATUS, MORNING: MORNING, EVENING: EVENING, get: get, set: set, keys: keys, catName: catName,
     iso: iso, date: date, add: add, monday: monday, days: days, addMonth: addMonth, monthOf: monthOf, weeksOf: weeksOf, rec: rec, edit: edit, read: read, write: write,
     book: book, books: books, saveBook: saveBook, goal: goal, goals: goals, saveGoal: saveGoal, removeGoal: removeGoal, goalsOfMonth: goalsOfMonth, goalsOfYear: goalsOfYear, outcome: outcome,
     inMonth: inMonth, closeGoal: closeGoal, reopenGoal: reopenGoal, items: items, addItem: addItem, editItem: editItem, removeItem: removeItem, itemDay: itemDay, itemDone: itemDone, itemsOn: itemsOn, overview: overview,

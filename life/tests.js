@@ -68,6 +68,16 @@
     L.set('habits_morning', ['Wake up early', 'Drink water', 'Stretch']); L.setup('2026-12-29'); eq(L.habits('morning'), L.MORNING.concat('Stretch')); eq(L.habits('evening'), L.EVENING);
     L.set('habits_morning', ['Stretch']); L.setup('2026-12-30'); eq(L.habits('morning'), ['Stretch']);
   });
+  t('habits of the day: painting leaves the evening, her own lists stay', function () {
+    L.set('life_setup', { habits: true, since: '2026-12-29' }); L.set('habits_evening', ['Painted', 'Read', 'Tea']); L.setup('2027-01-01');
+    eq(L.habits('evening'), ['Read', 'Tea']); eq(L.habits('day'), L.DAYTIME); eq(L.get('life_setup', {}).dayHabits, '2027-01-01');
+    L.set('habits_evening', ['Painted']); L.set('habits_day', ['Walk']); L.setup('2027-01-02'); eq(L.habits('evening'), ['Painted']); eq(L.habits('day'), ['Walk']);
+    L.habit('2027-01-02', 'day', 'Walk', true); eq(L.habitCount('2027-01-02'), 1); eq(L.metrics('2027-01-01', '2027-01-03').habits, 1);
+  });
+  t('a goal moved to another day is free to take a new place', function () {
+    L.edit('day', '2027-01-01', function (r) { r.goals = [{ id: 'a', text: 'Call', done: false, kind: 'main', dur: '1h' }]; }); L.moveGoal('2027-01-01', 'a', '2027-01-02');
+    eq(L.rec('day', '2027-01-01').goals, []); eq(L.rec('day', '2027-01-02').goals, [{ id: 'a', text: 'Call', done: false, dur: '1h' }]);
+  });
   t('first run: older goals become one goal, not one per level', function () {
     var pg = { Business: [{ text: 'Revenue', current: 50, target: 100 }] };
     L.set('annual_plans', { 2026: { pillarGoals: pg } }); L.set('quarter_plans', { '2026-Q4': { pillarGoals: pg } }); L.set('monthly_plans', { '2026-M11': { pillarGoals: pg }, '2026-M12': { pillarGoals: pg } });

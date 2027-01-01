@@ -351,7 +351,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
   #wiz-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }
 </style>
-<link rel="stylesheet" href="life/styles.css?v=8">
+<link rel="stylesheet" href="life/styles.css?v=9">
 </head>
 <body>
 
@@ -399,6 +399,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       </div>
       <div class="hm-quick">
         <button type="button" data-a="morning">Plan my day</button>
+        <button type="button" data-a="evening">Evening review</button>
         <button type="button" data-a="earn">I earned money</button>
         <button type="button" data-a="idea">Save an idea</button>
         <button type="button" data-a="wish">Park a purchase</button>
@@ -643,7 +644,7 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
       <div class="card card-sm" style="margin-bottom:8px;cursor:pointer;" onclick="showPage('page-habits')">
         <div style="display:flex;align-items:center;gap:14px;">
           <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(29,42,98,0.08);border-radius:8px;flex-shrink:0;"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><div style="font-weight:700;">Habits</div><div style="font-size:12px;color:var(--gray);">Morning & evening routines</div></div>
+          <div><div style="font-weight:700;">Habits</div><div style="font-size:12px;color:var(--gray);">Morning, day and evening</div></div>
           <svg style="margin-left:auto;width:18px;height:18px;stroke:var(--gray-light);" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18l6-6-6-6"/></svg>
         </div>
       </div>
@@ -787,9 +788,11 @@ html, body { height: 100%; background: var(--bg); font-family: 'Urbanist', sans-
     <div class="page-scroll">
       <div class="tabs">
         <div class="tab active" onclick="switchHabitTab('morning',this)"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Morning</div>
+        <div class="tab" onclick="switchHabitTab('day',this)">Day</div>
         <div class="tab" onclick="switchHabitTab('evening',this)"><svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Evening</div>
       </div>
       <div id="habits-list-morning"></div>
+      <div id="habits-list-day" style="display:none;"></div>
       <div id="habits-list-evening" style="display:none;"></div>
       <button class="btn btn-outline btn-sm btn-full" id="habit-add-btn" onclick="addHabit('morning')">+ Add habit</button>
     </div>
@@ -3740,6 +3743,13 @@ function mfRemoveExtraTask(idx) {
 }
 
 // One normal plan for everyone, every day. The mode choice and "Plan your hours" are switched off for now: their pages stay below, unused.
+// The evening review uses the same window: four short pages (life/app.js), nothing of the morning plan is touched.
+function startEveningReview(day) {
+  morningData = {}; morningStep = 0; morningSteps = LifeUI.startNight(day);
+  document.getElementById('morning-modal').classList.add('open');
+  renderMorningStep();
+}
+const isNight = () => (morningSteps[0] || '').startsWith('night-');
 function buildMorningSteps() {
   morningSteps = ['sleep-log', 'recap', 'evening-habits', 'habits', 'reminders', 'goals', 'rejection', 'quote', 'motivation', 'contract'];
 }
@@ -3766,7 +3776,9 @@ function renderMorningStep() {
   document.getElementById('morning-back-btn').style.visibility = morningStep > 0 ? 'visible' : 'hidden';
   document.getElementById('morning-skip-btn').style.display = ['mode','goals','chaos-goals','balanced-goals'].includes(step) ? 'none' : 'flex';
   const isLast = morningStep === total - 1;
-  document.getElementById('morning-next-btn').textContent = isLast ? '✓ Start my day' : 'Continue →';
+  document.getElementById('morning-next-btn').textContent = isLast ? (isNight() ? 'Good night' : '✓ Start my day') : 'Continue →';
+  document.getElementById('morning-modal').classList.toggle('night', isNight());
+  if (isNight()) { body.innerHTML = LifeUI.nightSky(morningStep, total) + LifeUI.nightStep(step); return; }
   
   const d = morningData;
   
@@ -3858,7 +3870,7 @@ function renderMorningStep() {
         </div>
         <div style="background:var(--navy);border-radius:16px;padding:16px;margin-bottom:12px;">
           <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Main goal, the ONE thing</div>
-          <input class="input" id="m-main" placeholder="What must get done today?" value="${d.mainGoal||''}" style="background:rgba(255,255,255,0.12);border:none;color:white;font-weight:700;font-size:15px;margin-bottom:10px;">
+          <input class="input" id="m-main" placeholder="What must get done today?" value="${(d.mainGoal||'').replace(/"/g,'&quot;')}" style="background:rgba(255,255,255,0.12);border:none;color:white;font-weight:700;font-size:15px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:12px;color:rgba(255,255,255,0.6);">Length</span>
             <select class="input" id="m-main-dur" style="flex:1;padding:7px 10px;font-size:13px;background:rgba(255,255,255,0.12);border:none;color:white;font-weight:600;">${['30 min','45 min','1h','1h30','2h','3h','4h'].map(t=>`<option ${d.mainGoalDur===t?'selected':''}>${t}</option>`).join('')}</select>
@@ -3866,7 +3878,7 @@ function renderMorningStep() {
         </div>
         <div style="background:var(--white);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:10px;">
           <div style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Non-negotiable</div>
-          <input class="input" id="m-nonneg" placeholder="What cannot be skipped..." value="${d.nonNeg||''}" style="margin-bottom:8px;">
+          <input class="input" id="m-nonneg" placeholder="What cannot be skipped..." value="${(d.nonNeg||'').replace(/"/g,'&quot;')}" style="margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:12px;color:var(--gray);">Length</span>
             <select class="input" id="m-nonneg-dur" style="flex:1;padding:7px 10px;font-size:13px;">${['15 min','30 min','45 min','1h','1h30','2h'].map(t=>`<option ${d.nonNegDur===t?'selected':''}>${t}</option>`).join('')}</select>
@@ -3874,7 +3886,7 @@ function renderMorningStep() {
         </div>
         <div style="background:var(--white);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:10px;">
           <div style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">1 small task max</div>
-          <input class="input" id="m-small" placeholder="A small win..." value="${d.smallTask||''}" style="margin-bottom:8px;">
+          <input class="input" id="m-small" placeholder="A small win..." value="${(d.smallTask||'').replace(/"/g,'&quot;')}" style="margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:12px;color:var(--gray);">Length</span>
             <select class="input" id="m-small-dur" style="flex:1;padding:7px 10px;font-size:13px;">${['15 min','20 min','30 min','45 min','1h'].map(t=>`<option ${d.smallTaskDur===t?'selected':''}>${t}</option>`).join('')}</select>
@@ -3882,7 +3894,7 @@ function renderMorningStep() {
         </div>
         <div style="background:var(--white);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:10px;">
           <div style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">1 to-do</div>
-          <input class="input" id="m-todo" placeholder="Pick from your list..." value="${d.todo||''}" style="margin-bottom:8px;">
+          <input class="input" id="m-todo" placeholder="Pick from your list..." value="${(d.todo||'').replace(/"/g,'&quot;')}" style="margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
             <span style="font-size:12px;color:var(--gray);">Length</span>
             <select class="input" id="m-todo-dur" style="flex:1;padding:7px 10px;font-size:13px;">${['15 min','20 min','30 min','45 min','1h'].map(t=>`<option ${d.todoDur===t?'selected':''}>${t}</option>`).join('')}</select>
@@ -3956,6 +3968,7 @@ function renderMorningStep() {
       `;
       break;
   }
+  if (step === 'goals') body.firstElementChild.insertAdjacentHTML('afterend', LifeUI.decided(d));
   if (['goals','chaos-goals','balanced-goals'].includes(step)) body.insertAdjacentHTML('beforeend', LifeUI.weekCard());
   body.insertAdjacentHTML('afterbegin', LifeUI.morningPlant(morningStep, total));
 }
@@ -4223,18 +4236,21 @@ function morningNext() {
   }
   morningStep++;
   renderMorningStep();
+  document.getElementById('morning-body').scrollTop = 0;
 }
 
 function morningBack() {
   if (morningStep > 0) { morningStep--; renderMorningStep(); }
 }
 function morningSkip() {
+  if (morningStep >= morningSteps.length - 1) { finishMorningFlow(); return; }
   morningStep++;
   renderMorningStep();
 }
 
 function saveMorningStepData() {
   const step = morningSteps[morningStep];
+  if (isNight()) { LifeUI.nightSave(); return; }
   const g = id => document.getElementById(id);
   if (step === 'sleep-log') {
     const night = LifeUI.sleepRead();
@@ -4285,6 +4301,7 @@ function saveMorningStepData() {
 
 function finishMorningFlow() {
   saveMorningStepData();
+  if (isNight()) { LifeUI.nightDone(); closeMorningFlow(); return; }
   // One page opened on its own: only that page is saved, the plan of the day is untouched.
   if (morningSteps.length === 1) { closeMorningFlow(); showPage(currentPage); return; }
   setData('today_plan', morningData);
@@ -4913,7 +4930,7 @@ const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'
 const APP_DATA_KEYS = [
   'sleep_log','work_sessions','goals','projects',
   'rejection_ideas','today_plan','planner_events',
-  'habits_morning','habits_evening','quotes','reminders',
+  'habits_morning','habits_day','habits_evening','quotes','reminders',
   'rules_sections','foundational_law','manual_link','todos','general_todos','morning_data',
   'ideas','idea_last_review','idea_parking_installed_at',
   'purchases','purchase_settings',
@@ -5314,14 +5331,13 @@ function switchHabitTab(tab, el) {
   habitTab = tab;
   document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
-  document.getElementById('habits-list-morning').style.display = tab === 'morning' ? 'block' : 'none';
-  document.getElementById('habits-list-evening').style.display = tab === 'evening' ? 'block' : 'none';
+  ['morning','day','evening'].forEach(t => { document.getElementById('habits-list-' + t).style.display = tab === t ? 'block' : 'none'; });
   document.getElementById('habit-add-btn').onclick = () => addHabit(tab);
   renderHabits();
 }
 
 function renderHabits() {
-  ['morning','evening'].forEach(tab => {
+  ['morning','day','evening'].forEach(tab => {
     const habits = getData(`habits_${tab}`, []);
     const el = document.getElementById(`habits-list-${tab}`);
     if (el) el.innerHTML = habits.map((h,i) => `
@@ -10181,10 +10197,10 @@ document.addEventListener('keydown', function(e) {
 <script src="meal-prep/recettes.js?v=3"></script>
 <script src="meal-prep/dessins.js?v=1"></script>
 <script src="meal-prep/store.js?v=4"></script>
-<script src="life/store.js?v=6"></script>
+<script src="life/store.js?v=7"></script>
 <script src="life/steps.js?v=3"></script>
-<script src="life/home.js?v=5"></script>
-<script src="life/app.js?v=8"></script>
+<script src="life/home.js?v=6"></script>
+<script src="life/app.js?v=9"></script>
 <script src="life/calendar.js?v=1"></script>
 </body>
 </html>

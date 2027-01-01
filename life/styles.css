@@ -389,3 +389,12 @@ a.lf-go { text-decoration: none; color: var(--navy); }
 .gd-day svg { display: block; width: 78%; max-width: 62px; min-height: 0; flex: 0 1 auto; overflow: visible; }
 .gd-day.now { border-color: #1D2A62; } .gd-day b { font-size: 12px; font-weight: 700; } .gd-day i { width: 46%; max-width: 34px; height: 7px; border-radius: 50%; background: #C9A987; margin-bottom: 6px; }
 .lf-treat { padding: 8px 0; } .lf-treat small { display: block; font-size: 12px; color: #4B5575; } .lf-treat .progress-bar { margin-top: 6px; }
+
+/* Evening review */
+.nt-sky { position: relative; border-radius: 20px; overflow: hidden; margin-bottom: 20px; color: #fff; }
+.nt-sky svg { display: block; width: 100%; height: 124px; }
+.nt-sky > div { position: absolute; left: 18px; right: 18px; bottom: 10px; display: flex; align-items: baseline; justify-content: space-between; } .nt-sky b { font-size: 16px; font-weight: 600; } .nt-sky span { font-size: 13px; font-weight: 600; color: #DCE5F0; }
+#morning-modal.night #morning-body .check-item, .nt-line { background: #FAFBFD; }
+.nt-card { background: #FAFBFD; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 10px; }
+.nt-card b { font-size: 14px; font-weight: 600; color: #4B5575; } .nt-card p { font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+.nt-pick p { font-size: 13px; } .nt-pick .chip { white-space: normal; text-align: left; }

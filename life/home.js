@@ -26,7 +26,7 @@
     var c = C[ph], r = rnd(77), s = '', i, dark = ph === 'night';
     s += '<rect x="-20" y="-20" width="1240" height="460" fill="' + c.sky[0] + '"/>' + edge(152, 10, 11, c.sky[1], 440) + edge(184, 10, 23, c.sky[2], 440) + edge(214, 8, 31, c.sky[3], 440);
     if (dark) for (i = 0; i < 46; i++) s += '<circle cx="' + n(r() * 1200) + '" cy="' + n(r() * 190) + '" r="' + n(.9 + r() * 1.3) + '" fill="#E9E6D6" opacity="' + n(.5 + r() * .5) + '"/>';
-    s += dark ? p('M664 92a30 30 0 1 0 22 46a25 25 0 1 1 -22 -46z', c.sun) : '<circle cx="652" cy="' + (ph === 'day' ? 176 : 222) + '" r="30" fill="' + c.sun + '"/>';
+    s += dark ? p('M664 136a30 30 0 1 0 22 46a25 25 0 1 1 -22 -46z', c.sun) : '<circle cx="652" cy="' + (ph === 'day' ? 176 : 222) + '" r="30" fill="' + c.sun + '"/>';
     s += cloud(780, 104, 1.15, c.cloud) + cloud(1010, 160, .9, c.cloud) + cloud(470, 172, .7, c.cloud);
     s += p('M760 252q60 -34 120 -26q40 -30 92 -18q70 -22 120 14q60 0 130 26v10H760z', c.far);
     s += '<rect x="-20" y="249" width="1240" height="190" fill="' + c.sea[0] + '"/>' + edge(284, 7, 41, c.sea[1], 440) + edge(328, 8, 53, c.sea[2], 440);
@@ -82,6 +82,7 @@
     Project: p('M8 17q6 -2 13 -1l4 4h22v24q-19 2 -39 0z', '#4A6FA5') + p('M8 24q19 -2 39 0v20q-19 2 -39 0z', '#7F9DC4'),
     Month: p('M11 30h9v14h-9zM24 20h9v24h-9zM37 12h9v32h-9z', '#4A6FA5'),
     Day: '<circle cx="28" cy="28" r="9.500" fill="#E0A86A"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<g transform="rotate(' + a + ' 28 28)">' + p('M26.800 14q1.200 -7 2.500 0q-1.200 1.500 -2.500 0z', '#D9985A') + '</g>'; }).join(''),
+    Habits: p('M13 11q15 -2 30 0v35q-15 2 -30 0z', '#FBF7EE') + p('M13 11q15 -2 30 0v6h-30z', '#6F8F86') + [23, 31, 39].map(function (y, i) { return '<path d="M18 ' + y + 'l2.500 2.500l4.500 -5" fill="none" stroke="' + ['#C9785C', '#E0A86A', '#4A6FA5'][i] + '" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>' + p('M29 ' + (y - .5) + 'h9v2h-9z', '#A9B3C6'); }).join(''),
     Night: p('M33 11a17 17 0 1 0 12 25a14.500 14.500 0 0 1 -12 -25z', '#4A6FA5') + '<circle cx="42" cy="17" r="1.800" fill="#4A6FA5"/><circle cx="37" cy="24" r="1.200" fill="#4A6FA5"/>'
   };
   function icon(k) { return '<svg class="rc-ico" viewBox="0 0 56 56" aria-hidden="true">' + p('M5 30C3 15 14 5 29 5C43 4 54 14 53 28C53 42 43 52 28 52C14 53 6 44 5 30z', '#DCE5F0') + p('M12 40q16 7 34 0q-6 10 -18 11q-11 0 -16 -11z', '#fff', .25) + '<g transform="translate(5.600 5.600) scale(.8)">' + THING[k] + '</g></svg>'; }
